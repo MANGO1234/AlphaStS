@@ -723,17 +723,17 @@ public class CardManager {
             // Common cards
             cards.add(new CardIronclad2.Armaments());
             cards.add(new CardIronclad2.BloodWall());
-            cards.add(new CardIronclad2.Bloodletting());
             cards.add(new CardIronclad2.Havoc());
             cards.add(new CardIronclad2.ShrugItOff());
+            cards.add(new CardIronclad2.Taunt());
             cards.add(new CardIronclad2.Tremble());
             cards.add(new CardIronclad2.TrueGrit());
 
             // Uncommon cards
             cards.add(new CardIronclad2.BattleTrance());
+            cards.add(new CardIronclad2.Bloodletting());
             cards.add(new CardIronclad2.BurningPact());
             cards.add(new CardIronclad2.Colossus());
-            cards.add(new CardIronclad2.Dominate());
             cards.add(new CardIronclad2.DrumOfBattle());
             cards.add(new CardIronclad2.EvilEye());
             cards.add(new CardIronclad2.ExpectAFight());
@@ -742,11 +742,11 @@ public class CardManager {
             cards.add(new CardIronclad2.InfernalBlade());
             cards.add(new CardIronclad2.Rage());
             cards.add(new CardIronclad2.SecondWind());
-            cards.add(new CardIronclad2.Taunt());
 
             // Rare cards
             cards.add(new CardIronclad2.Brand());
             cards.add(new CardIronclad2.Cascade());
+            cards.add(new CardIronclad2.Dominate());
             cards.add(new CardIronclad2.Impervious());
             if (generateHealingCard) {
                 cards.add(new CardIronclad2.NotYet());
@@ -758,6 +758,7 @@ public class CardManager {
         }
         else if (cardType == Card.POWER) {
             // Uncommon cards
+            cards.add(new CardIronclad2.Cruelty());
             cards.add(new CardIronclad2.FeelNoPain());
             cards.add(new CardIronclad2.Inferno());
             cards.add(new CardIronclad2.Inflame());
@@ -771,7 +772,6 @@ public class CardManager {
             cards.add(new CardIronclad2.Aggression());
             cards.add(new CardIronclad2.Barricade());
             cards.add(new CardIronclad2.CrimsonMantle());
-            cards.add(new CardIronclad2.Cruelty());
             cards.add(new CardIronclad2.DarkEmbrace());
             cards.add(new CardIronclad2.DemonForm());
             cards.add(new CardIronclad2.Hellraiser());

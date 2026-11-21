@@ -2500,7 +2500,7 @@ public class CardIronclad {
         }
     }
 
-    private static abstract class _DemonFormT extends Card {
+    static abstract class _DemonFormT extends Card {
         private final int n;
 
         public _DemonFormT(String cardName, int n) {
@@ -2960,7 +2960,7 @@ public class CardIronclad {
         }
     }
 
-    private static abstract class _JuggernautT extends Card {
+    static abstract class _JuggernautT extends Card {
         private final int n;
 
         public _JuggernautT(String cardName, int n) {

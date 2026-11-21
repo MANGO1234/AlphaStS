@@ -102,24 +102,6 @@ public class CardIronclad2 {
         }
     }
 
-    // Bloodletting (Common) - 0 energy, Skill
-    //   Effect: Lose 3 HP. Gain 2 energy.
-    //   Upgraded Effect: Lose 3 HP. Gain 3 energy.
-    // TODO CHANGED: Bloodletting (Uncommon) - 0 energy, Skill
-    //   Effect: Lose 3 HP. Gain 2 energy.
-    //   Upgraded Effect: Lose 3 HP. Gain 3 energy.
-    public static class Bloodletting extends CardIronclad._BloodlettingT {
-        public Bloodletting() {
-            super("Bloodletting", 2, Card.COMMON);
-        }
-    }
-
-    public static class BloodlettingP extends CardIronclad._BloodlettingT {
-        public BloodlettingP() {
-            super("Bloodletting+", 3, Card.COMMON);
-        }
-    }
-
     // Body Slam (Common) - 1 energy, Attack
     //   Effect: Deal damage equal to your Block.
     //   Upgraded Effect (0 energy): Deal damage equal to your Block.
@@ -177,9 +159,6 @@ public class CardIronclad2 {
     }
 
     // Cinder (Common) - 2 energy, Attack
-    //   Effect: Deal 18 damage. Exhaust a random card in your Hand.
-    //   Upgraded Effect: Deal 24 damage. Exhaust a random card in your Hand.
-    // TODO CHANGED: Cinder (Common) - 2 energy, Attack
     //   Effect: Deal 18 damage. Exhaust 1 card at random.
     //   Upgraded Effect: Deal 24 damage. Exhaust 1 card at random.
     public static class Cinder extends _CinderT {
@@ -292,20 +271,17 @@ public class CardIronclad2 {
     }
 
     // Setup Strike (Common) - 1 energy, Attack
-    //   Effect: Deal 7 damage. Gain 2 Strength this turn.
-    //   Upgraded Effect: Deal 9 damage. Gain 3 Strength this turn.
-    // TODO CHANGED: Setup Strike (Common) - 1 energy, Attack
     //   Effect: Deal 7 damage. Gain 3 Strength this turn.
     //   Upgraded Effect: Deal 9 damage. Gain 4 Strength this turn.
     public static class SetupStrike extends _SetupStrikeT {
         public SetupStrike() {
-            super("Setup Strike", 7, 2);
+            super("Setup Strike", 7, 3);
         }
     }
 
     public static class SetupStrikeP extends _SetupStrikeT {
         public SetupStrikeP() {
-            super("Setup Strike+", 9, 3);
+            super("Setup Strike+", 9, 4);
         }
     }
 
@@ -325,6 +301,40 @@ public class CardIronclad2 {
     }
 
     public static class SwordBoomerangP extends CardIronclad.SwordBoomerangP {
+    }
+
+    private static abstract class _TauntT extends Card {
+        private final int block;
+        private final int vulnerable;
+
+        public _TauntT(String cardName, int block, int vulnerable) {
+            super(cardName, Card.SKILL, 1, Card.COMMON);
+            this.block = block;
+            this.vulnerable = vulnerable;
+            entityProperty.selectEnemy = true;
+            entityProperty.vulnEnemy = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainBlock(block);
+            state.getEnemiesForWrite().getForWrite(idx).applyDebuff(state, DebuffType.VULNERABLE, vulnerable);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Taunt (Common) - 1 energy, Skill
+    //   Effect: Gain 6 Block. Apply 1 Vulnerable.
+    //   Upgraded Effect: Gain 7 Block. Apply 2 Vulnerable.
+    public static class Taunt extends _TauntT {
+        public Taunt() {
+            super("Taunt", 6, 1);
+        }
+    }
+
+    public static class TauntP extends _TauntT {
+        public TauntP() {
+            super("Taunt+", 7, 2);
+        }
     }
 
     // Thunderclap (Common) - 1 energy, Attack
@@ -452,6 +462,21 @@ public class CardIronclad2 {
         }
     }
 
+    // Bloodletting (Uncommon) - 0 energy, Skill
+    //   Effect: Lose 3 HP. Gain 2 energy.
+    //   Upgraded Effect: Lose 3 HP. Gain 3 energy.
+    public static class Bloodletting extends CardIronclad._BloodlettingT {
+        public Bloodletting() {
+            super("Bloodletting", 2, Card.UNCOMMON);
+        }
+    }
+
+    public static class BloodlettingP extends CardIronclad._BloodlettingT {
+        public BloodlettingP() {
+            super("Bloodletting+", 3, Card.UNCOMMON);
+        }
+    }
+
     private static abstract class _BullyT extends Card {
         private final int bonus;
 
@@ -493,6 +518,50 @@ public class CardIronclad2 {
     public static class BurningPactP extends CardIronclad.BurningPactP {
     }
 
+    private static abstract class _CrueltyT extends Card {
+        private final int bonusPct;
+
+        public _CrueltyT(String cardName, int bonusPct) {
+            super(cardName, Card.POWER, 1, Card.UNCOMMON);
+            this.bonusPct = bonusPct;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += bonusPct;
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Cruelty", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 100.0f;
+                    return idx + 1;
+                }
+                @Override public int getInputLenDelta() {
+                    return 1;
+                }
+                @Override public void onRegister(int counterIdx) {
+                    state.properties.crueltyCounterIdx = counterIdx;
+                }
+            });
+        }
+    }
+
+    // Cruelty (Uncommon) - 1 energy, Power
+    //   Effect: Vulnerable enemies take an additional 25% damage.
+    //   Upgraded Effect: Vulnerable enemies take an additional 50% damage.
+    public static class Cruelty extends _CrueltyT {
+        public Cruelty() {
+            super("Cruelty", 25);
+        }
+    }
+
+    public static class CrueltyP extends _CrueltyT {
+        public CrueltyP() {
+            super("Cruelty+", 50);
+        }
+    }
+
     // No need to implement Demonic Shield: Multiplayer
 
     private static abstract class _DismantleT extends Card {
@@ -527,44 +596,6 @@ public class CardIronclad2 {
         }
     }
 
-    private static abstract class _DominateT extends Card {
-        private final int vulnerable;
-
-        public _DominateT(String cardName, int vulnerable) {
-            super(cardName, Card.SKILL, 1, Card.UNCOMMON);
-            this.vulnerable = vulnerable;
-            entityProperty.selectEnemy = true;
-            entityProperty.changePlayerStrength = true;
-            entityProperty.vulnEnemy = true;
-            exhaustWhenPlayed = true;
-        }
-
-        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            var enemy = state.getEnemiesForWrite().getForWrite(idx);
-            enemy.applyDebuff(state, DebuffType.VULNERABLE, vulnerable);
-            state.playerGainStrength(enemy.getVulnerable());
-            return GameActionCtx.PLAY_CARD;
-        }
-    }
-
-    // Dominate (Uncommon) - 1 energy, Skill
-    //   Effect: Apply 1 Vulnerable. Gain 1 Strength for each Vulnerable on the enemy. Exhaust.
-    //   Upgraded Effect: Apply 2 Vulnerable. Gain 1 Strength for each Vulnerable on the enemy. Exhaust.
-    // TODO CHANGED: Dominate (Rare) - 1 energy, Skill
-    //   Effect: Apply 1 Vulnerable. Gain 1 Strength for each Vulnerable on the enemy. Exhaust.
-    //   Upgraded Effect: Apply 2 Vulnerable. Gain 1 Strength for each Vulnerable on the enemy. Exhaust.
-    public static class Dominate extends _DominateT {
-        public Dominate() {
-            super("Dominate", 1);
-        }
-    }
-
-    public static class DominateP extends _DominateT {
-        public DominateP() {
-            super("Dominate+", 2);
-        }
-    }
-
     private static abstract class _DrumOfBattleT extends Card {
         private final int drawCount;
         private final int energy;
@@ -586,9 +617,6 @@ public class CardIronclad2 {
     }
 
     // Drum of Battle (Uncommon) - 1 energy, Skill
-    //   Effect: Draw 2 cards. When this card is Exhausted, gain 2 energy
-    //   Upgraded Effect: Draw 2 cards. When this card is Exhausted, gain 3 energy
-    // TODO CHANGED: Drum of Battle (Uncommon) - 1 energy, Skill
     //   Effect: Draw 2 cards. When this card is Exhausted, gain 2 energy.
     //   Upgraded Effect: Draw 2 cards. When this card is Exhausted, gain 3 energy.
     public static class DrumOfBattle extends _DrumOfBattleT {
@@ -640,61 +668,59 @@ public class CardIronclad2 {
     }
 
     private static abstract class _ExpectAFightT extends Card {
-        public _ExpectAFightT(String cardName, int energyCost) {
-            super(cardName, Card.SKILL, energyCost, Card.UNCOMMON);
+        private final int block;
+        private int[] reducedCostIndexes;
+
+        public _ExpectAFightT(String cardName, int block) {
+            super(cardName, Card.SKILL, 3, Card.UNCOMMON);
+            this.block = block;
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            int attackCount = 0;
+            state.playerGainBlock(block);
             for (int i = 0; i < state.handArrLen; i++) {
-                if (state.properties.cardDict[state.handArr[i]].cardType == Card.ATTACK) {
-                    attackCount++;
+                int reducedIdx = reducedCostIndexes[state.handArr[i]];
+                if (reducedIdx >= 0) {
+                    state.modifyCardInHandByPosition(i, reducedIdx);
                 }
             }
-            state.gainEnergy(attackCount);
-            state.getCounterForWrite()[counterIdx] = 1;
             return GameActionCtx.PLAY_CARD;
         }
 
-        @Override public void gamePropertiesSetup(GameState state) {
-            state.properties.registerCounter("ExpectAFight", this, new GameProperties.NetworkInputHandler() {
-                @Override public int addToInput(GameState state, float[] input, int idx) {
-                    input[idx] = state.getCounterForRead()[counterIdx];
-                    return idx + 1;
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            var reduced = new ArrayList<Card>();
+            for (Card card : cards) {
+                if (card.cardType == Card.ATTACK && card.energyCost > 0 && !card.isXCost) {
+                    reduced.add(card.getTemporaryCostUntilPlayedIfPossible(card.energyCost - 1));
                 }
-
-                @Override public int getInputLenDelta() {
-                    return 1;
-                }
-            });
-            state.properties.addEndOfTurnHandler("ExpectAFight", new GameEventHandler(100) {
-                @Override public void handle(GameState state) {
-                    state.getCounterForWrite()[counterIdx] = 0;
-                }
-            });
+            }
+            return reduced;
         }
 
-        @Override public void setCounterIdx(GameProperties gameProperties, int idx) {
-            super.setCounterIdx(gameProperties, idx);
-            gameProperties.expectAFightCounterIdx = idx;
+        @Override public void gamePropertiesSetup(GameState state) {
+            reducedCostIndexes = new int[state.properties.cardDict.length];
+            Arrays.fill(reducedCostIndexes, -1);
+            for (int i = 0; i < reducedCostIndexes.length; i++) {
+                Card card = state.properties.cardDict[i];
+                if (card.cardType == Card.ATTACK && card.energyCost > 0 && !card.isXCost) {
+                    reducedCostIndexes[i] = state.properties.findCardIndex(card.getTemporaryCostUntilPlayedIfPossible(card.energyCost - 1));
+                }
+            }
         }
     }
 
-    // Expect a Fight (Uncommon) - 2 energy, Skill
-    //   Effect: Gain energy for each Attack in your Hand. You cannot gain additional energy this turn.
-    //   Upgraded Effect (1 energy): Gain energy for each Attack in your Hand. You cannot gain additional energy this turn.
-    // TODO CHANGED: Expect a Fight (Uncommon) - 3 energy, Skill
+    // Expect a Fight (Uncommon) - 3 energy, Skill
     //   Effect: Gain 15 Block. Attacks in your Hand cost 1 less energy until played.
     //   Upgraded Effect: Gain 20 Block. Attacks in your Hand cost 1 less energy until played.
     public static class ExpectAFight extends _ExpectAFightT {
         public ExpectAFight() {
-            super("Expect a Fight", 2);
+            super("Expect a Fight", 15);
         }
     }
 
     public static class ExpectAFightP extends _ExpectAFightT {
         public ExpectAFightP() {
-            super("Expect a Fight+", 1);
+            super("Expect a Fight+", 20);
         }
     }
 
@@ -907,20 +933,17 @@ public class CardIronclad2 {
     }
 
     // Howl from Beyond (Uncommon) - 3 energy, Attack
-    //   Effect: Deal 16 damage to ALL enemies. At the end of your turn, if this is in your Exhaust Pile, play it.
-    //   Upgraded Effect: Deal 21 damage to ALL enemies. At the end of your turn, if this is in your Exhaust Pile, play it.
-    // TODO CHANGED: Howl from Beyond (Uncommon) - 3 energy, Attack
     //   Effect: Deal 18 damage to ALL enemies. At the end of your turn, if this is in your Exhaust Pile, play it.
     //   Upgraded Effect: Deal 24 damage to ALL enemies. At the end of your turn, if this is in your Exhaust Pile, play it.
     public static class HowlFromBeyond extends _HowlFromBeyondT {
         public HowlFromBeyond() {
-            super("Howl from Beyond", 16);
+            super("Howl from Beyond", 18);
         }
     }
 
     public static class HowlFromBeyondP extends _HowlFromBeyondT {
         public HowlFromBeyondP() {
-            super("Howl from Beyond+", 21);
+            super("Howl from Beyond+", 24);
         }
     }
 
@@ -1133,14 +1156,11 @@ public class CardIronclad2 {
     }
 
     // Rampage (Uncommon) - 1 energy, Attack
-    //   Effect: Deal 9 damage. Increase this card's damage by 5 this combat.
-    //   Upgraded Effect: Deal 9 damage. Increase this card's damage by 9 this combat.
-    // TODO CHANGED: Rampage (Uncommon) - 1 energy, Attack
     //   Effect: Deal 10 damage. Increase this card's damage by 5 this combat.
     //   Upgraded Effect: Deal 10 damage. Increase this card's damage by 10 this combat.
     public static class Rampage extends _RampageT {
         public Rampage() {
-            this(9, 34);
+            this(10, 35);
         }
 
         public Rampage(int dmg, int limit) {
@@ -1181,7 +1201,7 @@ public class CardIronclad2 {
 
     public static class RampageP extends _RampageT {
         public RampageP() {
-            this(9, 54);
+            this(10, 60);
         }
 
         public RampageP(int dmg, int limit) {
@@ -1196,7 +1216,7 @@ public class CardIronclad2 {
             var c = new ArrayList<Card>();
             for (Card card : cards) {
                 if (card.getBaseCard() instanceof RampageP r) {
-                    for (int j = r.dmg + 9; j <= r.limit; j += 9) {
+                    for (int j = r.dmg + 10; j <= r.limit; j += 10) {
                         c.add(card.wrapAfterPlay(new RampageP(j, r.limit)));
                     }
                 }
@@ -1210,7 +1230,7 @@ public class CardIronclad2 {
             for (int i = 0; i < state.properties.rampageP2TransformIndexes.length; i++) {
                 var card = state.properties.cardDict[i].getBaseCard();
                 if (card instanceof RampageP r) {
-                    state.properties.rampageP2TransformIndexes[i] = state.properties.findCardIndex(state.properties.cardDict[i].wrap(new RampageP(r.dmg + 9, r.limit)));
+                    state.properties.rampageP2TransformIndexes[i] = state.properties.findCardIndex(state.properties.cardDict[i].wrap(new RampageP(r.dmg + 10, r.limit)));
                 }
             }
         }
@@ -1477,43 +1497,6 @@ public class CardIronclad2 {
     public static class StoneArmorP extends _StoneArmorT {
         public StoneArmorP() {
             super("Stone Armor+", 6);
-        }
-    }
-
-    private static abstract class _TauntT extends Card {
-        private final int block;
-        private final int vulnerable;
-
-        public _TauntT(String cardName, int block, int vulnerable) {
-            super(cardName, Card.SKILL, 1, Card.UNCOMMON);
-            this.block = block;
-            this.vulnerable = vulnerable;
-            entityProperty.selectEnemy = true;
-            entityProperty.vulnEnemy = true;
-        }
-
-        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            state.playerGainBlock(block);
-            state.getEnemiesForWrite().getForWrite(idx).applyDebuff(state, DebuffType.VULNERABLE, vulnerable);
-            return GameActionCtx.PLAY_CARD;
-        }
-    }
-
-    // Taunt (Uncommon) - 1 energy, Skill
-    //   Effect: Gain 7 Block. Apply 1 Vulnerable.
-    //   Upgraded Effect: Gain 8 Block. Apply 2 Vulnerable.
-    // TODO CHANGED: Taunt (Common) - 1 energy, Skill
-    //   Effect: Gain 6 Block. Apply 1 Vulnerable.
-    //   Upgraded Effect: Gain 7 Block. Apply 2 Vulnerable.
-    public static class Taunt extends _TauntT {
-        public Taunt() {
-            super("Taunt", 7, 1);
-        }
-    }
-
-    public static class TauntP extends _TauntT {
-        public TauntP() {
-            super("Taunt+", 8, 2);
         }
     }
 
@@ -1832,20 +1815,17 @@ public class CardIronclad2 {
     }
 
     // Colossus (Uncommon) - 1 energy, Skill
-    //   Effect: Gain 5 Block. You receive 50% less damage from Vulnerable enemies this turn.
-    //   Upgraded Effect: Gain 8 Block. You receive 50% less damage from Vulnerable enemies this turn.
-    // TODO CHANGED: Colossus (Uncommon) - 1 energy, Skill
     //   Effect: Gain 4 Block. You receive 50% less damage from Vulnerable enemies this turn.
     //   Upgraded Effect: Gain 7 Block. You receive 50% less damage from Vulnerable enemies this turn.
     public static class Colossus extends _ColossusT {
         public Colossus() {
-            super("Colossus", 5);
+            super("Colossus", 4);
         }
     }
 
     public static class ColossusP extends _ColossusT {
         public ColossusP() {
-            super("Colossus+", 8);
+            super("Colossus+", 7);
         }
     }
 
@@ -1927,67 +1907,17 @@ public class CardIronclad2 {
     }
 
     // Crimson Mantle (Rare) - 1 energy, Power
-    //   Effect: At the start of your turn, lose 1 HP and gain 8 Block.
-    //   Upgraded Effect: At the start of your turn, lose 1 HP and gain 10 Block.
-    // TODO CHANGED: Crimson Mantle (Rare) - 1 energy, Power
     //   Effect: At the start of your turn, lose 1 HP and gain 7 Block.
     //   Upgraded Effect: At the start of your turn, lose 1 HP and gain 10 Block.
     public static class CrimsonMantle extends _CrimsonMantleT {
         public CrimsonMantle() {
-            super("Crimson Mantle", 8);
+            super("Crimson Mantle", 7);
         }
     }
 
     public static class CrimsonMantleP extends _CrimsonMantleT {
         public CrimsonMantleP() {
             super("Crimson Mantle+", 10);
-        }
-    }
-
-    private static abstract class _CrueltyT extends Card {
-        private final int bonusPct;
-
-        public _CrueltyT(String cardName, int bonusPct) {
-            super(cardName, Card.POWER, 1, Card.RARE);
-            this.bonusPct = bonusPct;
-        }
-
-        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            state.getCounterForWrite()[counterIdx] += bonusPct;
-            return GameActionCtx.PLAY_CARD;
-        }
-
-        @Override public void gamePropertiesSetup(GameState state) {
-            state.properties.registerCounter("Cruelty", this, new GameProperties.NetworkInputHandler() {
-                @Override public int addToInput(GameState state, float[] input, int idx) {
-                    input[idx] = state.getCounterForRead()[counterIdx] / 100.0f;
-                    return idx + 1;
-                }
-                @Override public int getInputLenDelta() {
-                    return 1;
-                }
-                @Override public void onRegister(int counterIdx) {
-                    state.properties.crueltyCounterIdx = counterIdx;
-                }
-            });
-        }
-    }
-
-    // Cruelty (Rare) - 1 energy, Power
-    //   Effect: Vulnerable enemies take an additional 25% damage.
-    //   Upgraded Effect: Vulnerable enemies take an additional 50% damage.
-    // TODO CHANGED: Cruelty (Uncommon) - 1 energy, Power
-    //   Effect: Vulnerable enemies take an additional 25% damage.
-    //   Upgraded Effect: Vulnerable enemies take an additional 50% damage.
-    public static class Cruelty extends _CrueltyT {
-        public Cruelty() {
-            super("Cruelty", 25);
-        }
-    }
-
-    public static class CrueltyP extends _CrueltyT {
-        public CrueltyP() {
-            super("Cruelty+", 50);
         }
     }
 
@@ -2007,15 +1937,53 @@ public class CardIronclad2 {
     }
 
     // Demon Form (Rare) - 3 energy, Power
-    //   Effect: At the start of your turn, gain 2 Strength.
-    //   Upgraded Effect: At the start of your turn, gain 3 Strength.
-    // TODO CHANGED: Demon Form (Rare) - 3 energy, Power
     //   Effect: At the start of your turn, gain 3 Strength.
     //   Upgraded Effect: At the start of your turn, gain 4 Strength.
-    public static class DemonForm extends CardIronclad.DemonForm {
+    public static class DemonForm extends CardIronclad._DemonFormT {
+        public DemonForm() {
+            super("Demon Form", 3);
+        }
     }
 
-    public static class DemonFormP extends CardIronclad.DemonFormP {
+    public static class DemonFormP extends CardIronclad._DemonFormT {
+        public DemonFormP() {
+            super("Demon Form+", 4);
+        }
+    }
+
+    private static abstract class _DominateT extends Card {
+        private final int vulnerable;
+
+        public _DominateT(String cardName, int vulnerable) {
+            super(cardName, Card.SKILL, 1, Card.RARE);
+            this.vulnerable = vulnerable;
+            entityProperty.selectEnemy = true;
+            entityProperty.changePlayerStrength = true;
+            entityProperty.vulnEnemy = true;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            var enemy = state.getEnemiesForWrite().getForWrite(idx);
+            enemy.applyDebuff(state, DebuffType.VULNERABLE, vulnerable);
+            state.playerGainStrength(enemy.getVulnerable());
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Dominate (Rare) - 1 energy, Skill
+    //   Effect: Apply 1 Vulnerable. Gain 1 Strength for each Vulnerable on the enemy. Exhaust.
+    //   Upgraded Effect: Apply 2 Vulnerable. Gain 1 Strength for each Vulnerable on the enemy. Exhaust.
+    public static class Dominate extends _DominateT {
+        public Dominate() {
+            super("Dominate", 1);
+        }
+    }
+
+    public static class DominateP extends _DominateT {
+        public DominateP() {
+            super("Dominate+", 2);
+        }
     }
 
     // Feed (Rare) - 1 energy, Attack
@@ -2087,9 +2055,6 @@ public class CardIronclad2 {
     }
 
     // Hellraiser (Rare) - 2 energy, Power
-    //   Effect: Whenever you draw a card containing “Strike”, it is played against a random enemy.
-    //   Upgraded Effect (1 energy): Whenever you draw a card containing “Strike”, it is played against a random enemy.
-    // TODO CHANGED: Hellraiser (Rare) - 2 energy, Power
     //   Effect: Whenever you draw a card containing "Strike", it is played against a random enemy.
     //   Upgraded Effect (1 energy): Whenever you draw a card containing "Strike", it is played against a random enemy.
     public static class Hellraiser extends _HellraiserT {
@@ -2114,15 +2079,18 @@ public class CardIronclad2 {
     }
 
     // Juggernaut (Rare) - 2 energy, Power
-    //   Effect: Whenever you gain Block, deal 5 damage to a random enemy.
-    //   Upgraded Effect: Whenever you gain Block, deal 7 damage to a random enemy.
-    // TODO CHANGED: Juggernaut (Rare) - 2 energy, Power
     //   Effect: Whenever you gain Block, deal 6 damage to a random enemy.
     //   Upgraded Effect: Whenever you gain Block, deal 8 damage to a random enemy.
-    public static class Juggernaut extends CardIronclad.Juggernaut {
+    public static class Juggernaut extends CardIronclad._JuggernautT {
+        public Juggernaut() {
+            super("Juggernaut", 6);
+        }
     }
 
-    public static class JuggernautP extends CardIronclad.JuggernautP {
+    public static class JuggernautP extends CardIronclad._JuggernautT {
+        public JuggernautP() {
+            super("Juggernaut+", 8);
+        }
     }
 
     private static abstract class _MangleT extends Card {
@@ -2146,20 +2114,17 @@ public class CardIronclad2 {
     }
 
     // Mangle (Rare) - 3 energy, Attack
-    //   Effect: Deal 15 damage. Enemy loses 10 Strength this turn.
-    //   Upgraded Effect: Deal 20 damage. Enemy loses 15 Strength this turn.
-    // TODO CHANGED: Mangle (Rare) - 3 energy, Attack
     //   Effect: Deal 20 damage. Enemy loses 10 Strength this turn.
     //   Upgraded Effect: Deal 26 damage. Enemy loses 15 Strength this turn.
     public static class Mangle extends _MangleT {
         public Mangle() {
-            super("Mangle", 15, 10);
+            super("Mangle", 20, 10);
         }
     }
 
     public static class MangleP extends _MangleT {
         public MangleP() {
-            super("Mangle+", 20, 15);
+            super("Mangle+", 26, 15);
         }
     }
 
@@ -2245,33 +2210,27 @@ public class CardIronclad2 {
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
-                state.playerDoDamageToEnemy(enemy, damage, this);
+            if (state.getNumCardsInExhaust() >= 3) {
+                for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                    state.playerDoDamageToEnemy(enemy, damage, this);
+                }
             }
             return GameActionCtx.PLAY_CARD;
-        }
-
-        @Override public int energyCost(GameState state) {
-            if (state == null) return 0;
-            return state.getNumCardsInExhaust() >= 3 ? 0 : -1;
         }
     }
 
     // Pact's End (Rare) - 0 energy, Attack
-    //   Effect: Can only be played if you have 3 or more cards in your Exhaust Pile. Deal 17 damage to ALL enemies.
-    //   Upgraded Effect: Can only be played if you have 3 or more cards in your Exhaust Pile. Deal 23 damage to ALL enemies.
-    // TODO CHANGED: Pact's End (Rare) - 0 energy, Attack
     //   Effect: If you have 3 or more cards in your Exhaust Pile, deal 18 damage to ALL enemies.
     //   Upgraded Effect: If you have 3 or more cards in your Exhaust Pile, deal 24 damage to ALL enemies.
     public static class PactsEnd extends _PactsEndT {
         public PactsEnd() {
-            super("Pact's End", 17);
+            super("Pact's End", 18);
         }
     }
 
     public static class PactsEndP extends _PactsEndT {
         public PactsEndP() {
-            super("Pact's End+", 23);
+            super("Pact's End+", 24);
         }
     }
 

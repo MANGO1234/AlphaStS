@@ -267,7 +267,6 @@ public class GameProperties implements Cloneable {
     public int entropyCounterIdx = -1;
     public int eviscerateCounterIdx = -1;
     public int exhaustedThisTurnCounterIdx = -1;
-    public int expectAFightCounterIdx = -1;
     public int fanOfKnivesCounterIdx = -1;
     public int fastenCounterIdx = -1;
     public int feedCounterIdx = -1;
