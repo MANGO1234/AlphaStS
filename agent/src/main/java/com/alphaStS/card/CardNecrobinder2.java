@@ -642,6 +642,9 @@ public class CardNecrobinder2 {
     // Reave (Common) - 1 energy, Attack
     //   Effect: Deal 9 damage. Add a Soul into your Draw Pile.
     //   Upgraded Effect: Deal 11 damage. Add a Soul+ into your Draw Pile.
+    // TODO CHANGED: Reave (Common) - 1 energy, Attack
+    //   Effect: Deal 10 damage. Add a Soul into your Draw Pile.
+    //   Upgraded Effect: Deal 13 damage. Add a Soul+ into your Draw Pile.
     public static class Reave extends _ReaveT {
         public Reave() {
             super("Reave", 9);
@@ -1741,6 +1744,9 @@ public class CardNecrobinder2 {
     // Haunt (Uncommon) - 1 energy, Power
     //   Effect: Whenever you play a Soul, a random enemy loses 6 HP.
     //   Upgraded Effect: Whenever you play a Soul, a random enemy loses 8 HP.
+    // TODO CHANGED: Haunt (Uncommon) - 1 energy, Power
+    //   Effect: Whenever you play a Soul, a random enemy loses 7 HP.
+    //   Upgraded Effect: Whenever you play a Soul, a random enemy loses 9 HP.
     public static class Haunt extends _HauntT {
         public Haunt() {
             super("Haunt", 6);
@@ -2259,6 +2265,9 @@ public class CardNecrobinder2 {
     // Shroud (Uncommon) - 1 energy, Power
     //   Effect: Whenever you apply Doom, gain 2 Block.
     //   Upgraded Effect: Whenever you apply Doom, gain 3 Block.
+    // TODO CHANGED: Shroud (Uncommon) - 1 energy, Power
+    //   Effect: Whenever you apply Doom, gain 3 Block.
+    //   Upgraded Effect: Whenever you apply Doom, gain 4 Block.
     public static class Shroud extends _ShroudT {
         public Shroud() {
             super("Shroud", 2);
@@ -2355,6 +2364,8 @@ public class CardNecrobinder2 {
         }
     }
 
+    // No need to implement Soulbound: Multiplayer
+
     // Spur (Uncommon) - 1 energy, Skill
     //   Effect: Retain. Summon 3. Osty heals 5 HP.
     //   Upgraded Effect: Retain. Summon 5. Osty heals 7 HP.
@@ -2408,6 +2419,8 @@ public class CardNecrobinder2 {
             gameProperties.nextEtherealCostZeroCounterIdx = idx;
         }
     }
+
+    // No need to implement Underworld: Multiplayer
 
     // Veilpiercer (Uncommon) - 1 energy, Attack
     //   Effect: Deal 10 damage. The next Ethereal card you play costs 0 energy.
@@ -2521,6 +2534,8 @@ public class CardNecrobinder2 {
             });
         }
     }
+
+    // No need to implement Cacophony: Multiplayer
 
     // Call of the Void (Rare) - 1 energy, Power
     //   Effect: At the start of your turn, add 1 random card into your Hand. It gains Ethereal.
@@ -2661,6 +2676,9 @@ public class CardNecrobinder2 {
     // Eidolon (Rare) - 2 energy, Skill
     //   Effect: Exhaust your Hand. If 9 cards were Exhausted this way, gain 1 Intangible.
     //   Upgraded Effect (1 energy): Exhaust your Hand. If 9 cards were Exhausted this way, gain 1 Intangible.
+    // TODO CHANGED: Eidolon (Rare) - 2 energy, Skill
+    //   Effect: Play ALL Ethereal cards in your Exhaust Pile. Exhaust.
+    //   Upgraded Effect (1 energy): Play ALL Ethereal cards in your Exhaust Pile. Exhaust.
     public static class Eidolon extends _EidolonT {
         public Eidolon() {
             super("Eidolon", 2);
@@ -3019,6 +3037,9 @@ public class CardNecrobinder2 {
     // Reaper Form (Rare) - 3 energy, Power
     //   Effect: Whenever Attacks deal damage, they also apply that much Doom.
     //   Upgraded Effect: Retain. Whenever Attacks deal damage, they also apply that much Doom.
+    // TODO CHANGED: Reaper Form (Rare) - 3 energy, Power
+    //   Effect: Whenever Attacks deal damage, apply that much Doom.
+    //   Upgraded Effect: Retain. Whenever Attacks deal damage, apply that much Doom.
     public static class ReaperForm extends _ReaperFormT {
         public ReaperForm() {
             super("Reaper Form", false);
@@ -3053,6 +3074,9 @@ public class CardNecrobinder2 {
     // Sacrifice (Rare) - 1 energy, Skill
     //   Effect: Retain. If Osty is alive, he dies and you gain Block equal to double his Max HP.
     //   Upgraded Effect (0 energy): Retain. If Osty is alive, he dies and you gain Block equal to double his Max HP.
+    // TODO CHANGED: Sacrifice (Rare) - 1 energy, Skill
+    //   Effect: Retain. If Osty is alive, he dies and you gain Block equal to triple his Max HP.
+    //   Upgraded Effect (0 energy): Retain. If Osty is alive, he dies and you gain Block equal to triple his Max HP.
     public static class Sacrifice extends _SacrificeT {
         public Sacrifice() {
             super("Sacrifice", 1);
@@ -3219,6 +3243,9 @@ public class CardNecrobinder2 {
     // Soul Storm (Rare) - 1 energy, Attack
     //   Effect: Deal 9 damage. Deals 2 additional damage for each Soul in your Exhaust Pile.
     //   Upgraded Effect: Deal 9 damage. Deals 3 additional damage for each Soul in your Exhaust Pile.
+    // TODO CHANGED: Soul Storm (Rare) - 1 energy, Attack
+    //   Effect: Deal 9 damage. Deals 4 additional damage for each Soul in your Exhaust Pile.
+    //   Upgraded Effect: Deal 9 damage. Deals 6 additional damage for each Soul in your Exhaust Pile.
     public static class SoulStorm extends _SoulStormT {
         public SoulStorm() {
             super("Soul Storm", 9, 2);
@@ -3391,6 +3418,9 @@ public class CardNecrobinder2 {
     // The Scythe (Rare) - 2 energy, Attack
     //   Effect: Deal 13 damage. Permanently increase this card's damage by 4. Exhaust.
     //   Upgraded Effect: Deal 13 damage. Permanently increase this card's damage by 5. Exhaust.
+    // TODO CHANGED: The Scythe (Rare) - 2 energy, Attack
+    //   Effect: Deal 13 damage. Permanently increase this card's damage by 5. Exhaust.
+    //   Upgraded Effect: Deal 13 damage. Permanently increase this card's damage by 7. Exhaust.
     public static class TheScythe extends _TheScytheT {
         public TheScythe() { this(13, 2); }
         public TheScythe(int n, int healthRewardRatio) { super("The Scythe (" + n + ")", n, 4, healthRewardRatio); }
@@ -3420,6 +3450,9 @@ public class CardNecrobinder2 {
     // Time's Up (Rare) - 2 energy, Attack
     //   Effect: Deal damage equal to the enemy's Doom. Exhaust.
     //   Upgraded Effect: Retain. Deal damage equal to the enemy's Doom. Exhaust.
+    // TODO CHANGED: Time's Up (Rare) - 2 energy, Attack
+    //   Effect: Deal damage equal to the enemy's Doom.
+    //   Upgraded Effect: Retain. Deal damage equal to the enemy's Doom.
     public static class TimesUp extends _TimesUpT {
         public TimesUp() { super("Time's Up", false); }
     }

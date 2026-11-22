@@ -684,6 +684,9 @@ public class CardColorless2 {
     // Splash (Uncommon) - 1 energy, Skill
     //   Effect: Choose 1 of 3 random Attacks from another character to add into your Hand. It's free to play this turn.
     //   Upgraded Effect: Choose 1 of 3 random Upgraded Attacks from another character to add into your Hand. It's free to play this turn.
+    // TODO CHANGED: Splash (Rare) - 1 energy, Skill
+    //   Effect: Choose 1 of 3 random Attacks from another character to add into your Hand. It's free to play this turn.
+    //   Upgraded Effect: Choose 1 of 3 random Upgraded Attacks from another character to add into your Hand. It's free to play this turn.
     private static abstract class _SplashT extends Card {
         private final boolean upgraded;
 
@@ -773,6 +776,8 @@ public class CardColorless2 {
     }
 
     // No need to implement Tag Team: Multiplayer
+
+    // No need to implement The Ball: Multiplayer
 
     // The Bomb (Uncommon) - 2 energy, Skill
     //   Effect: At the end of 3 turns, deal 40 damage to ALL enemies.
@@ -1587,6 +1592,10 @@ public class CardColorless2 {
         }
     }
 
+    // TODO: My Shinies (Rare) - 1 energy, Attack
+    //   Effect: Deal 1 damage for every 20 Gold you have.
+    //   Upgraded Effect: Deal 1 damage for every 10 Gold you have.
+
     // Nostalgia (Rare) - 1 energy, Power
     //   Effect: The first Attack or Skill you play each turn is placed on top of your Draw Pile.
     //   Upgraded Effect (0 energy): The first Attack or Skill you play each turn is placed on top of your Draw Pile.
@@ -1607,6 +1616,9 @@ public class CardColorless2 {
     // Rend (Rare) - 2 energy, Attack
     //   Effect: Deal 15 damage. Deals 5 additional damage for each unique debuff on the enemy.
     //   Upgraded Effect: Deal 18 damage. Deals 8 additional damage for each unique debuff on the enemy.
+    // TODO CHANGED: Rend (Rare) - 1 energy, Attack
+    //   Effect: Deal 10 damage. Deals 5 additional damage for each unique debuff on the enemy.
+    //   Upgraded Effect: Deal 12 damage. Deals 8 additional damage for each unique debuff on the enemy.
     private static abstract class _RendT extends Card {
         private final int damagePerDebuff;
 
@@ -1710,6 +1722,9 @@ public class CardColorless2 {
     // Salvo (Rare) - 1 energy, Attack
     //   Effect: Deal 12 damage. Retain your Hand this turn.
     //   Upgraded Effect: Deal 16 damage. Retain your Hand this turn.
+    // TODO CHANGED: Salvo (Uncommon) - 1 energy, Attack
+    //   Effect: Deal 10 damage. Retain your Hand this turn.
+    //   Upgraded Effect: Deal 14 damage. Retain your Hand this turn.
     public static class Salvo extends _SalvoT {
         public Salvo() {
             super("Salvo", 12);
@@ -1838,9 +1853,16 @@ public class CardColorless2 {
         }
     }
 
+    // TODO: Dingy Dagger (Event) - 0 energy, Attack
+    //   Effect: Deal 7 damage. Can be upgraded any number of times.
+    //   Upgraded Effect: Deal 11 damage. Can be upgraded any number of times.
+
     // Enlightenment (Event) - 0 energy, Skill
     //   Effect: Reduce the cost of ALL cards in your Hand to 1 this turn. Exhaust.
     //   Upgraded Effect: Reduce the cost of ALL cards in your Hand to 1 this combat. Exhaust.
+    // TODO CHANGED: Enlightenment (Event) - 0 energy, Skill
+    //   Effect: Reduce the cost of ALL cards in your Hand to 1 this turn.
+    //   Upgraded Effect: Reduce the cost of ALL cards in your Hand to 1 this combat.
     public static class Enlightenment extends CardColorless.Enlightenment {
     }
 
@@ -1866,6 +1888,9 @@ public class CardColorless2 {
     // Exterminate (Event) - 1 energy, Attack
     //   Effect: Deal 3 damage 4 times to ALL enemies.
     //   Upgraded Effect: Deal 4 damage 4 times to ALL enemies.
+    // TODO CHANGED: Exterminate (Event) - 1 energy, Attack
+    //   Effect: Deal 3 damage to ALL enemies 4 times.
+    //   Upgraded Effect: Deal 4 damage to ALL enemies 4 times.
     public static class Exterminate extends _ExterminateT {
         public Exterminate() {
             super("Exterminate", 3);
@@ -1910,6 +1935,10 @@ public class CardColorless2 {
         }
     }
 
+    // TODO: God Byrd (Event) - 0 energy, Skill
+    //   Effect: At the start of your next turn, deal 30 damage to ALL enemies.
+    //   Upgraded Effect: At the start of your next turn, deal 40 damage to ALL enemies.
+
     // Metamorphosis (Event) - 2 energy, Skill
     //   Effect: Add 3 random Attacks into your Draw Pile. They're free to play this combat. Exhaust.
     //   Upgraded Effect: Add 5 random Attacks into your Draw Pile. They're free to play this combat. Exhaust.
@@ -1937,6 +1966,14 @@ public class CardColorless2 {
             return GameActionCtx.PLAY_CARD;
         }
     }
+
+    // TODO: Mighty Shield (Event) - 1 energy, Skill
+    //   Effect: Gain 20 Block. Add 3 Dazed into your Draw Pile.
+    //   Upgraded Effect: Gain 25 Block. Add 3 Dazed into your Draw Pile.
+
+    // TODO: Mighty Weapon (Event) - 1 energy, Attack
+    //   Effect: Deal 25 damage to ALL enemies. Add 2 Dazed into your Draw Pile.
+    //   Upgraded Effect: Deal 30 damage to ALL enemies. Add 2 Dazed into your Draw Pile.
 
     // Peck (Event) - 1 energy, Attack
     //   Effect: Deal 2 damage 3 times.
@@ -2373,6 +2410,10 @@ public class CardColorless2 {
     // ********************************************* Ancient *********************************************
     // **************************************************************************************************
 
+    // TODO: Abundance (Ancient) - 1 energy, Skill
+    //   Effect: Choose 1 of 3 Upgraded Powers to add into your Hand. It's free to play this turn. Exhaust.
+    //   Upgraded Effect (0 energy): Choose 1 of 3 Upgraded Powers to add into your Hand. It's free to play this turn. Exhaust.
+
     // Apotheosis (Ancient) - 2 energy, Skill
     //   Effect: Innate. Upgrade ALL your cards. Exhaust.
     //   Upgraded Effect (1 energy): Innate. Upgrade ALL your cards. Exhaust.
@@ -2451,6 +2492,9 @@ public class CardColorless2 {
     // Brightest Flame (Ancient) - 0 energy, Skill
     //   Effect: Gain 2 energy. Draw 2 cards. Lose 1 Max HP.
     //   Upgraded Effect: Gain 3 energy. Draw 3 cards. Lose 1 Max HP.
+    // TODO CHANGED: Brightest Flame (Ancient) - 0 energy, Skill
+    //   Effect: Gain 2 energy. Draw 2 cards. Lose 2 Max HP.
+    //   Upgraded Effect: Gain 3 energy. Draw 3 cards. Lose 2 Max HP.
     public static class BrightestFlame extends _BrightestFlameT {
         public BrightestFlame() {
             super("Brightest Flame", 2);
@@ -2466,6 +2510,9 @@ public class CardColorless2 {
     // Maul (Ancient) - 1 energy, Attack
     //   Effect: Deal 5 damage twice. Increase the damage of ALL Maul cards by 1 this combat.
     //   Upgraded Effect: Deal 6 damage twice. Increase the damage of ALL Maul cards by 2 this combat.
+    // TODO CHANGED: Maul (Ancient) - 1 energy, Attack
+    //   Effect: Deal 5 damage twice. Increase the damage of ALL Maul cards by 2 this combat.
+    //   Upgraded Effect: Deal 6 damage twice. Increase the damage of ALL Maul cards by 3 this combat.
     protected static abstract class _MaulT extends Card {
         private final int damageIncrement;
 
@@ -2690,6 +2737,9 @@ public class CardColorless2 {
     // Relax (Ancient) - 3 energy, Skill
     //   Effect: Gain 15 Block. Next turn, draw 2 cards and gain 2 energy. Exhaust.
     //   Upgraded Effect: Gain 17 Block. Next turn, draw 3 cards and gain 3 energy. Exhaust.
+    // TODO CHANGED: Relax (Ancient) - 3 energy, Skill
+    //   Effect: Gain 16 Block. Next turn, draw 2 cards and gain 2 energy. Exhaust.
+    //   Upgraded Effect: Gain 18 Block. Next turn, draw 3 cards and gain 3 energy. Exhaust.
     public static class Relax extends _RelaxT {
         public Relax() {
             super("Relax", 15, 2);
@@ -2703,6 +2753,9 @@ public class CardColorless2 {
     }
 
     // Whistle (Ancient) - 3 energy, Attack
+    //   Effect: Deal 33 damage. Stun the enemy. Exhaust.
+    //   Upgraded Effect: Deal 44 damage. Stun the enemy. Exhaust.
+    // TODO CHANGED: Whistle (Ancient) - 2 energy, Attack
     //   Effect: Deal 33 damage. Stun the enemy. Exhaust.
     //   Upgraded Effect: Deal 44 damage. Stun the enemy. Exhaust.
     private static abstract class _WhistleT extends Card {
@@ -2782,9 +2835,16 @@ public class CardColorless2 {
         }
     }
 
+    // TODO: Death (Token) - 0 energy, Skill
+    //   Effect: Apply 75 Doom. Exhaust.
+    //   Upgraded Effect: Apply 99 Doom. Exhaust.
+
     // Fuel (Token) - 0 energy, Skill
     //   Effect: Gain energy. Draw 1 card. Exhaust.
     //   Upgraded Effect: Gain energy. Draw 2 cards. Exhaust.
+    // TODO CHANGED: Fuel (Token) - 0 energy, Skill
+    //   Effect: Gain energy. Exhaust.
+    //   Upgraded Effect: Gain 2 energy. Exhaust.
     public static class Fuel extends _FuelT {
         public Fuel() {
             super("Fuel", 1);
@@ -2813,6 +2873,9 @@ public class CardColorless2 {
     // Giant Rock (Token) - 1 energy, Attack
     //   Effect: Deal 16 damage.
     //   Upgraded Effect: Deal 20 damage.
+    // TODO CHANGED: Giant Rock (Token) - 1 energy, Attack
+    //   Effect: Deal 20 damage.
+    //   Upgraded Effect: Deal 24 damage.
     public static class GiantRock extends _GiantRockT {
         public GiantRock() {
             super("Giant Rock", 16);
@@ -2840,6 +2903,18 @@ public class CardColorless2 {
             return GameActionCtx.PLAY_CARD;
         }
     }
+
+    // TODO: Joy (Token) - 0 energy, Skill
+    //   Effect: Gain energy. Draw 1 card. Exhaust.
+    //   Upgraded Effect: Gain 2 energy. Draw 1 card. Exhaust.
+
+    // TODO: Judgement (Token) - 0 energy, Skill
+    //   Effect: If the enemy has 30 or less HP, set their HP to 0. Exhaust.
+    //   Upgraded Effect: If the enemy has 40 or less HP, set their HP to 0. Exhaust.
+
+    // TODO: Justice (Token) - 0 energy, Attack
+    //   Effect: Deal 30 damage. Exhaust.
+    //   Upgraded Effect: Deal 35 damage. Exhaust.
 
     // Luminesce (Token) - 0 energy, Skill
     //   Effect: Retain. Gain 2 energy. Exhaust.
@@ -2873,6 +2948,9 @@ public class CardColorless2 {
     // Minion Dive Bomb (Token) - 0 energy, Attack
     //   Effect: Deal 13 damage. Exhaust.
     //   Upgraded Effect: Deal 16 damage. Exhaust.
+    // TODO CHANGED: Minion Dive Bomb (Token) - 0 energy, Attack
+    //   Effect: Deal 11 damage. Exhaust.
+    //   Upgraded Effect: Deal 13 damage. Exhaust.
     public static class MinionDiveBomb extends _MinionDiveBombT {
         public MinionDiveBomb() {
             super("Minion Dive Bomb", 13);
@@ -2903,6 +2981,9 @@ public class CardColorless2 {
     // Minion Sacrifice (Token) - 0 energy, Skill
     //   Effect: Gain 8 Block. Exhaust.
     //   Upgraded Effect: Gain 11 Block. Exhaust.
+    // TODO CHANGED: Minion Sacrifice (Token) - 0 energy, Skill
+    //   Effect: Gain 7 Block. Exhaust.
+    //   Upgraded Effect: Gain 10 Block. Exhaust.
     public static class MinionSacrifice extends _MinionSacrificeT {
         public MinionSacrifice() {
             super("Minion Sacrifice", 8);
@@ -3067,4 +3148,77 @@ public class CardColorless2 {
             super("Sweeping Gaze+", 15);
         }
     }
+
+    // TODO: Temperance (Token) - 0 energy, Skill
+    //   Effect: Gain 30 Block. Exhaust.
+    //   Upgraded Effect: Gain 35 Block. Exhaust.
+
+    // TODO: The Chariot (Token) - 0 energy, Attack
+    //   Effect: Deal 25 damage to ALL enemies. Exhaust.
+    //   Upgraded Effect: Deal 30 damage to ALL enemies. Exhaust.
+
+    // TODO: The Devil (Token) - 0 energy, Skill
+    //   Effect: Exhaust your Hand. Play the top card of your Draw Pile for each card Exhausted this way. Exhaust.
+    //   Upgraded Effect: Exhaust your Hand. Upgrade and play the top card of your Draw Pile for each card Exhausted this way. Exhaust.
+
+    // TODO: The Emperor (Token) - 0 energy, Skill
+    //   Effect: Gain 7 energy. Exhaust.
+    //   Upgraded Effect: Gain 9 energy. Exhaust.
+
+    // TODO: The Empress (Token) - 0 energy, Skill
+    //   Effect: Apply 3 Weak. Apply 3 Vulnerable. Exhaust.
+    //   Upgraded Effect: Apply 4 Weak. Apply 4 Vulnerable. Exhaust.
+
+    // TODO: The Fool (Token) - 0 energy, Skill
+    //   Effect: Play 2 random cards from your Hand. Exhaust.
+    //   Upgraded Effect: Play 3 random cards from your Hand. Exhaust.
+
+    // TODO: The Hanged Man (Token) - 0 energy, Skill
+    //   Effect: Lose 6 HP. Take an extra turn after this one. Exhaust.
+    //   Upgraded Effect: Lose 3 HP. Take an extra turn after this one. Exhaust.
+
+    // TODO: The Hermit (Token) - 0 energy, Skill
+    //   Effect: Discard a card. Draw 2 cards. Discarded Curses are Exhausted. Exhaust.
+    //   Upgraded Effect: Discard a card. Draw 3 cards. Discarded Curses are Exhausted. Exhaust.
+
+    // TODO: The Hierophant (Token) - 0 energy, Skill
+    //   Effect: Add 3 random Colorless cards into your Hand. They cost 1 less energy this turn. Exhaust.
+    //   Upgraded Effect: Add 4 random Colorless cards into your Hand. They cost 1 less energy this turn. Exhaust.
+
+    // TODO: The High Priestess (Token) - 0 energy, Skill
+    //   Effect: Retain. Draw 4 cards. Exhaust.
+    //   Upgraded Effect: Retain. Draw 5 cards. Exhaust.
+
+    // TODO: The Lovers (Token) - 0 energy, Skill
+    //   Effect: Fill your Hand with random cards from other characters. Exhaust.
+    //   Upgraded Effect: Fill your Hand with random upgraded cards from other characters. Exhaust.
+
+    // TODO: The Magician (Token) - 0 energy, Skill
+    //   Effect: Gain 3 Orb Slots. Channel 3 random Orbs. Exhaust.
+    //   Upgraded Effect: Gain 4 Orb Slots. Channel 4 random Orbs. Exhaust.
+
+    // TODO: The Moon (Token) - 0 energy, Skill
+    //   Effect: Fill your Hand with Shivs. Exhaust.
+    //   Upgraded Effect: Fill your Hand with Shivs+. Exhaust.
+
+    // TODO: The Shot (Token) - 1 energy, Attack
+    //   Effect: Shoot an Arrow to deal 10 damage for each card Exhausted by Florescence.
+    //   Upgraded Effect: Shoot an Arrow to deal 13 damage for each card Exhausted by Florescence.
+
+    // TODO: The Sun (Token) - 0 energy, Skill
+    //   Effect: Draw 2 cards. Gain 2 energy. Add a Soot into your Discard Pile. Exhaust.
+    //   Upgraded Effect: Draw 3 cards. Gain 3 energy. Add a Soot into your Discard Pile. Exhaust.
+
+    // TODO: The Tower (Token) - 0 energy, Attack
+    //   Effect: Deal 2 damage for each floor traveled. Exhaust.
+    //   Upgraded Effect: Deal 3 damage for each floor traveled. Exhaust.
+
+    // TODO: The World (Token) - 0 energy, Skill
+    //   Effect: Put 5 random cards from your Discard Pile into your Hand. Exhaust.
+    //   Upgraded Effect: Put 7 random cards from your Discard Pile into your Hand. Exhaust.
+
+    // TODO: Wheel of Fortune (Token) - 0 energy, Skill
+    //   Effect: Discard your Hand. Draw 7 cards. Exhaust.
+    //   Upgraded Effect: Discard your Hand. Draw 9 cards. Exhaust.
+
 }

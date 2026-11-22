@@ -114,6 +114,9 @@ public class CardSilent2 {
     // Anticipate (Common) - 0 energy, Skill
     //   Effect: Gain 2 Dexterity this turn.
     //   Upgraded Effect: Gain 3 Dexterity this turn.
+    // TODO CHANGED: Anticipate (Common) - 0 energy, Skill
+    //   Effect: Gain 2 Dexterity this turn.
+    //   Upgraded Effect: Gain 4 Dexterity this turn.
     public static class Anticipate extends _AnticipateT {
         public Anticipate() {
             super("Anticipate", 2);
@@ -224,6 +227,9 @@ public class CardSilent2 {
     // Flick-Flack (Common) - 1 energy, Attack
     //   Effect: Sly. Deal 6 damage to ALL enemies.
     //   Upgraded Effect: Sly. Deal 8 damage to ALL enemies.
+    // TODO CHANGED: Flick-Flack (Common) - 1 energy, Attack
+    //   Effect: Sly. Deal 7 damage to ALL enemies.
+    //   Upgraded Effect: Sly. Deal 9 damage to ALL enemies.
     public static class FlickFlack extends _FlickFlackT {
         public FlickFlack() {
             super("Flick-Flack", 6);
@@ -441,6 +447,8 @@ public class CardSilent2 {
     public static class BackstabP extends CardSilent.BackstabP {
     }
 
+    // No need to implement Blade Symphony: Multiplayer
+
     // Blur (Uncommon) - 1 energy, Skill
     //   Effect: Gain 5 Block. Block is not removed at the start of your next turn.
     //   Upgraded Effect: Gain 8 Block. Block is not removed at the start of your next turn.
@@ -505,6 +513,8 @@ public class CardSilent2 {
         }
     }
 
+    // No need to implement Concoct: Multiplayer
+
     // Dash (Uncommon) - 2 energy, Attack
     //   Effect: Gain 10 Block. Deal 10 damage.
     //   Upgraded Effect: Gain 13 Block. Deal 13 damage.
@@ -526,6 +536,9 @@ public class CardSilent2 {
     // Expertise (Uncommon) - 1 energy, Skill
     //   Effect: Draw cards until you have 6 in your Hand.
     //   Upgraded Effect: Draw cards until you have 7 in your Hand.
+    // TODO CHANGED: Expertise (Uncommon) - 1 energy, Skill
+    //   Effect: Draw 2 cards. Retain your Hand this turn.
+    //   Upgraded Effect: Draw 3 cards. Retain your Hand this turn.
     public static class Expertise extends CardSilent.Expertise {
     }
 
@@ -566,6 +579,8 @@ public class CardSilent2 {
             super("Expose+", 3);
         }
     }
+
+    // No need to implement Fade: Multiplayer
 
     // Finisher (Uncommon) - 1 energy, Attack
     //   Effect: Deal 6 damage for each Attack already played this turn.
@@ -735,6 +750,9 @@ public class CardSilent2 {
     // Haze (Uncommon) - 3 energy, Skill
     //   Effect: Sly. Apply 4 Poison to ALL enemies.
     //   Upgraded Effect: Sly. Apply 6 Poison to ALL enemies.
+    // TODO CHANGED: Haze (Uncommon) - 2 energy, Skill
+    //   Effect: Apply 4 Poison and 1 Weak to ALL enemies.
+    //   Upgraded Effect: Apply 6 Poison and 2 Weak to ALL enemies.
     public static class Haze extends _HazeT {
         public Haze() {
             super("Haze", 4);
@@ -868,6 +886,9 @@ public class CardSilent2 {
     // Memento Mori (Uncommon) - 1 energy, Attack
     //   Effect: Deal 9 damage. Deals 4 additional damage for each card discarded this turn.
     //   Upgraded Effect: Deal 11 damage. Deals 5 additional damage for each card discarded this turn.
+    // TODO CHANGED: Memento Mori (Uncommon) - 3 energy, Attack
+    //   Effect: Sly. Deal 19 damage to the enemy with the lowest HP.
+    //   Upgraded Effect: Sly. Deal 23 damage to the enemy with the lowest HP.
     public static class MementoMori extends _MementoMoriT {
         public MementoMori() {
             super("Memento Mori", 9, 4);
@@ -902,6 +923,9 @@ public class CardSilent2 {
     // Mirage (Uncommon) - 1 energy, Skill
     //   Effect: Gain Block equal to Poison on ALL enemies. Exhaust.
     //   Upgraded Effect (0 energy): Gain Block equal to Poison on ALL enemies. Exhaust.
+    // TODO CHANGED: Mirage (Uncommon) - 1 energy, Skill
+    //   Effect: Gain Block equal to Poison on ALL enemies. Exhaust.
+    //   Upgraded Effect: Gain Block equal to Poison on ALL enemies.
     public static class Mirage extends _MirageT {
         public Mirage() {
             super("Mirage", 1);
@@ -967,6 +991,9 @@ public class CardSilent2 {
     // Outbreak (Uncommon) - 1 energy, Power
     //   Effect: Every 3 times you apply Poison, deal 11 damage to ALL enemies.
     //   Upgraded Effect: Every 3 times you apply Poison, deal 15 damage to ALL enemies.
+    // TODO CHANGED: Outbreak (Rare) - 3 energy, Skill
+    //   Effect: Apply 9 Poison to ALL enemies. Poison triggers immediately.
+    //   Upgraded Effect: Apply 12 Poison to ALL enemies. Poison triggers immediately.
     public static class Outbreak extends _OutbreakT {
         public Outbreak() {
             super("Outbreak", 11);
@@ -982,6 +1009,9 @@ public class CardSilent2 {
     // Phantom Blades (Uncommon) - 1 energy, Power
     //   Effect: Shivs gain Retain. The first Shiv you play each turn deals 9 additional damage.
     //   Upgraded Effect: Shivs gain Retain. The first Shiv you play each turn deals 12 additional damage.
+    // TODO CHANGED: Phantom Blades (Uncommon) - 1 energy, Power
+    //   Effect: Shivs gain Retain. The first Shiv you play each turn deals 8 additional damage.
+    //   Upgraded Effect: Shivs gain Retain. The first Shiv you play each turn deals 11 additional damage.
     private static abstract class _PhantomBladesT extends Card {
         private final int bonusDamage;
 
@@ -1251,6 +1281,10 @@ public class CardSilent2 {
         }
     }
 
+    // TODO: Sidestep (Uncommon) - 0 energy, Skill
+    //   Effect: Next turn, gain energy.
+    //   Upgraded Effect: Next turn, gain 2 energy.
+
     // Skewer (Uncommon) - X energy, Attack
     //   Effect: Deal 8 damage X times.
     //   Upgraded Effect: Deal 11 damage X times.
@@ -1307,6 +1341,9 @@ public class CardSilent2 {
     // Speedster (Uncommon) - 2 energy, Power
     //   Effect: Whenever you draw a card during your turn, deal 2 damage to ALL enemies.
     //   Upgraded Effect: Innate. Whenever you draw a card during your turn, deal 2 damage to ALL enemies.
+    // TODO CHANGED: Speedster (Uncommon) - 2 energy, Power
+    //   Effect: Whenever you draw a card during your turn, deal 3 damage to ALL enemies.
+    //   Upgraded Effect: Innate. Whenever you draw a card during your turn, deal 3 damage to ALL enemies.
     public static class Speedster extends _SpeedsterT {
         public Speedster() {
             super("Speedster", 2);
@@ -1474,6 +1511,9 @@ public class CardSilent2 {
     // Well-Laid Plans (Uncommon) - 1 energy, Power
     //   Effect: At the end of your turn, Retain up to 1 card.
     //   Upgraded Effect: At the end of your turn, Retain up to 2 cards.
+    // TODO CHANGED: Well-Laid Plans (Rare) - 2 energy, Power
+    //   Effect: At the end of your turn, you no longer discard your Hand.
+    //   Upgraded Effect (1 energy): At the end of your turn, you no longer discard your Hand.
     public static class WellLaidPlans extends CardSilent.WellLaidPlans {
     }
 
@@ -1552,6 +1592,9 @@ public class CardSilent2 {
     }
 
     // Accelerant (Rare) - 1 energy, Power
+    //   Effect: Poison is triggered 1 additional time.
+    //   Upgraded Effect: Poison is triggered 2 additional times.
+    // TODO CHANGED: Accelerant (Uncommon) - 1 energy, Power
     //   Effect: Poison is triggered 1 additional time.
     //   Upgraded Effect: Poison is triggered 2 additional times.
     public static class Accelerant extends _AccelerantT {
@@ -1758,6 +1801,9 @@ public class CardSilent2 {
     }
 
     // Echoing Slash (Rare) - 1 energy, Attack
+    //   Effect: Deal 10 damage to ALL enemies. Repeat this effect for each enemy killed.
+    //   Upgraded Effect: Deal 13 damage to ALL enemies. Repeat this effect for each enemy killed.
+    // TODO CHANGED: Echoing Slash (Uncommon) - 1 energy, Attack
     //   Effect: Deal 10 damage to ALL enemies. Repeat this effect for each enemy killed.
     //   Upgraded Effect: Deal 13 damage to ALL enemies. Repeat this effect for each enemy killed.
     public static class EchoingSlash extends _EchoingSlashT {
@@ -2286,6 +2332,9 @@ public class CardSilent2 {
     // Tracking (Rare) - 2 energy, Power
     //   Effect: Weak enemies take double damage from Attacks.
     //   Upgraded Effect (1 energy): Weak enemies take double damage from Attacks.
+    // TODO CHANGED: Tracking (Rare) - 2 energy, Power
+    //   Effect: Weak enemies take 50% more damage from your Attacks.
+    //   Upgraded Effect (1 energy): Weak enemies take 50% more damage from your Attacks.
     public static class Tracking extends _TrackingT {
         public Tracking() {
             super("Tracking", 2);

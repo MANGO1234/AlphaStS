@@ -13,6 +13,10 @@ public class CardOther2 {
     // ********************************************* Status *********************************************
     // **************************************************************************************************
 
+    // TODO: Amnesia (Status) - Unplayable, Status
+    //   Effect: This turn, draw 2 fewer cards and lose energy.
+    //   No upgrade.
+
     // Beckon (Status) - 1 energy, Status
     //   Effect: At the end of your turn, if this is in your Hand, lose 6 HP.
     public static class Beckon extends Card {
@@ -44,8 +48,6 @@ public class CardOther2 {
     }
 
     // Disintegration (Status) - Unplayable, Status
-    //   Effect: At the end of your turn, take 6 damage.
-    // TODO CHANGED: Disintegration (Status) - Unplayable, Status
     //   Effect: At the end of your turn, take 6/7/8 damage.
     //   No upgrade.
     public static class Disintegration extends Card {
@@ -141,9 +143,8 @@ public class CardOther2 {
         }
     }
 
-    // TODO: Mind Rot (Status) - Unplayable, Status
+    // Mind Rot (Status) - Unplayable, Status
     //   Effect: Draw 1 fewer card each turn.
-    //   No upgrade.
     public static class MindRot extends Card {
         public MindRot() {
             super("Mind Rot", Card.STATUS, -1, Card.COMMON);
@@ -177,6 +178,11 @@ public class CardOther2 {
     }
 
     // Slimed draws 1 card when played, unlike STS1 which only exhausts.
+
+    // TODO: Sadness (Status) - Unplayable, Status
+    //   Effect: Unplayable. Retain.
+    //   No upgrade.
+
     // Slimed (Status) - 1 energy, Status
     //   Effect: Draw 1 card. Exhaust.
     public static class Slimed extends Card {
@@ -191,9 +197,8 @@ public class CardOther2 {
         }
     }
 
-    // TODO: Sloth (Status) - Unplayable, Status
+    // Sloth (Status) - Unplayable, Status
     //   Effect: You cannot play more than 3 cards each turn.
-    //   No upgrade.
     public static class Sloth extends Card {
         public Sloth() {
             super("Sloth", Card.STATUS, -1, Card.COMMON);
@@ -253,9 +258,8 @@ public class CardOther2 {
     //   Effect: Unplayable. Ethereal. Whenever you draw this card, lose energy.
     public static class Void extends CardOther.Void {}
 
-    // TODO: Waste Away (Status) - Unplayable, Status
+    // Waste Away (Status) - Unplayable, Status
     //   Effect: Gain 1 less energy per turn.
-    //   No upgrade.
     public static class WasteAway extends Card {
         public WasteAway() {
             super("Waste Away", Card.STATUS, -1, Card.COMMON);
@@ -431,6 +435,15 @@ public class CardOther2 {
     public static class ByrdonisEgg extends Card {
         public ByrdonisEgg() {
             super("Byrdonis Egg", Card.QUEST, -1, Card.COMMON);
+        }
+    }
+
+    // Dowsing (Quest) - Unplayable, Quest
+    //   Effect: Unplayable. After entering 4 ? rooms, transforms into Abundance.
+    public static class Dowsing extends Card {
+        public Dowsing() {
+            super("Dowsing", Card.CURSE, -1, Card.COMMON);
+            exhaustWhenPlayed = true;
         }
     }
 

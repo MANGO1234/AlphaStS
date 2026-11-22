@@ -463,6 +463,9 @@ public class CardDefect2 {
     // Momentum Strike (Common) - 1 energy, Attack
     //   Effect: Deal 10 damage. Reduce this card's cost to 0 energy.
     //   Upgraded Effect: Deal 13 damage. Reduce this card's cost to 0 energy.
+    // TODO CHANGED: Momentum Strike (Common) - 1 energy, Attack
+    //   Effect: Deal 11 damage. Reduce this card's cost to 0 energy.
+    //   Upgraded Effect: Deal 15 damage. Reduce this card's cost to 0 energy.
     public static class MomentumStrike extends _MomentumStrikeT {
         public MomentumStrike() {
             super("Momentum Strike", 10);
@@ -974,6 +977,8 @@ public class CardDefect2 {
         }
     }
 
+    // No need to implement Hibernate: Multiplayer
+
     // Iteration (Uncommon) - 1 energy, Power
     //   Effect: The first time you draw a Status card each turn, draw 2 cards.
     //   Upgraded Effect: The first time you draw a Status card each turn, draw 3 cards.
@@ -1021,6 +1026,9 @@ public class CardDefect2 {
     // Null (Uncommon) - 2 energy, Attack
     //   Effect: Deal 10 damage. Apply 2 Weak. Channel 1 Dark.
     //   Upgraded Effect: Deal 13 damage. Apply 3 Weak. Channel 1 Dark.
+    // TODO CHANGED: Null (Uncommon) - 2 energy, Attack
+    //   Effect: Deal 10 damage. Apply 1 Weak. Channel 1 Dark.
+    //   Upgraded Effect: Deal 13 damage. Apply 2 Weak. Channel 1 Dark.
     public static class Null extends _NullT {
         public Null() {
             super("Null", 10, 2);
@@ -1063,6 +1071,9 @@ public class CardDefect2 {
     // Refract (Uncommon) - 3 energy, Attack
     //   Effect: Deal 9 damage twice. Channel 2 Glass.
     //   Upgraded Effect: Deal 12 damage twice. Channel 2 Glass.
+    // TODO CHANGED: Refract (Uncommon) - 3 energy, Attack
+    //   Effect: Deal 10 damage twice. Channel 2 Glass.
+    //   Upgraded Effect: Deal 13 damage twice. Channel 2 Glass.
     public static class Refract extends _RefractT {
         public Refract() {
             super("Refract", 9);
@@ -1126,6 +1137,9 @@ public class CardDefect2 {
     // Rocket Punch (Uncommon) - 2 energy, Attack
     //   Effect: Deal 13 damage. Draw 1 card. When a Status card is created, reduce this card's cost to 0 energy until played.
     //   Upgraded Effect: Deal 14 damage. Draw 2 cards. When a Status card is created, reduce this card's cost to 0 energy until played.
+    // TODO CHANGED: Rocket Punch (Uncommon) - 2 energy, Attack
+    //   Effect: Deal 13 damage. Draw 1 card. Whenever you create a Status, reduce this card's cost by 1 energy until played.
+    //   Upgraded Effect: Deal 14 damage. Draw 2 cards. Whenever you create a Status, reduce this card's cost by 1 energy until played.
     public static class RocketPunch extends _RocketPunchT {
         public RocketPunch() {
             super("Rocket Punch", 13, 1);
@@ -1338,6 +1352,9 @@ public class CardDefect2 {
     // Sunder (Uncommon) - 3 energy, Attack
     //   Effect: Deal 24 damage. If this kills an enemy, gain 3 energy.
     //   Upgraded Effect: Deal 32 damage. If this kills an enemy, gain 3 energy.
+    // TODO CHANGED: Sunder (Uncommon) - 3 energy, Attack
+    //   Effect: Deal 26 damage. If this kills an enemy, gain 3 energy.
+    //   Upgraded Effect: Deal 34 damage. If this kills an enemy, gain 3 energy.
     public static class Sunder extends CardDefect.Sunder {
     }
 
@@ -1375,6 +1392,9 @@ public class CardDefect2 {
 
     // Synchronize (Uncommon) - 1 energy, Skill
     //   Effect: Gain 2 Focus this turn for each unique Orb you have. Exhaust.
+    //   Upgraded Effect: Gain 2 Focus this turn for each unique Orb you have.
+    // TODO CHANGED: Synchronize (Uncommon) - 1 energy, Skill
+    //   Effect: Gain 1 Focus this turn for each unique Orb you have.
     //   Upgraded Effect: Gain 2 Focus this turn for each unique Orb you have.
     public static class Synchronize extends _SynchronizeT {
         public Synchronize() {
@@ -1521,6 +1541,9 @@ public class CardDefect2 {
     // Thunder (Uncommon) - 1 energy, Power
     //   Effect: Whenever you Evoke Lightning, deal 6 damage to each enemy hit.
     //   Upgraded Effect: Whenever you Evoke Lightning, deal 8 damage to each enemy hit.
+    // TODO CHANGED: Thunder (Uncommon) - 1 energy, Power
+    //   Effect: Whenever you Evoke Lightning, deal 8 damage to each enemy hit.
+    //   Upgraded Effect: Whenever you Evoke Lightning, deal 11 damage to each enemy hit.
     public static class Thunder extends _ThunderT {
         public Thunder() {
             super("Thunder", 6);
@@ -1890,6 +1913,9 @@ public class CardDefect2 {
     // Helix Drill (Rare) - 0 energy, Attack
     //   Effect: Deal 3 damage for each energy previously spent this turn.
     //   Upgraded Effect: Deal 5 damage for each energy previously spent this turn.
+    // TODO CHANGED: Helix Drill (Rare) - 0 energy, Attack
+    //   Effect: Deal 3 damage for each energy spent on other cards this turn.
+    //   Upgraded Effect: Deal 5 damage for each energy spent on other cards this turn.
     public static class HelixDrill extends _HelixDrillT {
         public HelixDrill() {
             super("Helix Drill", 3);
@@ -1921,6 +1947,9 @@ public class CardDefect2 {
     // Hyperbeam (Rare) - 2 energy, Attack
     //   Effect: Deal 28 damage to ALL enemies. Lose 3 Focus.
     //   Upgraded Effect: Deal 36 damage to ALL enemies. Lose 3 Focus.
+    // TODO CHANGED: Hyperbeam (Rare) - 2 energy, Attack
+    //   Effect: Deal 24 damage to ALL enemies. Lose 3 Focus this turn.
+    //   Upgraded Effect: Deal 30 damage to ALL enemies. Lose 3 Focus this turn.
     public static class Hyperbeam extends _HyperbeamT {
         public Hyperbeam() {
             super("Hyperbeam", 28);
@@ -1966,6 +1995,8 @@ public class CardDefect2 {
     }
 
     // No need to implement Ignition: Multiplayer
+
+    // No need to implement Imitation Learning: Multiplayer
 
     // Machine Learning (Rare) - 1 energy, Power
     //   Effect: At the start of your turn, draw 1 additional card.
@@ -2060,6 +2091,8 @@ public class CardDefect2 {
     public static class MultiCastP extends CardDefect.MultiCastP {
     }
 
+    // No need to implement One for All: Multiplayer
+
     // Rainbow (Rare) - 2 energy, Skill
     //   Effect: Channel 1 Lightning. Channel 1 Frost. Channel 1 Dark. Exhaust.
     //   Upgraded Effect: Channel 1 Lightning. Channel 1 Frost. Channel 1 Dark.
@@ -2100,6 +2133,9 @@ public class CardDefect2 {
     // Shatter (Rare) - 1 energy, Attack
     //   Effect: Deal 7 damage to ALL enemies. Evoke all of your Orbs twice.
     //   Upgraded Effect: Deal 11 damage to ALL enemies. Evoke all of your Orbs twice.
+    // TODO CHANGED: Shatter (Rare) - 1 energy, Attack
+    //   Effect: Deal 7 damage to ALL enemies. Evoke all of your Orbs twice. Exhaust.
+    //   Upgraded Effect: Deal 11 damage to ALL enemies. Evoke all of your Orbs twice. Exhaust.
     public static class Shatter extends _ShatterT {
         public Shatter() {
             super("Shatter", 7);
@@ -2294,6 +2330,9 @@ public class CardDefect2 {
     // Trash to Treasure (Rare) - 1 energy, Power
     //   Effect: Whenever you create a Status card, Channel 1 random Orb.
     //   Upgraded Effect: Innate. Whenever you create a Status card, Channel 1 random Orb.
+    // TODO CHANGED: Trash to Treasure (Rare) - 1 energy, Power
+    //   Effect: Whenever you create a Status, Channel 1 random Orb.
+    //   Upgraded Effect (0 energy): Whenever you create a Status, Channel 1 random Orb.
     public static class TrashToTreasure extends _TrashToTreasureT {
         public TrashToTreasure() {
             super("Trash to Treasure");
@@ -2387,6 +2426,9 @@ public class CardDefect2 {
     // Biased Cognition (Ancient) - 1 energy, Power
     //   Effect: Gain 4 Focus. At the start of your turn, lose 1 Focus.
     //   Upgraded Effect: Gain 5 Focus. At the start of your turn, lose 1 Focus.
+    // TODO CHANGED: Biased Cognition (Ancient) - 1 energy, Power
+    //   Effect: Gain 5 Focus. At the start of your turn, lose 1 Focus.
+    //   Upgraded Effect: Gain 6 Focus. At the start of your turn, lose 1 Focus.
     public static class BiasedCognition extends CardDefect.BiasedCognition {
     }
 

@@ -529,6 +529,8 @@ public class Relic2 {
 
     // Red Mask (Common)
     //   Effect: At the start of each combat, apply 1 Weak to ALL enemies.
+    // TODO CHANGED: Red Mask (Common)
+    //   Effect: At the start of combat, apply 1 Weak to ALL enemies.
     public static class RedMask extends Relic.RedMask {
     }
 
@@ -1035,6 +1037,8 @@ public class Relic2 {
 
     // Belt Buckle (Shop)
     //   Effect: While you have no Potion, you have 2 additional Dexterity.
+    // TODO CHANGED: Belt Buckle (Shop)
+    //   Effect: While you have no Potions, you have 2 additional Dexterity.
     public static class BeltBuckle extends Relic {
         public BeltBuckle() {
             entityProperty.changePlayerDexterity = true;
@@ -1221,6 +1225,12 @@ public class Relic2 {
         }
     }
 
+    // TODO: Bath Robes (Event)
+    //   Effect: At the start of the next Boss combat, heal all of your HP.
+
+    // TODO: Bath Towel (Event)
+    //   Effect: At the start of each combat, heal 8 HP.
+
     // Big Mushroom (Event)
     //   Effect: Upon pickup, raise your Max HP by 20. At the start of each combat, draw 2 fewer cards.
     public static class BigMushroom extends Relic {
@@ -1257,8 +1267,13 @@ public class Relic2 {
         }
     }
 
+    // TODO: Byrdine (Event)
+    //   Effect: Upon pickup, Transform Byrd Swoop into God Byrd. A Byrdine will accompany you in battles.
+
     // Byrdpip (Event)
     //   Effect: Upon pickup, gain the card Byrd Swoop. A Byrdpip will accompany you in battles.
+    // TODO CHANGED: Byrdpip (Event)
+    //   Effect: Upon pickup, gain the card Byrd Swoop. A Byrdpip will accompany you in battles. Once you play Byrd Swoop 6 times, you can evolve Byrdpip at a Rest Site.
     public static class Byrdpip extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.addStartOfBattleHandler("Byrdpip", new GameEventHandler() {
@@ -1345,6 +1360,8 @@ public class Relic2 {
 
     // History Course (Event)
     //   Effect: At the start of your turn, play a copy of your last played Attack or Skill.
+    // TODO CHANGED: History Course (Event)
+    //   Effect: At the start of your turn, play a copy of your last played Attack.
     public static class HistoryCourse extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             var attackSkillCardIdxes = new ArrayList<Integer>();
@@ -1419,6 +1436,9 @@ public class Relic2 {
 
     // No need to implement Maw Bank: Whenever you climb a floor, gain 12 Gold. No longer works when you spend any Gold at the shop.
 
+    // TODO: Mighty Wings (Event)
+    //   Effect: Whenever you deal 30 or more attack damage in a single hit, gain 2 Strength
+
     // Mr. Struggles (Event)
     //   Effect: At the start of your turn, deal damage equal to the turn number to ALL enemies.
     public static class MrStruggles extends Relic {
@@ -1434,6 +1454,9 @@ public class Relic2 {
             });
         }
     }
+
+    // TODO: Obsidian Vice (Event)
+    //   Effect: At the end of your turn, deal 1 damage to a random enemy for each card in your Hand
 
     // Orichalcum??? (Event)
     //   Effect: If you end your turn without Block, gain 3 Block.
@@ -1578,6 +1601,12 @@ public class Relic2 {
 
     // No need to implement The Merchant's Rug???: Poor imitation. Does nothing.
 
+    // TODO: Thumbscrew (Event)
+    //   Effect: Attacks that hit multiple times hit one additional time.
+
+    // TODO: Tormentous Collar (Event)
+    //   Effect: At the start of Elite combats, apply 2 Weak to ALL enemies.
+
     // Venerable Tea Set??? (Event)
     //   Effect: Whenever you enter a Rest Site, start the next combat with an additional energy.
     public static class VenerableTeaSetQQQ extends Relic {
@@ -1596,6 +1625,9 @@ public class Relic2 {
 
     // No need to implement Wongo's Mystery Ticket: Receive 3 random Relics after 5 combats.
 
+    // TODO: Wuppy (Event)
+    //   Effect: Wuppy has X/Y HP. Wuppy absorbs ALL attack damage in combat.
+
     // **************************************************************************************************
     // ********************************************* Ancient *********************************************
     // **************************************************************************************************
@@ -1612,6 +1644,9 @@ public class Relic2 {
     }
 
     // No need to implement: Beautiful Bracelet: Upon pickup, choose 3 cards in your Deck. Enchant them with Swift 3.
+
+    // TODO: Beautiful Bracelet (Ancient)
+    //   Effect: Upon pickup, Enchant 4 random cards in your Deck with Swift 2.
 
     // Biiig Hug (Ancient)
     //   Effect: Upon pickup, remove 4 cards from your Deck. Whenever you shuffle your Draw Pile, add a Soot into your Draw Pile.
@@ -1687,6 +1722,8 @@ public class Relic2 {
 
     // Booming Conch (Ancient)
     //   Effect: At the start of Elite combats, draw 2 additional cards.
+    // TODO CHANGED: Booming Conch (Ancient)
+    //   Effect: At the start of Elite combats, draw 2 additional cards and gain energy.
     public static class BoomingConch extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.addStartOfTurnHandler("BoomingConch", new GameEventHandler() {
@@ -1701,6 +1738,8 @@ public class Relic2 {
 
     // Brilliant Scarf (Ancient)
     //   Effect: The 5th card you play each turn is free.
+    // TODO CHANGED: Brilliant Scarf (Ancient)
+    //   Effect: The 6th card you play from your hand each turn is free.
     public static class BrilliantScarf extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.registerCounter("BrilliantScarf", this, new GameProperties.NetworkInputHandler() {
@@ -1763,10 +1802,12 @@ public class Relic2 {
     // No need to implement Cursed Pearl: Upon pickup, receive Greed. Gain 333 Gold.
 
     // TODO: Delicate Frond (Ancient)
-    //   Effect: At the start of each combat, fill all empty Potion slots with random Potion.
+    //   Effect: At the start of each combat, fill all empty Potion slots with random Potions.
 
     // Diamond Diadem (Ancient)
     //   Effect: Whenever you play 2 or fewer cards in a turn, take half damage from enemies.
+    // TODO CHANGED: Diamond Diadem (Ancient)
+    //   Effect: Start combat with 20 Block. Your Block is not removed at the start of your 2nd turn.
     public static class DiamondDiadem extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.diamondDiadem = this;
@@ -1775,6 +1816,9 @@ public class Relic2 {
     }
 
     // No need to implement Distinguished Cape: Upon pickup, lose 9 Max HP. Add 3 Apparitions to your Deck.
+
+    // TODO: Dowsing Rod (Ancient)
+    //   Effect: Upon pickup, add 1 Dowsing to your Deck.
 
     // No need to implement Driftwood: You may reroll each card reward once.
 
@@ -1876,6 +1920,8 @@ public class Relic2 {
 
     // Jeweled Mask (Ancient)
     //   Effect: At the start of combat put a random Power from your Draw Pile into your Hand, it's free to play.
+    // TODO CHANGED: Jeweled Mask (Ancient)
+    //   Effect: At the start of each combat put a random Power from your Draw Pile into your Hand. It's free to play this combat.
     public static class JeweledMask extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.addStartOfBattleHandler("JeweledMask", new GameEventHandler() {
@@ -1990,6 +2036,9 @@ public class Relic2 {
             return cards.stream().filter(c -> c.cardType == Card.ATTACK).map(Card::getPermEthereal).toList();
         }
     }
+
+    // TODO: Neow's Sacrifice (Ancient)
+    //   Effect: Upon pickup, procure 1 Ambergris and 1 Guilty to your Deck.
 
     // No need to implement Neow's Torment: Upon pickup, add 1 Neow's Fury to your Deck.
 
@@ -2293,6 +2342,8 @@ public class Relic2 {
 
     // Seal of Gold (Ancient)
     //   Effect: At the start of your turn, spend 5 Gold to gain energy.
+    // TODO CHANGED: Seal of Gold (Ancient)
+    //   Effect: At the start of your turn, spend 3 Gold to gain energy.
     public static class SealOfGold extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.addStartOfTurnHandler("SealOfGold", new GameEventHandler() {
@@ -2311,6 +2362,8 @@ public class Relic2 {
 
     // Sere Talon (Ancient)
     //   Effect: Upon pickup, add 2 random Curses and 3 Wishes to your Deck.
+    // TODO CHANGED: Sere Talon (Ancient)
+    //   Effect: Upon pickup, lose 9 Max HP. Add 3 Wishes to your Deck.
     public static class SereTalon extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.addStartOfBattleHandler("SereTalon", new GameEventHandler() {
@@ -2356,6 +2409,8 @@ public class Relic2 {
 
     // Sozu (Ancient)
     //   Effect: Gain energy at the start of each turn. You can no longer obtain Potion.
+    // TODO CHANGED: Sozu (Ancient)
+    //   Effect: Gain energy at the start of each turn. You can no longer obtain Potions.
     public static class Sozu extends Relic.Sozu {
     }
 
@@ -2414,6 +2469,8 @@ public class Relic2 {
 
     // Toasty Mittens (Ancient)
     //   Effect: At the start of your turn, Exhaust the top card of your Draw Pile and gain 1 Strength.
+    // TODO CHANGED: Toasty Mittens (Ancient)
+    //   Effect: At the start of your turn, Exhaust 1 card from your Hand and gain 1 Strength.
     public static class ToastyMittens extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.addStartOfTurnHandler("ToastyMittens", new GameEventHandler() {
@@ -2764,6 +2821,8 @@ public class Relic2 {
 
     // Divine Destiny (Starter)
     //   Effect: At the start of each combat, gain 6 star.
+    // TODO CHANGED: Divine Destiny (Starter)
+    //   Effect: At the start of each combat, gain 7 star.
     public static class DivineDestiny extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.addStartOfBattleHandler("DivineDestiny", new GameEventHandler() {
@@ -2928,6 +2987,8 @@ public class Relic2 {
 
     // Regalite (Uncommon)
     //   Effect: Whenever you create a card, gain 2 Block.
+    // TODO CHANGED: Regalite (Uncommon)
+    //   Effect: The first time you create a card each turn, gain 4 Block.
     public static class Regalite extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.addOnCardCreationHandler("Regalite", new OnCardCreationHandler() {
@@ -2942,6 +3003,8 @@ public class Relic2 {
 
     // Vitruvian Minion (Shop)
     //   Effect: Cards containing “Minion” deal double damage and gain double Block.
+    // TODO CHANGED: Vitruvian Minion (Shop)
+    //   Effect: Cards containing "Minion" deal double damage and gain double Block.
     public static class VitruvianMinion extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.vitruvianMinion = this;
