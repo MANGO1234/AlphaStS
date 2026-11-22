@@ -2,6 +2,7 @@ package com.alphaStS.entity;
 
 import com.alphaStS.GameProperties;
 import com.alphaStS.GameState;
+import com.alphaStS.PlayerBuff;
 import com.alphaStS.card.Card;
 import com.alphaStS.card.CardColorless2;
 import com.alphaStS.card.CardManager;
@@ -565,6 +566,20 @@ public class Potion2 {
     // **************************************************************************************************
     // ********************************************* Special *********************************************
     // **************************************************************************************************
+
+    // Ambergris (Special)
+    //   Effect: Heal for 50% of your Max HP. Take an extra turn.
+    public static class Ambergris extends Potion {
+        public Ambergris() {
+            entityProperty.addPossibleBuff(PlayerBuff.TAKE_ANOTHER_TURN);
+        }
+
+        @Override public GameActionCtx use(GameState state, int idx) {
+            state.healPlayer(state.getPlayerForRead().getInBattleMaxHealth() / 2);
+            state.addBuff(PlayerBuff.TAKE_ANOTHER_TURN);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
 
     // Foul Potion (Special)
     //   Effect: Deal 12 damage to EVERYONE. Can be thrown at the Merchant for 100 Gold instead.

@@ -242,8 +242,12 @@ public class Player extends PlayerReadOnly {
             state.getCounterForWrite()[state.properties.blurCounterIdx]--;
         } else {
             int retained = 0;
+            if (state.turnNum == 1 && state.properties.diamondDiadem != null
+                    && state.properties.diamondDiadem.isRelicEnabledInScenario(state)) {
+                retained = block;
+            }
             if (state.properties.calipers != null && state.properties.calipers.isRelicEnabledInScenario(state)) {
-                retained = Math.max(block - 15, 0);
+                retained = Math.max(retained, Math.max(block - 15, 0));
             }
             if (state.properties.sturdyClamp != null && state.properties.sturdyClamp.isRelicEnabledInScenario(state)) {
                 retained = Math.max(retained, Math.min(block, 10));

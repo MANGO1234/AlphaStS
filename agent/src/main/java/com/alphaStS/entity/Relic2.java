@@ -226,6 +226,11 @@ public class Relic2 {
     public static class PotionBelt extends Relic.PotionBelt {
     }
 
+    // Red Mask (Common)
+    //   Effect: At the start of combat, apply 1 Weak to ALL enemies.
+    public static class RedMask extends Relic.RedMask {
+    }
+
     // No need to implement Regal Pillow: Whenever you Rest, heal an additional 15 HP.
 
     // No need to implement Strawberry: Upon pickup, raise your Max HP by 7.
@@ -527,11 +532,25 @@ public class Relic2 {
 
     // No need to implement Planisphere: Whenever you enter a ? room, heal 4 HP.
 
-    // Red Mask (Common)
-    //   Effect: At the start of each combat, apply 1 Weak to ALL enemies.
-    // TODO CHANGED: Red Mask (Common)
-    //   Effect: At the start of combat, apply 1 Weak to ALL enemies.
-    public static class RedMask extends Relic.RedMask {
+    // Regalite (Uncommon)
+    //   Effect: The first time you create a card each turn, gain 4 Block.
+    public static class Regalite extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Regalite", this, null);
+            state.properties.addStartOfTurnHandler("Regalite", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    state.getCounterForWrite()[counterIdx] = 0;
+                }
+            });
+            state.properties.addOnCardCreationHandler("Regalite", new OnCardCreationHandler() {
+                @Override public void handle(GameState state, int cardIdx) {
+                    if (isRelicEnabledInScenario(state) && state.getCounterForRead()[counterIdx] == 0) {
+                        state.playerGainBlockNotFromCardPlay(4);
+                        state.getCounterForWrite()[counterIdx] = 1;
+                    }
+                }
+            });
+        }
     }
 
     // Reptile Trinket (Uncommon)
@@ -1036,8 +1055,6 @@ public class Relic2 {
     // **************************************************************************************************
 
     // Belt Buckle (Shop)
-    //   Effect: While you have no Potion, you have 2 additional Dexterity.
-    // TODO CHANGED: Belt Buckle (Shop)
     //   Effect: While you have no Potions, you have 2 additional Dexterity.
     public static class BeltBuckle extends Relic {
         public BeltBuckle() {
@@ -1211,6 +1228,14 @@ public class Relic2 {
     public static class Toolbox extends Relic.Toolbox {
     }
 
+    // Vitruvian Minion (Shop)
+    //   Effect: Cards containing "Minion" deal double damage and gain double Block.
+    public static class VitruvianMinion extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.vitruvianMinion = this;
+        }
+    }
+
     // No need to implement Wing Charm: A random card in each card reward is Enchanted with Swift 1.
 
     // **************************************************************************************************
@@ -1225,11 +1250,33 @@ public class Relic2 {
         }
     }
 
-    // TODO: Bath Robes (Event)
+    // Bath Robes (Event)
     //   Effect: At the start of the next Boss combat, heal all of your HP.
+    public static class BathRobes extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("BathRobes", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state) && state.isFirstEncounter() && isBossFight(state)) {
+                        state.healPlayer(state.getPlayerForRead().getInBattleMaxHealth());
+                    }
+                }
+            });
+        }
+    }
 
-    // TODO: Bath Towel (Event)
+    // Bath Towel (Event)
     //   Effect: At the start of each combat, heal 8 HP.
+    public static class BathTowel extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("BathTowel", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.healPlayer(8);
+                    }
+                }
+            });
+        }
+    }
 
     // Big Mushroom (Event)
     //   Effect: Upon pickup, raise your Max HP by 20. At the start of each combat, draw 2 fewer cards.
@@ -1267,12 +1314,34 @@ public class Relic2 {
         }
     }
 
-    // TODO: Byrdine (Event)
+    // Byrdine (Event)
     //   Effect: Upon pickup, Transform Byrd Swoop into God Byrd. A Byrdine will accompany you in battles.
+    public static class Byrdine extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("Byrdine", new GameEventHandler(1) {
+                @Override public void handle(GameState state) {
+                    if (!isRelicEnabledInScenario(state)) {
+                        return;
+                    }
+                    int swoopIdx = state.properties.findCardIndex(new CardColorless2.ByrdSwoop());
+                    int godByrdIdx = state.properties.findCardIndex(new CardColorless2.GodByrd());
+                    boolean removed = false;
+                    while (swoopIdx >= 0 && state.removeCardFromDeck(swoopIdx, false)) {
+                        removed = true;
+                    }
+                    if (removed && godByrdIdx >= 0) {
+                        state.addCardToDeckNonRandom(godByrdIdx);
+                    }
+                }
+            });
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardColorless2.GodByrd());
+        }
+    }
 
     // Byrdpip (Event)
-    //   Effect: Upon pickup, gain the card Byrd Swoop. A Byrdpip will accompany you in battles.
-    // TODO CHANGED: Byrdpip (Event)
     //   Effect: Upon pickup, gain the card Byrd Swoop. A Byrdpip will accompany you in battles. Once you play Byrd Swoop 6 times, you can evolve Byrdpip at a Rest Site.
     public static class Byrdpip extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
@@ -1359,29 +1428,27 @@ public class Relic2 {
     }
 
     // History Course (Event)
-    //   Effect: At the start of your turn, play a copy of your last played Attack or Skill.
-    // TODO CHANGED: History Course (Event)
     //   Effect: At the start of your turn, play a copy of your last played Attack.
     public static class HistoryCourse extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
-            var attackSkillCardIdxes = new ArrayList<Integer>();
+            var attackCardIdxes = new ArrayList<Integer>();
             for (int i = 0; i < state.properties.cardDict.length; i++) {
                 var cardType = state.properties.cardDict[i].cardType;
-                if (cardType == Card.ATTACK || cardType == Card.SKILL) {
-                    attackSkillCardIdxes.add(i);
+                if (cardType == Card.ATTACK) {
+                    attackCardIdxes.add(i);
                 }
             }
             state.properties.registerCounter("HistoryCourse", this, new GameProperties.NetworkInputHandler() {
                 @Override public int addToInput(GameState state, float[] input, int idx) {
                     int lastPlayedCardIdx = state.getCounterForRead()[counterIdx] - 1;
-                    for (int i = 0; i < attackSkillCardIdxes.size(); i++) {
-                        input[idx + i] = attackSkillCardIdxes.get(i) == lastPlayedCardIdx ? 1.0f : 0.0f;
+                    for (int i = 0; i < attackCardIdxes.size(); i++) {
+                        input[idx + i] = attackCardIdxes.get(i) == lastPlayedCardIdx ? 1.0f : 0.0f;
                     }
-                    return idx + attackSkillCardIdxes.size();
+                    return idx + attackCardIdxes.size();
                 }
 
                 @Override public int getInputLenDelta() {
-                    return attackSkillCardIdxes.size();
+                    return attackCardIdxes.size();
                 }
 
                 @Override public String getDisplayString(GameState state) {
@@ -1398,7 +1465,7 @@ public class Relic2 {
                         return;
                     }
                     var cardType = state.properties.cardDict[cardIdx].cardType;
-                    if (cardType == Card.ATTACK || cardType == Card.SKILL) {
+                    if (cardType == Card.ATTACK) {
                         state.getCounterForWrite()[counterIdx] = cardIdx + 1;
                     }
                 }
@@ -1436,8 +1503,14 @@ public class Relic2 {
 
     // No need to implement Maw Bank: Whenever you climb a floor, gain 12 Gold. No longer works when you spend any Gold at the shop.
 
-    // TODO: Mighty Wings (Event)
+    // Mighty Wings (Event)
     //   Effect: Whenever you deal 30 or more attack damage in a single hit, gain 2 Strength
+    public static class MightyWings extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            entityProperty.changePlayerStrength = true;
+            state.properties.mightyWings = this;
+        }
+    }
 
     // Mr. Struggles (Event)
     //   Effect: At the start of your turn, deal damage equal to the turn number to ALL enemies.
@@ -1455,8 +1528,24 @@ public class Relic2 {
         }
     }
 
-    // TODO: Obsidian Vice (Event)
+    // Obsidian Vice (Event)
     //   Effect: At the end of your turn, deal 1 damage to a random enemy for each card in your Hand
+    public static class ObsidianVice extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addPreEndOfTurnHandler("ObsidianVice", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        for (int i = 0; i < state.handArrLen; i++) {
+                            int enemyIdx = GameStateUtils.getRandomEnemyIdx(state, RandomGenCtx.RandomEnemyGeneral);
+                            if (enemyIdx >= 0) {
+                                state.playerDoNonAttackDamageToEnemy(state.getEnemiesForWrite().getForWrite(enemyIdx), 1, true);
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
 
     // Orichalcum??? (Event)
     //   Effect: If you end your turn without Block, gain 3 Block.
@@ -1604,8 +1693,22 @@ public class Relic2 {
     // TODO: Thumbscrew (Event)
     //   Effect: Attacks that hit multiple times hit one additional time.
 
-    // TODO: Tormentous Collar (Event)
+    // Tormentous Collar (Event)
     //   Effect: At the start of Elite combats, apply 2 Weak to ALL enemies.
+    public static class TormentousCollar extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            entityProperty.weakEnemy = true;
+            state.properties.addStartOfBattleHandler("TormentousCollar", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state) && isEliteFight(state)) {
+                        for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                            enemy.applyDebuff(state, DebuffType.WEAK, 2);
+                        }
+                    }
+                }
+            });
+        }
+    }
 
     // Venerable Tea Set??? (Event)
     //   Effect: Whenever you enter a Rest Site, start the next combat with an additional energy.
@@ -1643,10 +1746,46 @@ public class Relic2 {
     public static class Astrolabe extends Relic.Astrolabe {
     }
 
-    // No need to implement: Beautiful Bracelet: Upon pickup, choose 3 cards in your Deck. Enchant them with Swift 3.
-
-    // TODO: Beautiful Bracelet (Ancient)
+    // Beautiful Bracelet (Ancient)
     //   Effect: Upon pickup, Enchant 4 random cards in your Deck with Swift 2.
+    public static class BeautifulBracelet extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("BeautifulBracelet", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (!isRelicEnabledInScenario(state) || !state.isFirstEncounter()) {
+                        return;
+                    }
+                    int[] positions = new int[state.deckArrLen];
+                    int eligible = 0;
+                    for (int i = 0; i < state.deckArrLen; i++) {
+                        if (!state.properties.cardDict[state.getDeckArrForRead()[i]].isEnchanted()) {
+                            positions[eligible++] = i;
+                        }
+                    }
+                    int count = Math.min(4, eligible);
+                    if (eligible > count) {
+                        state.setIsStochastic();
+                    }
+                    for (int i = 0; i < count; i++) {
+                        if (eligible > count) {
+                            int r = i + state.getSearchRandomGen().nextInt(eligible - i,
+                                    RandomGenCtx.RandomCardDeck, new Tuple<>(state, Arrays.copyOfRange(positions, i, eligible)));
+                            int tmp = positions[i];
+                            positions[i] = positions[r];
+                            positions[r] = tmp;
+                        }
+                        int pos = positions[i];
+                        Card card = state.properties.cardDict[state.getDeckArrForRead()[pos]];
+                        state.getDeckArrForWrite()[pos] = (short) state.properties.findCardIndex(card.enchantSwift(2));
+                    }
+                }
+            });
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return cards.stream().filter(card -> !card.isEnchanted()).map(card -> card.enchantSwift(2)).toList();
+        }
+    }
 
     // Biiig Hug (Ancient)
     //   Effect: Upon pickup, remove 4 cards from your Deck. Whenever you shuffle your Draw Pile, add a Soot into your Draw Pile.
@@ -1805,20 +1944,39 @@ public class Relic2 {
     //   Effect: At the start of each combat, fill all empty Potion slots with random Potions.
 
     // Diamond Diadem (Ancient)
-    //   Effect: Whenever you play 2 or fewer cards in a turn, take half damage from enemies.
-    // TODO CHANGED: Diamond Diadem (Ancient)
     //   Effect: Start combat with 20 Block. Your Block is not removed at the start of your 2nd turn.
     public static class DiamondDiadem extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.diamondDiadem = this;
-            state.properties.registerCardsPlayedThisTurnCounter();
+            state.properties.addStartOfBattleHandler("DiamondDiadem", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.playerGainBlockNotFromCardPlay(20);
+                    }
+                }
+            });
         }
     }
 
     // No need to implement Distinguished Cape: Upon pickup, lose 9 Max HP. Add 3 Apparitions to your Deck.
 
-    // TODO: Dowsing Rod (Ancient)
+    // Dowsing Rod (Ancient)
     //   Effect: Upon pickup, add 1 Dowsing to your Deck.
+    public static class DowsingRod extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("DowsingRod", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state) && state.isFirstEncounter()) {
+                        state.addCardToDeckNonRandom(generatedCardIdx);
+                    }
+                }
+            });
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther2.Dowsing());
+        }
+    }
 
     // No need to implement Driftwood: You may reroll each card reward once.
 
@@ -1919,8 +2077,6 @@ public class Relic2 {
     }
 
     // Jeweled Mask (Ancient)
-    //   Effect: At the start of combat put a random Power from your Draw Pile into your Hand, it's free to play.
-    // TODO CHANGED: Jeweled Mask (Ancient)
     //   Effect: At the start of each combat put a random Power from your Draw Pile into your Hand. It's free to play this combat.
     public static class JeweledMask extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
@@ -2037,8 +2193,23 @@ public class Relic2 {
         }
     }
 
-    // TODO: Neow's Sacrifice (Ancient)
+    // Neow's Sacrifice (Ancient)
     //   Effect: Upon pickup, procure 1 Ambergris and 1 Guilty to your Deck.
+    public static class NeowsSacrifice extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("NeowsSacrifice", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state) && state.isFirstEncounter()) {
+                        state.addCardToDeckNonRandom(generatedCardIdx);
+                    }
+                }
+            });
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther2.Guilty());
+        }
+    }
 
     // No need to implement Neow's Torment: Upon pickup, add 1 Neow's Fury to your Deck.
 
@@ -2361,8 +2532,6 @@ public class Relic2 {
     }
 
     // Sere Talon (Ancient)
-    //   Effect: Upon pickup, add 2 random Curses and 3 Wishes to your Deck.
-    // TODO CHANGED: Sere Talon (Ancient)
     //   Effect: Upon pickup, lose 9 Max HP. Add 3 Wishes to your Deck.
     public static class SereTalon extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
@@ -2371,28 +2540,17 @@ public class Relic2 {
                     if (!isRelicEnabledInScenario(state) || !state.isFirstEncounter()) {
                         return;
                     }
-                    int numCurses = generatedCardIdxes.length - 1;
-                    int wishIdx = generatedCardIdxes[numCurses];
-                    int[] curseCardIdxes = new int[numCurses];
-                    System.arraycopy(generatedCardIdxes, 0, curseCardIdxes, 0, numCurses);
-                    if (numCurses > 1) {
-                        state.setIsStochastic();
-                    }
-                    for (int i = 0; i < 2; i++) {
-                        int r = numCurses > 1 ? state.getSearchRandomGen().nextInt(numCurses, RandomGenCtx.RandomCardGen, new Tuple<>(state, curseCardIdxes)) : 0;
-                        state.addCardToDeckNonRandom(generatedCardIdxes[r]);
-                    }
-                    state.addCardToDeckNonRandom(wishIdx);
-                    state.addCardToDeckNonRandom(wishIdx);
-                    state.addCardToDeckNonRandom(wishIdx);
+                    var player = state.getPlayerForWrite();
+                    player.setInBattleMaxHealth(Math.max(1, player.getInBattleMaxHealth() - 9));
+                    state.addCardToDeckNonRandom(generatedCardIdx);
+                    state.addCardToDeckNonRandom(generatedCardIdx);
+                    state.addCardToDeckNonRandom(generatedCardIdx);
                 }
             });
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
-            var result = new ArrayList<>(CardManager.getCurseCards());
-            result.add(new CardColorless2.Wish());
-            return result;
+            return List.of(new CardColorless2.Wish());
         }
     }
 
@@ -2820,15 +2978,13 @@ public class Relic2 {
     // **************************************************************************************************
 
     // Divine Destiny (Starter)
-    //   Effect: At the start of each combat, gain 6 star.
-    // TODO CHANGED: Divine Destiny (Starter)
     //   Effect: At the start of each combat, gain 7 star.
     public static class DivineDestiny extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.addStartOfBattleHandler("DivineDestiny", new GameEventHandler() {
                 @Override public void handle(GameState state) {
                     if (isRelicEnabledInScenario(state)) {
-                        state.gainStar(6);
+                        state.gainStar(7);
                     }
                 }
             });
@@ -2982,32 +3138,6 @@ public class Relic2 {
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
             return CardManager.getColorless2Cards(CardManager.ColorlessCard2Pool.CARD_GENERATION);
-        }
-    }
-
-    // Regalite (Uncommon)
-    //   Effect: Whenever you create a card, gain 2 Block.
-    // TODO CHANGED: Regalite (Uncommon)
-    //   Effect: The first time you create a card each turn, gain 4 Block.
-    public static class Regalite extends Relic {
-        @Override public void gamePropertiesSetup(GameState state) {
-            state.properties.addOnCardCreationHandler("Regalite", new OnCardCreationHandler() {
-                @Override public void handle(GameState state, int cardIdx) {
-                    if (isRelicEnabledInScenario(state)) {
-                        state.playerGainBlockNotFromCardPlay(2);
-                    }
-                }
-            });
-        }
-    }
-
-    // Vitruvian Minion (Shop)
-    //   Effect: Cards containing “Minion” deal double damage and gain double Block.
-    // TODO CHANGED: Vitruvian Minion (Shop)
-    //   Effect: Cards containing "Minion" deal double damage and gain double Block.
-    public static class VitruvianMinion extends Relic {
-        @Override public void gamePropertiesSetup(GameState state) {
-            state.properties.vitruvianMinion = this;
         }
     }
 

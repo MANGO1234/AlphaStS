@@ -368,6 +368,7 @@ public class GameProperties implements Cloneable {
     public Relic chemicalX = null;
     public Relic deadBranch = null;
     public Relic diamondDiadem = null;
+    public Relic mightyWings = null;
     public Relic enableSL = null;
     public Relic fiddle = null;
     public Relic frozenEye = null;

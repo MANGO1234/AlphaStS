@@ -4600,6 +4600,10 @@ public final class GameState implements State {
             }
             int enemyBlockBefore = enemy.getBlock();
             int dmgDone = enemy.damage(dmg, this);
+            if (dmgDone >= 30 && properties.mightyWings != null
+                    && properties.mightyWings.isRelicEnabledInScenario(this)) {
+                playerGainStrength(2);
+            }
 
             if (dmgDone > 0 && enemyBlockBefore > 0 && enemy.getBlock() == 0 && properties.handDrill != null && 
                 properties.handDrill.isRelicEnabledInScenario(this)) {
@@ -4769,11 +4773,6 @@ public final class GameState implements State {
         int move = enemy.getMove();
         int totalDmgDealt = 0;
         var player = getPlayerForWrite();
-        if (properties.diamondDiadem != null && properties.diamondDiadem.isRelicEnabledInScenario(this)
-                && properties.cardsPlayedThisTurnCounterIdx >= 0
-                && counter[properties.cardsPlayedThisTurnCounterIdx] <= 2) {
-            dmgInt = dmgInt / 2;
-        }
         double dmg = calcEnemyDamageModifiers(enemy, dmgInt);
         for (int i = 0; i < times; i++) {
             if (!enemy.isAlive() || enemy.getMove() != move) { // dead or interrupted
