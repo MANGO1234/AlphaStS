@@ -922,66 +922,28 @@ public class CardOther {
 
     public static abstract class _FameAndFortuneT extends Card {
         private final int gold;
-        protected double healthRewardRatio = 0;
-
-        public _FameAndFortuneT(String cardName, int gold, double healthRewardRatio) {
+        public _FameAndFortuneT(String cardName, int gold) {
             super(cardName, Card.SKILL, 0, Card.COMMON);
             this.gold = gold;
-            this.healthRewardRatio = healthRewardRatio;
+            entityProperty.possibleCombatRewards.add(CombatExtraReward.CombatExtraRewardType.GOLD_REWARD);
+            select1OutOf3CardEffectCard = true;
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            state.getCounterForWrite()[counterIdx] += gold;
-            this.select1OutOf3CardEffectCard = true;
+            state.getCounterForWrite()[state.properties.currentGoldCounterIdx] += gold;
             return GameActionCtx.PLAY_CARD;
-        }
-
-        @Override public void gamePropertiesSetup(GameState state) {
-            state.properties.registerCounter("WishGold", this, healthRewardRatio == 0 ? null : new GameProperties.NetworkInputHandler() {
-                @Override public int addToInput(GameState state, float[] input, int idx) {
-                    input[idx] = state.getCounterForRead()[counterIdx] / 100.0f;
-                    return idx + 1;
-                }
-                @Override public int getInputLenDelta() {
-                    return 1;
-                }
-            });
-            if (healthRewardRatio > 0) {
-                state.properties.addExtraTrainingTarget("WishGold", this, new TrainingTarget() {
-                    @Override public void fillVArray(GameState state, VArray v, int isTerminal) {
-                        if (isTerminal > 0) {
-                            v.setVExtra(vExtraIdx, state.getCounterForRead()[counterIdx] / 100.0);
-                        }
-                    }
-
-                    @Override public void updateQValues(GameState state, VArray v) {
-                        if (!state.isEncounter(PredefinedEncounter.CORRUPT_HEART)) {
-                            double vGold = v.getVExtra(vExtraIdx);
-                            v.add(GameState.V_HEALTH_IDX, 100 * vGold * healthRewardRatio / state.getPlayerForRead().getMaxHealth());
-                        }
-                    }
-                });
-            }
-        }
-
-        @Override public void setCounterIdx(GameProperties gameProperties, int idx) {
-            counterIdx = idx;
         }
     }
 
     public static class FameAndFortune extends _FameAndFortuneT {
-        public FameAndFortune() { this(2); }
-
-        public FameAndFortune(double healthRewardRatio) {
-            super("I Wish For Gold", 25, healthRewardRatio);
+        public FameAndFortune() {
+            super("I Wish For Gold", 25);
         }
     }
 
     public static class FameAndFortuneP extends _FameAndFortuneT {
-        public FameAndFortuneP() { this(2); }
-
-        public FameAndFortuneP(double healthRewardRatio) {
-            super("I Wish For Gold+", 30, healthRewardRatio);
+        public FameAndFortuneP() {
+            super("I Wish For Gold+", 30);
         }
     }
 

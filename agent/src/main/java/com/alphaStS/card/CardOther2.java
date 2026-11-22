@@ -13,9 +13,22 @@ public class CardOther2 {
     // ********************************************* Status *********************************************
     // **************************************************************************************************
 
-    // TODO: Amnesia (Status) - Unplayable, Status
+    // Amnesia (Status) - Unplayable, Status
     //   Effect: This turn, draw 2 fewer cards and lose energy.
     //   No upgrade.
+    public static class Amnesia extends Card {
+        public Amnesia() {
+            super("Amnesia", Card.STATUS, -1, Card.COMMON);
+            exhaustWhenPlayed = true;
+            select1OutOf3CardEffectCard = true;
+            entityProperty.addPossibleBuff(PlayerBuff.AMNESIA);
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.addBuff(PlayerBuff.AMNESIA);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
 
     // Beckon (Status) - 1 energy, Status
     //   Effect: At the end of your turn, if this is in your Hand, lose 6 HP.
@@ -179,9 +192,16 @@ public class CardOther2 {
 
     // Slimed draws 1 card when played, unlike STS1 which only exhausts.
 
-    // TODO: Sadness (Status) - Unplayable, Status
+    // Sadness (Status) - Unplayable, Status
     //   Effect: Unplayable. Retain.
     //   No upgrade.
+    public static class Sadness extends Card {
+        public Sadness() {
+            super("Sadness", Card.STATUS, -1, Card.COMMON);
+            exhaustWhenPlayed = true;
+            retain = true;
+        }
+    }
 
     // Slimed (Status) - 1 energy, Status
     //   Effect: Draw 1 card. Exhaust.
@@ -342,9 +362,22 @@ public class CardOther2 {
     //   Effect: Unplayable. At the end of your turn, if this is in your Hand, take 2 damage.
     public static class Decay extends CardOther.Decay {}
 
-    // TODO: Debt (Curse) - Unplayable, Curse
+    // Debt (Curse) - Unplayable, Curse
     //   Effect: Unplayable. At the end of your turn, if this is in your Hand, lose 10 Gold.
     //   No upgrade.
+    public static class Debt extends Card {
+        public Debt() {
+            super("Debt", Card.CURSE, -1, Card.COMMON);
+            exhaustWhenPlayed = true;
+            alwaysDiscard = true;
+            entityProperty.possibleCombatRewards.add(CombatExtraReward.CombatExtraRewardType.GOLD_LOSS_REWARD);
+        }
+
+        @Override public void onDiscardEndOfTurn(GameState state, int numCardsInHand) {
+            int goldIdx = state.properties.currentGoldCounterIdx;
+            state.getCounterForWrite()[goldIdx] = Math.max(0, state.getCounterForRead()[goldIdx] - 10);
+        }
+    }
 
     // Doubt (Curse) - Unplayable, Curse
     //   Effect: Unplayable. At the end of your turn, if this is in your Hand, gain 1 Weak.

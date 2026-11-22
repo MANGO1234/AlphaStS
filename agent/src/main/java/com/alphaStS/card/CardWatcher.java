@@ -3147,12 +3147,9 @@ public class CardWatcher {
 
     public static abstract class _WishT extends Card {
         protected boolean upgraded = false;
-        protected double healthRewardRatio = 0;
-
-        public _WishT(String cardName, int energyCost, double healthRewardRatio) {
+        public _WishT(String cardName, int energyCost) {
             super(cardName, Card.SKILL, energyCost, Card.RARE);
             this.exhaustWhenPlayed = true;
-            this.healthRewardRatio = healthRewardRatio;
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
@@ -3168,11 +3165,11 @@ public class CardWatcher {
             if (upgraded) {
                 generatedCards.add(new CardOther.LiveForeverP());
                 generatedCards.add(new CardOther.BecomeAlmightyP());
-                generatedCards.add(new CardOther.FameAndFortuneP(healthRewardRatio));
+                generatedCards.add(new CardOther.FameAndFortuneP());
             } else {
                 generatedCards.add(new CardOther.LiveForever());
                 generatedCards.add(new CardOther.BecomeAlmighty());
-                generatedCards.add(new CardOther.FameAndFortune(healthRewardRatio));
+                generatedCards.add(new CardOther.FameAndFortune());
             }
             return generatedCards;
         }
@@ -3182,13 +3179,13 @@ public class CardWatcher {
                 return List.of(
                     new CardOther.LiveForeverP(),
                     new CardOther.BecomeAlmightyP(),
-                    new CardOther.FameAndFortuneP(healthRewardRatio)
+                    new CardOther.FameAndFortuneP()
                 );
             } else {
                 return List.of(
                     new CardOther.LiveForever(),
                     new CardOther.BecomeAlmighty(),
-                    new CardOther.FameAndFortune(healthRewardRatio)
+                    new CardOther.FameAndFortune()
                 );
             }
         }
@@ -3198,28 +3195,24 @@ public class CardWatcher {
     //   Effect: Choose one: Gain 6 Plated Armor, 3 Strength, or 25 Gold. Exhaust.
     //   Upgraded Effect: Choose one: Gain 8 Plated Armor, 4 Strength, or 30 Gold. Exhaust.
     public static class Wish extends _WishT {
-        public Wish() { this(2); }
-
-        public Wish(double healthRewardRatio) {
-            super("Wish", 3, healthRewardRatio);
+        public Wish() {
+            super("Wish", 3);
             this.upgraded = false;
         }
 
         @Override public Card getUpgrade() {
-            return new WishP(healthRewardRatio);
+            return new WishP();
         }
     }
 
     public static class WishP extends _WishT {
-        public WishP() { this(2); }
-
-        public WishP(double healthRewardRatio) {
-            super("Wish+", 3, healthRewardRatio);
+        public WishP() {
+            super("Wish+", 3);
             this.upgraded = true;
         }
 
         @Override public Card getDowngrade() {
-            return new Wish(healthRewardRatio);
+            return new Wish();
         }
     }
 }

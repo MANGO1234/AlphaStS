@@ -886,7 +886,7 @@ public class MCTS {
         if (state.playerTurnStartPotionCount != state.getPotionCount()) {
             return false;
         }
-        if (state.properties.goldRewardCounterIdx >= 0 && state.playerTurnStartMaxGoldReward != state.getCounterForRead()[state.properties.goldRewardCounterIdx]) {
+        if (state.properties.currentGoldCounterIdx >= 0 && state.playerTurnStartMaxPossibleGold != state.getCounterForRead()[state.properties.currentGoldCounterIdx]) {
             return false;
         }
         if (state.properties.ritualDaggerCounterIdx >= 0 && state.playerTurnStartMaxRitualDagger != state.getCounterForRead()[state.properties.ritualDaggerCounterIdx]) {

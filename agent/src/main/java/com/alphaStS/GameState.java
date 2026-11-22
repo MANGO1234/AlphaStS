@@ -104,8 +104,8 @@ public final class GameState implements State {
     public short realTurnNum;
     public short actionsInCurTurn;
     int playerTurnStartMaxPossibleHealth;
+    int playerTurnStartMaxPossibleGold;
     byte playerTurnStartPotionCount;
-    byte playerTurnStartMaxGoldReward;
     byte playerTurnStartMaxRitualDagger;
     public int preBattleRandomizationIdxChosen = -1;
     public int preBattleScenariosChosenIdx = -1;
@@ -713,7 +713,6 @@ public final class GameState implements State {
             EnemyEncounter.heartGauntletSetup(this);
         }
         properties.setupEntityProperties(cards, relics, potions, enemiesArg, getPlayerForRead().getArtifact() > 0);
-        properties.combatExtraReward.gamePropertiesSetup(this);
         if (properties.anyEntityProperty.canSummon) {
             properties.registerCounter("OtsyHP", new GameProperties.CounterRegistrant() {
                 @Override public void setCounterIdx(GameProperties gp, int idx) { gp.otsyHPCounterIdx = idx; }
@@ -736,9 +735,7 @@ public final class GameState implements State {
                 @Override public int getInputLenDelta() { return 1; }
             });
         }
-        if (builder.getGold() >= 0) {
-            properties.registerCurrentGoldCounter(builder.getGold());
-        }
+        properties.combatExtraReward.gamePropertiesSetup(this, builder);
         properties.compileCounterInfo();
         counter = new int[properties.counterLength];
         Collections.sort(properties.startOfBattleHandlers);
@@ -1236,7 +1233,7 @@ public final class GameState implements State {
         actionsInCurTurn = other.actionsInCurTurn;
         playerTurnStartMaxPossibleHealth = other.playerTurnStartMaxPossibleHealth;
         playerTurnStartPotionCount = other.playerTurnStartPotionCount;
-        playerTurnStartMaxGoldReward = other.playerTurnStartMaxGoldReward;
+        playerTurnStartMaxPossibleGold = other.playerTurnStartMaxPossibleGold;
         playerTurnStartMaxRitualDagger = other.playerTurnStartMaxRitualDagger;
         preBattleRandomizationIdxChosen = other.preBattleRandomizationIdxChosen;
         preBattleScenariosChosenIdx = other.preBattleScenariosChosenIdx;
@@ -2091,9 +2088,13 @@ public final class GameState implements State {
             runActionsInQueueIfNonEmpty();
             playerTurnStartMaxPossibleHealth = getMaxPossibleHealth();
             playerTurnStartPotionCount = getPotionCount();
-            playerTurnStartMaxGoldReward = (byte) CombatExtraReward.getMaxPossibleGoldReward(this, false);
+            playerTurnStartMaxPossibleGold = properties.currentGoldCounterIdx >= 0
+                    ? getCounterForRead()[properties.currentGoldCounterIdx] + CombatExtraReward.getMaxPossibleGoldReward(this, false) : 0;
             playerTurnStartMaxRitualDagger = (byte) CardColorless.RitualDagger.getMaxPossibleRitualDagger(this);
             gainEnergy(energyRefill);
+            if (hasBuff(PlayerBuff.AMNESIA)) {
+                gainEnergy(-1);
+            }
             if (properties.character == CharacterEnum.WATCHER) {
                 exitDivinityAtStartOfTurn();
             }
@@ -2160,6 +2161,10 @@ public final class GameState implements State {
         }
         if (properties.mindRotCounterIdx >= 0) {
             drawCount -= getCounterForRead()[properties.mindRotCounterIdx];
+        }
+        if (hasBuff(PlayerBuff.AMNESIA)) {
+            drawCount -= 2;
+            removeBuff(PlayerBuff.AMNESIA);
         }
         if (properties.toolsOfTheTradeCounterIdx >= 0) {
             drawCount += getCounterForRead()[properties.toolsOfTheTradeCounterIdx];
@@ -2955,6 +2960,16 @@ public final class GameState implements State {
                 alchemizeMult += Math.pow(properties.alchemizeMult, i) * v.getVExtra(properties.alchemizeVExtraIdx + i);
             }
             base *= alchemizeMult;
+        }
+        if (properties.goldRewardVExtraIdx >= 0 && properties.startOfCombatGoldCounterIdx >= 0) {
+            int startGold = getCounterForRead()[properties.startOfCombatGoldCounterIdx];
+            if (startGold > 0) {
+                double endGold = startGold + 100 * CombatExtraReward.clampGoldRewardPrediction(this,
+                        v.getVExtra(properties.goldRewardVExtraIdx));
+                if (endGold < startGold) {
+                    base *= 0.75 + Math.max(0, endGold) / startGold * 0.25;
+                }
+            }
         }
         return base;
     }

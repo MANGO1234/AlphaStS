@@ -1,11 +1,12 @@
 package com.alphaStS;
 
 import com.alphaStS.enemy.PredefinedEncounter;
-import com.alphaStS.utils.CounterStat;
+import com.alphaStS.eventHandler.GameEventHandler;
 
 public class CombatExtraReward {
     public enum CombatExtraRewardType {
-        GOLD_REWARD
+        GOLD_REWARD,
+        GOLD_LOSS_REWARD
     }
 
     private double[] rewardScaling = new double[CombatExtraRewardType.values().length];
@@ -22,36 +23,21 @@ public class CombatExtraReward {
         return rewardScaling[rewardType.ordinal()];
     }
 
-    public void gamePropertiesSetup(GameState state) {
-        if (state.properties.anyEntityProperty.possibleCombatRewards.contains(CombatExtraRewardType.GOLD_REWARD)) {
-            setupGoldReward(state);
+    public void gamePropertiesSetup(GameState state, GameStateBuilder builder) {
+        if (state.properties.anyEntityProperty.possibleCombatRewards.contains(CombatExtraRewardType.GOLD_REWARD)
+                || state.properties.anyEntityProperty.possibleCombatRewards.contains(CombatExtraRewardType.GOLD_LOSS_REWARD)) {
+            if (builder.getGoldGainRewardRatio() > 0) {
+                setExtraReward(CombatExtraRewardType.GOLD_REWARD, 1.0 / builder.getGoldGainRewardRatio());
+            }
+            setupGoldTracking(state, builder.getStartOfCombatGold());
         }
     }
 
-    private void setupGoldReward(GameState state) {
+    private void setupGoldTracking(GameState state, int startOfCombatGold) {
+        if (startOfCombatGold < 0) {
+            throw new IllegalStateException("Gold rewards require setStartOfCombatGold");
+        }
         double healthRewardRatio = getExtraReward(CombatExtraRewardType.GOLD_REWARD);
-        state.properties.registerCounter("GoldReward", new GameProperties.CounterRegistrant() {
-            @Override public void setCounterIdx(GameProperties gameProperties, int idx) {
-                gameProperties.goldRewardCounterIdx = idx;
-            }
-
-            @Override public int getCounterIdx(GameProperties gameProperties) {
-                return gameProperties.goldRewardCounterIdx;
-            }
-
-            @Override public CounterStat getCounterStat() {
-                return new CounterStat(state.properties.goldRewardCounterIdx, "Gold Reward").setShowFrequency(true);
-            }
-        }, new GameProperties.NetworkInputHandler() {
-            @Override public int addToInput(GameState state, float[] input, int idx) {
-                input[idx] = state.getCounterForRead()[state.properties.goldRewardCounterIdx] / 100.0f;
-                return idx + 1;
-            }
-
-            @Override public int getInputLenDelta() {
-                return 1;
-            }
-        });
         state.properties.addExtraTrainingTarget("GoldReward", new GameProperties.TrainingTargetRegistrant() {
             @Override public void setVExtraIdx(GameProperties properties, int idx) {
                 properties.goldRewardVExtraIdx = idx;
@@ -69,41 +55,69 @@ public class CombatExtraReward {
             @Override public void updateQValues(GameState state, VArray v) {
                 if (!state.isEncounter(PredefinedEncounter.CORRUPT_HEART)) {
                     double vGold = clampGoldRewardPrediction(state, v.getVExtra(state.properties.goldRewardVExtraIdx));
-                    v.add(GameState.V_HEALTH_IDX, 100 * vGold * healthRewardRatio / 20.0 / state.getPlayerForRead().getMaxHealth());
+                    v.add(GameState.V_HEALTH_IDX, 100 * Math.max(0, vGold) * healthRewardRatio / state.getPlayerForRead().getMaxHealth());
+                }
+            }
+        });
+        state.properties.registerCounter("CurrentGold", new GameProperties.CounterRegistrant() {
+            @Override public void setCounterIdx(GameProperties gp, int idx) { gp.currentGoldCounterIdx = idx; }
+            @Override public int getCounterIdx(GameProperties gp) { return gp.currentGoldCounterIdx; }
+        }, new GameProperties.NetworkInputHandler() {
+            @Override public int addToInput(GameState state, float[] input, int idx) {
+                input[idx] = getCurrentGoldReward(state) / 100.0f;
+                return idx + 1;
+            }
+
+            @Override public int getInputLenDelta() {
+                return 1;
+            }
+        }, true);
+        state.properties.registerCounter("StartOfCombatGold", new GameProperties.CounterRegistrant() {
+            @Override public void setCounterIdx(GameProperties gp, int idx) { gp.startOfCombatGoldCounterIdx = idx; }
+            @Override public int getCounterIdx(GameProperties gp) { return gp.startOfCombatGoldCounterIdx; }
+        }, null, true);
+        state.properties.addStartOfBattleHandler("GoldTracking", new GameEventHandler() {
+            @Override public void handle(GameState state) {
+                state.getCounterForWrite()[state.properties.startOfCombatGoldCounterIdx] = startOfCombatGold;
+                if (state.isFirstEncounter()) {
+                    state.getCounterForWrite()[state.properties.currentGoldCounterIdx] = startOfCombatGold;
                 }
             }
         });
     }
 
-    private static double clampGoldRewardPrediction(GameState state, double value) {
-        int minGoldReward = getCurrentGoldReward(state);
-        int maxGoldReward = getMaxPossibleGoldReward(state, true);
+    static double clampGoldRewardPrediction(GameState state, double value) {
+        int minGoldReward = 0;
+        if (state.getNonExhaustCount("Debt") > 0) {
+            minGoldReward = -state.getCounterForRead()[state.properties.startOfCombatGoldCounterIdx];
+        }
+        int maxGoldReward = getCurrentGoldReward(state) + getMaxPossibleGoldReward(state, true);
         return Math.max(minGoldReward / 100.0, Math.min(maxGoldReward / 100.0, value));
     }
 
     public static int getCurrentGoldReward(GameState state) {
-        if (state.properties.goldRewardCounterIdx < 0) {
-            return 0;
-        }
-        return state.getCounterForRead()[state.properties.goldRewardCounterIdx];
+        return state.getCounterForRead()[state.properties.currentGoldCounterIdx] - state.getCounterForRead()[state.properties.startOfCombatGoldCounterIdx];
     }
 
     public static int getMaxPossibleGoldReward(GameState state, boolean checkEndOfGame) {
-        if (state.properties.goldRewardCounterIdx < 0) {
+        if (state.properties.currentGoldCounterIdx < 0) {
             return 0;
         }
         if (checkEndOfGame && state.isTerminal() != 0) {
-            return getCurrentGoldReward(state);
+            return 0;
         }
-        return getCurrentGoldReward(state) + getMaxPossibleGoldRewardRemaining(state);
+        return getMaxPossibleGoldRewardRemaining(state);
     }
 
     public static int getMaxPossibleGoldRewardRemaining(GameState state) {
-        return getMaxPossibleHandOfGreedRemaining(state, false);
+        return getMaxPossibleHandOfGreedRemaining(state, false)
+                + 40 * state.getNonExhaustCount("Royalties")
+                + 30 * state.getNonExhaustCount("Wish")
+                + 30 * state.getNonExhaustCount("I Wish For Gold");
     }
 
     public static int getMaxPossibleHandOfGreedRemaining(GameState state, boolean checkEndOfGame) {
-        if (state.properties.goldRewardCounterIdx < 0) {
+        if (state.properties.currentGoldCounterIdx < 0) {
             return 0;
         }
         if (checkEndOfGame && state.isTerminal() != 0) {

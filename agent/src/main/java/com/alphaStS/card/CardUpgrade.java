@@ -842,7 +842,7 @@ public class CardUpgrade {
         map_sts2.put(new CardColorless2.ToricToughness(), new CardColorless2.ToricToughnessP());
         map_sts2.put(new CardColorless2.Bolas(), new CardColorless2.BolasP());
         map_sts2.put(new CardColorless2.GoldAxe(), new CardColorless2.GoldAxeP());
-        map_sts2.put(new CardColorless2.HandOfGreed(0.0), new CardColorless2.HandOfGreedP(0.0));
+        map_sts2.put(new CardColorless2.HandOfGreed(), new CardColorless2.HandOfGreedP());
         map_sts2.put(new CardColorless2.Jackpot(), new CardColorless2.JackpotP());
         map_sts2.put(new CardColorless2.Rend(), new CardColorless2.RendP());
         map_sts2.put(new CardColorless2.Salvo(), new CardColorless2.SalvoP());

@@ -368,13 +368,23 @@ public class GameStateBuilder {
         return perScenarioCommands;
     }
 
-    private int gold = -1;
+    private int startOfCombatGold = -1;
+    private int goldGainHealthRewardRatio;
 
-    public void setGold(int gold) {
-        this.gold = gold;
+    public void setStartOfCombatGold(int gold, int goldGainHealthRewardRatio) {
+        this.startOfCombatGold = gold;
+        this.goldGainHealthRewardRatio = goldGainHealthRewardRatio;
     }
 
-    public int getGold() {
-        return gold;
+    public void setStartOfCombatGold(int gold) {
+        setStartOfCombatGold(gold, 0);
+    }
+
+    public int getStartOfCombatGold() {
+        return startOfCombatGold;
+    }
+
+    public int getGoldGainRewardRatio() {
+        return goldGainHealthRewardRatio;
     }
 }

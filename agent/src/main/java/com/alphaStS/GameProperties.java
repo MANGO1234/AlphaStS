@@ -254,6 +254,7 @@ public class GameProperties implements Cloneable {
     public int corrosiveWaveCounterIdx = -1;
     public int crueltyCounterIdx = -1;
     public int currentGoldCounterIdx = -1;
+    public int startOfCombatGoldCounterIdx = -1;
     public int decisionsDecisionsCounterIdx = -1;
     public int disintegrationCounterIdx = -1;
     public int doomPerTurnCounterIdx = -1;
@@ -276,7 +277,6 @@ public class GameProperties implements Cloneable {
     public int forgeCounterIdx = -1;
     public int geneticAlgorithmCounterIdx = -1;
     public int gigantificationCounterIdx = -1;
-    public int goldRewardCounterIdx = -1;
     public int happyFlowerCounterIdx = -1;
     public int havocCounterIdx = -1;
     public int hoveringKiteCounterIdx = -1;
@@ -1567,31 +1567,6 @@ public class GameProperties implements Cloneable {
         addStartOfTurnHandler("CardsPlayedThisTurn", new GameEventHandler() {
             @Override public void handle(GameState state) {
                 state.getCounterForWrite()[state.properties.cardsPlayedThisTurnCounterIdx] = 0;
-            }
-        });
-    }
-
-    private static final CounterRegistrant CurrentGoldCounterRegistrant = new CounterRegistrant() {
-        @Override public void setCounterIdx(GameProperties gp, int idx) { gp.currentGoldCounterIdx = idx; }
-        @Override public int getCounterIdx(GameProperties gp) { return gp.currentGoldCounterIdx; }
-    };
-
-    public void registerCurrentGoldCounter(int initialGold) {
-        registerCounter("CurrentGold", CurrentGoldCounterRegistrant, new NetworkInputHandler() {
-            @Override public int addToInput(GameState state, float[] input, int idx) {
-                input[idx] = state.getCounterForRead()[state.properties.currentGoldCounterIdx] / 100.0f;
-                return idx + 1;
-            }
-
-            @Override public int getInputLenDelta() {
-                return 1;
-            }
-        }, true);
-        addStartOfBattleHandler("CurrentGold", new GameEventHandler() {
-            @Override public void handle(GameState state) {
-                if (state.isFirstEncounter()) {
-                    state.getCounterForWrite()[state.properties.currentGoldCounterIdx] = initialGold;
-                }
             }
         });
     }

@@ -1403,17 +1403,9 @@ public class CardColorless2 {
     // Hand of Greed (Rare) - 2 energy, Attack
     //   Effect: Deal 20 damage. If Fatal, gain 20 Gold.
     //   Upgraded Effect: Deal 25 damage. If Fatal, gain 25 Gold.
-    public static class HandOfGreed extends CardColorless.HandOfGreed {
-        public HandOfGreed(double healthRewardRatio) {
-            super(healthRewardRatio);
-        }
-    }
+    public static class HandOfGreed extends CardColorless.HandOfGreed {}
 
-    public static class HandOfGreedP extends CardColorless.HandOfGreedP {
-        public HandOfGreedP(double healthRewardRatio) {
-            super(healthRewardRatio);
-        }
-    }
+    public static class HandOfGreedP extends CardColorless.HandOfGreedP {}
 
     private static abstract class _HiddenGemT extends Card {
         private final int replay;

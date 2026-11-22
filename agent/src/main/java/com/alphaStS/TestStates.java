@@ -1433,6 +1433,7 @@ public class TestStates {
         builder.addCard(new CardDefect.Loop(), 1);
         builder.addCard(new CardDefect.StackP(), 1);
         builder.addCard(new CardOther.Decay(), 1);
+        builder.setStartOfCombatGold(0);
         builder.addEnemyEncounter(PredefinedEncounter.SPEAR_AND_SHIELD);
 //        builder.addEnemyEncounter(PredefinedEncounter.CORRUPT_HEART);
         builder.setGameStateViaInteractiveMode(List.of("", "rng off", "0", "19", "18", "13", "c", "4", "1", "0", "c", "4", "0", "1", "exit"));
@@ -1486,6 +1487,7 @@ public class TestStates {
         builder.addCard(new CardDefect.Loop(), 1);
         builder.addCard(new CardDefect.StackP(), 1);
         builder.addCard(new CardOther.Decay(), 1);
+        builder.setStartOfCombatGold(0);
         builder.addEnemyEncounter(PredefinedEncounter.CORRUPT_HEART);
 //        builder.setGameStateViaInteractiveMode(List.of("", "rng off", "0", "19", "18", "13", "c", "4", "1", "0", "c", "4", "0", "1", "exit"));
         builder.addPotion(new Potion.BlessingOfTheForge());
@@ -2004,7 +2006,7 @@ public class TestStates {
         builder.addCard(new CardOther.AscendersBane(), 1);
         builder.addCard(new CardDefect.ZapP(), 1);
         builder.addCard(new CardDefect.Dualcast(), 1);
-        builder.addCard(new CardColorless.HandOfGreedP(2), 1);
+        builder.addCard(new CardColorless.HandOfGreedP(), 1);
         builder.addCard(new CardDefect.ChargeBattery(), 1);
         builder.addCard(new CardDefect.Skim(), 1);
         builder.addCard(new CardDefect.SelfRepair(), 1);
@@ -2038,6 +2040,7 @@ public class TestStates {
         builder.addRelic(new Relic.ArtOfWar());
         builder.addRelic(new Relic.Anchor());
         builder.addRelic(new Relic.BiasedCognitionLimit());
+        builder.setStartOfCombatGold(0, 10);
         builder.addEnemyEncounter(PredefinedEncounter.TIME_EATER);
 //        builder.addEnemyEncounter(PredefinedEncounter.SPEAR_AND_SHIELD);
 //        builder.addEnemyEncounter(PredefinedEncounter.CORRUPT_HEART);
@@ -2061,7 +2064,7 @@ public class TestStates {
         builder.addCard(new CardOther.AscendersBane(), 1);
         builder.addCard(new CardDefect.ZapP(), 1);
         builder.addCard(new CardDefect.Dualcast(), 1);
-        builder.addCard(new CardColorless.HandOfGreedP(0), 1);
+        builder.addCard(new CardColorless.HandOfGreedP(), 1);
         builder.addCard(new CardDefect.ChargeBattery(), 1);
         builder.addCard(new CardDefect.Skim(), 1);
         builder.addCard(new CardDefect.SelfRepair(), 1);
@@ -2098,6 +2101,7 @@ public class TestStates {
         builder.addRelic(new Relic.ArtOfWar());
         builder.addRelic(new Relic.Anchor());
         builder.addRelic(new Relic.UnceasingTop());
+        builder.setStartOfCombatGold(0);
         builder.addEnemyEncounter(PredefinedEncounter.CORRUPT_HEART);
         builder.setGameStateViaInteractiveMode(List.of("", "c", "1", "echo", "cool", "bull", "apo", "sto+", "p", "sto", "e", "rng off", "0", "4", "exit"), true);
         builder.addPotion(new Potion.SwiftPotion());
@@ -2147,10 +2151,11 @@ public class TestStates {
         builder.addRelic(new Relic.CursedKey());
         builder.addRelic(new Relic.Pocketwatch());
         builder.addRelic(new Relic.FusionHammer());
-        builder.addRelic(new Relic.Toolbox(new CardColorless.Purity(), new CardColorless.Apotheosis(), new CardColorless.HandOfGreed(2)));
+        builder.addRelic(new Relic.Toolbox(new CardColorless.Purity(), new CardColorless.Apotheosis(), new CardColorless.HandOfGreed()));
         builder.addRelic(new Relic.Orichalcum());
         builder.addRelic(new Relic.CentennialPuzzle());
         builder.addRelic(new Relic.FrozenEye());
+        builder.setStartOfCombatGold(0, 10);
         builder.setGenerateCardOptions(GameProperties.GENERATE_CARD_APOTHEOSIS);
         builder.setGameStateViaInteractiveMode(List.of("", "rng off", "0", "defend", "consume+", "defend", "cold snap+", "sunder", "multi-cast", "defend", "dual cast", "streamline+", "ball lightning", "holog+", "chargebatt+", "recursion+", "ball light", "white noise+", "coolhead+", "recycle+", "strike", "holo+", "defragmen+", "defend", "holo+", "gofortheeye+", "capacitor", "coresurge", "ascender", "selfrepair", "reinforce", "loop", "reboot+", "rebound", "recurs+", "coolheade+", "darkness+", "coolheade+", "strike", "coolhea", "electr", "allfor", "zap", "compile", "trip", "0", "0", "0", "0", "0", "1", "1", "e", "7", "32", "26", "24", "19", "c", "4", "2", "2", "2", "5", "2", "e", "6", "2", "6", "2", "3", "9", "0", "5", "7", "0", "3", "5", "1", "5", "0", "0", "e", "3", "0", "exit"));
         builder.addEnemyEncounter(PredefinedEncounter.CORRUPT_HEART);
@@ -2205,6 +2210,7 @@ public class TestStates {
         builder.addRelic(new Relic.UnceasingTop());
         builder.addRelic(new Relic.PenNib(6, 2));
         builder.addRelic(new Relic.PaperKrane());
+        builder.setStartOfCombatGold(0);
         builder.addEnemyEncounter(PredefinedEncounter.CORRUPT_HEART);
 //        EnemyEncounter.addShieldAndSpearFollowByHeartFight(builder);
         builder.addPotion(new Potion.DuplicationPotion());
@@ -2585,6 +2591,7 @@ public class TestStates {
         builder.addRelic(new Relic.Tingsha());
         builder.addRelic(new Relic.ClockworkSouvenir());
         builder.addRelic(new Relic.Toolbox());
+        builder.setStartOfCombatGold(0);
         builder.addEnemyEncounter(PredefinedEncounter.CORRUPT_HEART);
         builder.setGameStateViaInteractiveMode(List.of("", "0", "rng off", "c", "1", "die", "leg", "blu", "def", "pie", "back", "neco", "sur", "well", "e", "0", "4", "26", "29", "1", "exit"));
         GameStateRandomization randomization = new StateModificationRandomization(List.of(

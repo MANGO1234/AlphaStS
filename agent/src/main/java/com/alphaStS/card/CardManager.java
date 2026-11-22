@@ -118,7 +118,7 @@ public class CardManager {
         cards.add(new CardColorless.Trip());
         cards.add(new CardColorless.Apotheosis());
         cards.add(new CardColorless.Chrysalis());
-        cards.add(new CardColorless.HandOfGreed(2));
+        cards.add(new CardColorless.HandOfGreed());
         cards.add(new CardColorless.Magnetism());
         cards.add(new CardColorless.MasterOfStrategy());
         cards.add(new CardColorless.Mayhem());
@@ -260,7 +260,7 @@ public class CardManager {
             cards.add(new CardColorless2.Luminesce());
             cards.add(new CardColorless2.MinionSacrifice());
             cards.add(new CardColorless2.Soul());
-            cards.add(new CardColorless2.HandOfGreed(0.0));
+            cards.add(new CardColorless2.HandOfGreed());
         }
         return cards;
     }
@@ -651,7 +651,7 @@ public class CardManager {
             cards.add(new CardWatcher.Scrawl());
             cards.add(new CardWatcher.SpiritShield());
             cards.add(new CardWatcher.Vault());
-            cards.add(new CardWatcher.Wish(0.0));
+            cards.add(new CardWatcher.Wish());
         } else if (cardType == Card.POWER) {
             // Uncommon powers
             cards.add(new CardWatcher.BattleHymn());
@@ -1095,7 +1095,7 @@ public class CardManager {
             cards.add(new CardRegent2.MonarchsGaze());
             cards.add(new CardRegent2.NeutronAegis());
             if (generateHealingCard) {
-                cards.add(new CardRegent2.Royalties(0.0));
+                cards.add(new CardRegent2.Royalties());
             }
             cards.add(new CardRegent2.SeekingEdge());
             cards.add(new CardRegent2.SwordSage());

@@ -57,7 +57,7 @@ public class NNInputLenTest {
         assertEquals(292, TestStates.TestStateDefectB2().properties.inputLen);
         assertEquals(723, TestStates.TestStateDefectB3().properties.inputLen);
         assertEquals(704, TestStates.TestStateDefectB4().properties.inputLen);
-        assertEquals(623, TestStates.TestStateDefectRun10().properties.inputLen);
+        assertEquals(624, TestStates.TestStateDefectRun10().properties.inputLen);
         assertEquals(620, TestStates.TestStateDefectRun10D().properties.inputLen);
         assertEquals(664, TestStates.TestStateDefectRun11().properties.inputLen);
         assertEquals(452, TestStates.TestStateDefectRun4().properties.inputLen);

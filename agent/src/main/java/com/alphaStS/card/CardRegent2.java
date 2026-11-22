@@ -3321,28 +3321,17 @@ public class CardRegent2 {
 
     private static abstract class _RoyaltiesT extends Card {
         private final int goldAmount;
-        protected double healthRewardRatio = 0;
-
-        public _RoyaltiesT(String cardName, int goldAmount, double healthRewardRatio) {
+        public _RoyaltiesT(String cardName, int goldAmount) {
             super(cardName, Card.POWER, 1, Card.RARE);
             this.goldAmount = goldAmount;
-            this.healthRewardRatio = healthRewardRatio;
-            if (healthRewardRatio > 0) {
-                entityProperty.possibleCombatRewards.add(CombatExtraReward.CombatExtraRewardType.GOLD_REWARD);
-            }
+            entityProperty.possibleCombatRewards.add(CombatExtraReward.CombatExtraRewardType.GOLD_REWARD);
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            if (state.properties.goldRewardCounterIdx >= 0) {
-                state.getCounterForWrite()[state.properties.goldRewardCounterIdx] += goldAmount;
+            if (state.properties.currentGoldCounterIdx >= 0) {
+                state.getCounterForWrite()[state.properties.currentGoldCounterIdx] += goldAmount;
             }
             return GameActionCtx.PLAY_CARD;
-        }
-
-        @Override public void gamePropertiesSetup(GameState state) {
-            if (healthRewardRatio > 0) {
-                state.properties.combatExtraReward.setExtraReward(CombatExtraReward.CombatExtraRewardType.GOLD_REWARD, healthRewardRatio);
-            }
         }
     }
 
@@ -3350,14 +3339,14 @@ public class CardRegent2 {
     //   Effect: At the end of combat, gain 30 Gold.
     //   Upgraded Effect: At the end of combat, gain 40 Gold.
     public static class Royalties extends _RoyaltiesT {
-        public Royalties(double healthRewardRatio) {
-            super("Royalties", 30, healthRewardRatio);
+        public Royalties() {
+            super("Royalties", 30);
         }
     }
 
     public static class RoyaltiesP extends _RoyaltiesT {
-        public RoyaltiesP(double healthRewardRatio) {
-            super("Royalties+", 40, healthRewardRatio);
+        public RoyaltiesP() {
+            super("Royalties+", 40);
         }
     }
 

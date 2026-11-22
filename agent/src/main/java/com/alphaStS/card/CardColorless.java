@@ -823,16 +823,11 @@ public class CardColorless {
     }
 
     private static abstract class _HandOfGreedT extends Card {
-        protected double healthRewardRatio = 0;
-
-        public _HandOfGreedT(String cardName, int n, double healthRewardRatio) {
+        public _HandOfGreedT(String cardName, int n) {
             super(cardName, Card.ATTACK, 2, Card.RARE);
             damage = n;
             entityProperty.selectEnemy = true;
-            this.healthRewardRatio = healthRewardRatio;
-            if (healthRewardRatio > 0) {
-                entityProperty.possibleCombatRewards.add(CombatExtraReward.CombatExtraRewardType.GOLD_REWARD);
-            }
+            entityProperty.possibleCombatRewards.add(CombatExtraReward.CombatExtraRewardType.GOLD_REWARD);
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
@@ -850,16 +845,8 @@ public class CardColorless {
             return GameActionCtx.PLAY_CARD;
         }
 
-        @Override public void gamePropertiesSetup(GameState state) {
-            if (healthRewardRatio > 0) {
-                state.properties.combatExtraReward.setExtraReward(CombatExtraReward.CombatExtraRewardType.GOLD_REWARD, healthRewardRatio);
-            }
-        }
-
         private void gainCombatGoldReward(GameState state) {
-            if (state.properties.goldRewardCounterIdx >= 0) {
-                state.getCounterForWrite()[state.properties.goldRewardCounterIdx] += damage;
-            }
+            state.getCounterForWrite()[state.properties.currentGoldCounterIdx] += damage;
         }
     }
 
@@ -867,26 +854,22 @@ public class CardColorless {
     //   Effect: Deal 20 damage. If Fatal, gain 20 Gold.
     //   Upgraded Effect: Deal 25 damage. If Fatal, gain 25 Gold.
     public static class HandOfGreed extends CardColorless._HandOfGreedT {
-        public HandOfGreed() { this(2); }
-
-        public HandOfGreed(double healthRewardRatio) {
-            super("Hand of Greed", 20, healthRewardRatio);
+        public HandOfGreed() {
+            super("Hand of Greed", 20);
         }
 
         public Card getUpgrade() {
-            return new CardColorless.HandOfGreedP(healthRewardRatio);
+            return new CardColorless.HandOfGreedP();
         }
     }
 
     public static class HandOfGreedP extends CardColorless._HandOfGreedT {
-        public HandOfGreedP() { this(2); }
-
-        public HandOfGreedP(double healthRewardRatio) {
-            super("Hand of Greed+", 25, healthRewardRatio);
+        public HandOfGreedP() {
+            super("Hand of Greed+", 25);
         }
 
         @Override public Card getDowngrade() {
-            return new CardColorless.HandOfGreed(healthRewardRatio);
+            return new CardColorless.HandOfGreed();
         }
     }
 
