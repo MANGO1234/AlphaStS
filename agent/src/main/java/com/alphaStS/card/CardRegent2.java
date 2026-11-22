@@ -295,20 +295,17 @@ public class CardRegent2 {
     }
 
     // Collision Course (Common) - 0 energy, Attack
-    //   Effect: Deal 11 damage. Add a Debris into your Hand.
-    //   Upgraded Effect: Deal 15 damage. Add a Debris into your Hand.
-    // TODO CHANGED: Collision Course (Common) - 0 energy, Attack
     //   Effect: Deal 10 damage. Add a Debris into your Hand.
     //   Upgraded Effect: Deal 14 damage. Add a Debris into your Hand.
     public static class CollisionCourse extends _CollisionCourseT {
         public CollisionCourse() {
-            super("Collision Course", 11);
+            super("Collision Course", 10);
         }
     }
 
     public static class CollisionCourseP extends _CollisionCourseT {
         public CollisionCourseP() {
-            super("Collision Course+", 15);
+            super("Collision Course+", 14);
         }
     }
 
@@ -421,20 +418,17 @@ public class CardRegent2 {
     }
 
     // Crush Under (Common) - 1 energy, Attack
-    //   Effect: Deal 7 damage to ALL enemies. All enemies lose 1 Strength this turn.
-    //   Upgraded Effect: Deal 8 damage to ALL enemies. All enemies lose 2 Strength this turn.
-    // TODO CHANGED: Crush Under (Common) - 1 energy, Attack
     //   Effect: Deal 8 damage to ALL enemies. All enemies lose 1 Strength this turn.
     //   Upgraded Effect: Deal 9 damage to ALL enemies. All enemies lose 2 Strength this turn.
     public static class CrushUnder extends _CrushUnderT {
         public CrushUnder() {
-            super("Crush Under", 7, 1);
+            super("Crush Under", 8, 1);
         }
     }
 
     public static class CrushUnderP extends _CrushUnderT {
         public CrushUnderP() {
-            super("Crush Under+", 8, 2);
+            super("Crush Under+", 9, 2);
         }
     }
 
@@ -525,9 +519,6 @@ public class CardRegent2 {
     }
 
     // Glow (Common) - 1 energy, Skill
-    //   Effect: Gain star. Draw 1 card. Next turn, draw 1 card
-    //   Upgraded Effect: Gain 2 star. Draw 1 card. Next turn, draw 1 card
-    // TODO CHANGED: Glow (Common) - 1 energy, Skill
     //   Effect: Gain star. Draw 1 card. Next turn, draw 1 card.
     //   Upgraded Effect: Gain 2 star. Draw 1 card. Next turn, draw 1 card.
     public static class Glow extends _GlowT {
@@ -549,22 +540,23 @@ public class CardRegent2 {
             super(cardName, Card.ATTACK, 1, Card.COMMON);
             damage = dmg;
             this.drawCount = drawCount;
-            this.starCost = 2;
+            this.starCost = 1;
             entityProperty.selectEnemy = true;
             entityProperty.hasStarCost = true;
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
             state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
-            state.draw(drawCount);
+            state.getCounterForWrite()[counterIdx] += drawCount;
             return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerDrawNextTurnCounter(this);
         }
     }
 
-    // Guiding Star (Common) - 1 energy, 2 star, Attack
-    //   Effect: Deal 12 damage. Draw 2 cards.
-    //   Upgraded Effect: Deal 13 damage. Draw 3 cards.
-    // TODO CHANGED: Guiding Star (Common) - 1 energy, 1 star, Attack
+    // Guiding Star (Common) - 1 energy, 1 star, Attack
     //   Effect: Deal 12 damage. Next turn, draw 2 cards.
     //   Upgraded Effect: Deal 13 damage. Next turn, draw 3 cards.
     public static class GuidingStar extends _GuidingStarT {
@@ -742,20 +734,17 @@ public class CardRegent2 {
     }
 
     // Refine Blade (Common) - 1 energy, Skill
-    //   Effect: Forge 9. Next turn, gain energy.
-    //   Upgraded Effect: Forge 13. Next turn, gain energy.
-    // TODO CHANGED: Refine Blade (Common) - 1 energy, Skill
     //   Effect: Forge 8. Next turn, gain energy.
     //   Upgraded Effect: Forge 12. Next turn, gain energy.
     public static class RefineBlade extends _RefineBladeT {
         public RefineBlade() {
-            super("Refine Blade", 9);
+            super("Refine Blade", 8);
         }
     }
 
     public static class RefineBladeP extends _RefineBladeT {
         public RefineBladeP() {
-            super("Refine Blade+", 13);
+            super("Refine Blade+", 12);
         }
     }
 
@@ -808,20 +797,17 @@ public class CardRegent2 {
     }
 
     // Spoils of Battle (Common) - 1 energy, Skill
-    //   Effect: Forge 5. Draw 2 cards.
-    //   Upgraded Effect: Forge 8. Draw 2 cards.
-    // TODO CHANGED: Spoils of Battle (Common) - 1 energy, Skill
     //   Effect: Forge 6. Draw 2 cards.
     //   Upgraded Effect: Forge 9. Draw 2 cards.
     public static class SpoilsOfBattle extends _SpoilsOfBattleT {
         public SpoilsOfBattle() {
-            super("Spoils of Battle", 5);
+            super("Spoils of Battle", 6);
         }
     }
 
     public static class SpoilsOfBattleP extends _SpoilsOfBattleT {
         public SpoilsOfBattleP() {
-            super("Spoils of Battle+", 8);
+            super("Spoils of Battle+", 9);
         }
     }
 
@@ -868,7 +854,7 @@ public class CardRegent2 {
         public _AlignmentT(String cardName, int energyGain) {
             super(cardName, Card.SKILL, 0, Card.UNCOMMON);
             this.energyGain = energyGain;
-            this.starCost = 3;
+            this.starCost = 2;
             entityProperty.hasStarCost = true;
         }
 
@@ -878,10 +864,7 @@ public class CardRegent2 {
         }
     }
 
-    // Alignment (Uncommon) - 0 energy, 3 star, Skill
-    //   Effect: Gain 2 energy.
-    //   Upgraded Effect: Gain 3 energy.
-    // TODO CHANGED: Alignment (Uncommon) - 0 energy, 2 star, Skill
+    // Alignment (Uncommon) - 0 energy, 2 star, Skill
     //   Effect: Gain 2 energy.
     //   Upgraded Effect: Gain 3 energy.
     public static class Alignment extends _AlignmentT {
@@ -1020,9 +1003,6 @@ public class CardRegent2 {
     }
 
     // CHARGE!! (Uncommon) - 1 energy, Skill
-    //   Effect: Choose 2 cards in your Draw Pile to Transform into Minion Dive Bomb.
-    //   Upgraded Effect: Choose 2 cards in your Draw Pile to Transform into Minion Dive Bomb+.
-    // TODO CHANGED: CHARGE!! (Uncommon) - 1 energy, Skill
     //   Effect: Choose 2 cards in your Draw Pile to Transform into Minion Dive Bombs.
     //   Upgraded Effect: Choose 2 cards in your Draw Pile to Transform into Minion Dive Bombs+.
     public static class Charge extends _ChargeT {
@@ -1185,20 +1165,17 @@ public class CardRegent2 {
     }
 
     // Devastate (Uncommon) - 1 energy, 4 star, Attack
-    //   Effect: Deal 30 damage.
-    //   Upgraded Effect: Deal 40 damage.
-    // TODO CHANGED: Devastate (Uncommon) - 1 energy, 4 star, Attack
     //   Effect: Deal 35 damage.
     //   Upgraded Effect: Deal 45 damage.
     public static class Devastate extends _DevastateT {
         public Devastate() {
-            super("Devastate", 30);
+            super("Devastate", 35);
         }
     }
 
     public static class DevastateP extends _DevastateT {
         public DevastateP() {
-            super("Devastate+", 40);
+            super("Devastate+", 45);
         }
     }
 
@@ -1982,20 +1959,17 @@ public class CardRegent2 {
     }
 
     // Pillar of Creation (Uncommon) - 1 energy, Power
-    //   Effect: Whenever you create a card, gain 3 Block.
-    //   Upgraded Effect: Whenever you create a card, gain 4 Block.
-    // TODO CHANGED: Pillar of Creation (Uncommon) - 1 energy, Power
     //   Effect: Whenever you create a card, gain 2 Block.
     //   Upgraded Effect: Whenever you create a card, gain 3 Block.
     public static class PillarOfCreation extends _PillarOfCreationT {
         public PillarOfCreation() {
-            super("Pillar of Creation", 3);
+            super("Pillar of Creation", 2);
         }
     }
 
     public static class PillarOfCreationP extends _PillarOfCreationT {
         public PillarOfCreationP() {
-            super("Pillar of Creation+", 4);
+            super("Pillar of Creation+", 3);
         }
     }
 
@@ -2197,7 +2171,7 @@ public class CardRegent2 {
         public _ResonanceT(String cardName, int playerStrength) {
             super(cardName, Card.SKILL, 1, Card.UNCOMMON);
             this.playerStrength = playerStrength;
-            this.starCost = 3;
+            this.starCost = 2;
             entityProperty.hasStarCost = true;
             entityProperty.changePlayerStrength = true;
             entityProperty.affectEnemyStrength = true;
@@ -2212,10 +2186,7 @@ public class CardRegent2 {
         }
     }
 
-    // Resonance (Uncommon) - 1 energy, 3 star, Skill
-    //   Effect: Gain 1 Strength. ALL enemies lose 1 Strength.
-    //   Upgraded Effect: Gain 2 Strength. ALL enemies lose 1 Strength.
-    // TODO CHANGED: Resonance (Uncommon) - 1 energy, 2 star, Skill
+    // Resonance (Uncommon) - 1 energy, 2 star, Skill
     //   Effect: Gain 1 Strength. ALL enemies lose 1 Strength.
     //   Upgraded Effect: Gain 2 Strength. ALL enemies lose 1 Strength.
     public static class Resonance extends _ResonanceT {
@@ -2380,9 +2351,6 @@ public class CardRegent2 {
     }
 
     // Summon Forth (Uncommon) - 1 energy, Skill
-    //   Effect: Forge 8. Put Sovereign Blade into your Hand from anywhere.
-    //   Upgraded Effect: Forge 11. Put Sovereign Blade into your Hand from anywhere.
-    // TODO CHANGED: Summon Forth (Uncommon) - 1 energy, Skill
     //   Effect: Put Sovereign Blade into your Hand from anywhere. Forge 8.
     //   Upgraded Effect: Put Sovereign Blade into your Hand from anywhere. Forge 11.
     public static class SummonForth extends _SummonForthT {
@@ -2470,20 +2438,17 @@ public class CardRegent2 {
     }
 
     // Terraforming (Uncommon) - 1 energy, Skill
-    //   Effect: Gain 6 Vigor.
-    //   Upgraded Effect: Gain 8 Vigor.
-    // TODO CHANGED: Terraforming (Uncommon) - 1 energy, Skill
     //   Effect: Gain 7 Vigor.
     //   Upgraded Effect: Gain 10 Vigor.
     public static class Terraforming extends _TerraformingT {
         public Terraforming() {
-            super("Terraforming", 6);
+            super("Terraforming", 7);
         }
     }
 
     public static class TerraformingP extends _TerraformingT {
         public TerraformingP() {
-            super("Terraforming+", 8);
+            super("Terraforming+", 10);
         }
     }
 
