@@ -3536,4 +3536,35 @@ public abstract class Relic implements GameProperties.CounterRegistrant, GamePro
             }
         }
     }
+
+    public static class SetFloor extends Relic {
+        private final int floor;
+
+        public SetFloor(int floor) {
+            this.floor = floor;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("CurrentFloor", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 100.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() {
+                    return 1;
+                }
+            });
+            state.properties.addStartOfBattleHandler("CurrentFloor", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    state.getCounterForWrite()[counterIdx] = isRelicEnabledInScenario(state) ? floor : 0;
+                }
+            });
+        }
+
+        @Override public void setCounterIdx(GameProperties properties, int idx) {
+            super.setCounterIdx(properties, idx);
+            properties.currentFloorCounterIdx = idx;
+        }
+    }
 }

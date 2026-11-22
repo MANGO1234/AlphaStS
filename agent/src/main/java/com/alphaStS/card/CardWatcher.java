@@ -3120,11 +3120,11 @@ public class CardWatcher {
             super(cardName, Card.SKILL, energyCost, Card.RARE);
             this.exhaustWhenPlayed = true;
             entityProperty.addPossibleBuff(PlayerBuff.END_TURN_IMMEDIATELY);
-            entityProperty.addPossibleBuff(PlayerBuff.USED_VAULT);
+            entityProperty.addPossibleBuff(PlayerBuff.TAKE_ANOTHER_TURN);
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            state.addBuff(PlayerBuff.USED_VAULT);
+            state.addBuff(PlayerBuff.TAKE_ANOTHER_TURN);
             state.addBuff(PlayerBuff.END_TURN_IMMEDIATELY);
             return GameActionCtx.PLAY_CARD;
         }

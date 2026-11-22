@@ -2098,7 +2098,7 @@ public final class GameState implements State {
             if (properties.character == CharacterEnum.WATCHER) {
                 exitDivinityAtStartOfTurn();
             }
-            if (!hasBuff(PlayerBuff.USED_VAULT)) {
+            if (!hasBuff(PlayerBuff.TAKE_ANOTHER_TURN)) {
                 var enemies = getEnemiesForWrite();
                 for (int i = 0; i < enemies.size(); i++) {
                     var enemy = enemies.get(i);
@@ -2124,7 +2124,7 @@ public final class GameState implements State {
                 }
             }
             triggerOrbsPassiveStartOfTurn();
-            removeBuff(PlayerBuff.USED_VAULT);
+            removeBuff(PlayerBuff.TAKE_ANOTHER_TURN);
         }
         if (stage < BEGIN_TURN_STAGE_TOOLBOX_DONE && properties.toolbox != null && turnNum == 0 && properties.toolbox.isRelicEnabledInScenario(this)) {
             Relic.Toolbox.changeToSelectionCtx(this);
@@ -2452,7 +2452,7 @@ public final class GameState implements State {
                 }
             }
         }
-        if (stage < END_TURN_STAGE_ENEMY_MOVES_DONE && !hasBuff(PlayerBuff.USED_VAULT)) {
+        if (stage < END_TURN_STAGE_ENEMY_MOVES_DONE && !hasBuff(PlayerBuff.TAKE_ANOTHER_TURN)) {
             var enemies = getEnemiesForWrite();
             int[] livingEnemies = new int[enemies.size()];
             int livingEnemiesCount = 0;
@@ -5490,6 +5490,10 @@ public final class GameState implements State {
 
     public void gainOrbSlot(int n) {
         if (orbs == null) {
+            if (n <= 0) {
+                return;
+            }
+            orbs = new short[Math.min(10, n) * 2];
             return;
         }
         if (n < 0) {

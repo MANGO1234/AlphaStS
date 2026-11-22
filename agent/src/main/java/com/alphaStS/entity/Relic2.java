@@ -2093,7 +2093,7 @@ public class Relic2 {
                         state.exhaustCardFromHandByPosition(i, false);
                     }
                     state.updateHandArr();
-                    state.addBuff(PlayerBuff.USED_VAULT);
+                    state.addBuff(PlayerBuff.TAKE_ANOTHER_TURN);
                 }
             });
         }

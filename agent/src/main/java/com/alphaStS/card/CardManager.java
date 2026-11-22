@@ -275,6 +275,17 @@ public class CardManager {
             cards.add(new CardColorless2.TheEmperor());
             cards.add(new CardColorless2.TheEmpress());
             cards.add(new CardColorless2.TheFool());
+            cards.add(new CardColorless2.TheHangedMan());
+            cards.add(new CardColorless2.TheHermit());
+            cards.add(new CardColorless2.TheHierophant());
+            cards.add(new CardColorless2.TheHighPriestess());
+            cards.add(new CardColorless2.TheLovers());
+            cards.add(new CardColorless2.TheMagician());
+            cards.add(new CardColorless2.TheMoon());
+            cards.add(new CardColorless2.TheSun());
+            cards.add(new CardColorless2.TheTower());
+            cards.add(new CardColorless2.TheWorld());
+            cards.add(new CardColorless2.WheelOfFortune());
             cards.add(new CardColorless2.HandOfGreed());
         }
         return cards;

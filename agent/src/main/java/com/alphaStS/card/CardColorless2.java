@@ -9,6 +9,7 @@ import com.alphaStS.enemy.Enemy;
 import com.alphaStS.enemy.PredefinedEncounter;
 import com.alphaStS.enums.CharacterEnum;
 import com.alphaStS.enums.DebuffType;
+import com.alphaStS.enums.OrbType;
 import com.alphaStS.eventHandler.GameEventCardHandler;
 import com.alphaStS.eventHandler.GameEventHandler;
 import com.alphaStS.eventHandler.OnDamageHandler;
@@ -3584,52 +3585,425 @@ public class CardColorless2 {
         }
     }
 
-    // TODO: The Hanged Man (Token) - 0 energy, Skill
+    // The Hanged Man (Token) - 0 energy, Skill
     //   Effect: Lose 6 HP. Take an extra turn after this one. Exhaust.
     //   Upgraded Effect: Lose 3 HP. Take an extra turn after this one. Exhaust.
+    private static abstract class _TheHangedManT extends Card {
+        private final int hpLoss;
 
-    // TODO: The Hermit (Token) - 0 energy, Skill
+        public _TheHangedManT(String cardName, int hpLoss) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.hpLoss = hpLoss;
+            exhaustWhenPlayed = true;
+            entityProperty.addPossibleBuff(PlayerBuff.TAKE_ANOTHER_TURN);
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.doNonAttackDamageToPlayer(hpLoss, false, this);
+            state.addBuff(PlayerBuff.TAKE_ANOTHER_TURN);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class TheHangedMan extends _TheHangedManT {
+        public TheHangedMan() {
+            super("The Hanged Man", 6);
+        }
+    }
+
+    public static class TheHangedManP extends _TheHangedManT {
+        public TheHangedManP() {
+            super("The Hanged Man+", 3);
+        }
+    }
+
+    // The Hermit (Token) - 0 energy, Skill
     //   Effect: Discard a card. Draw 2 cards. Discarded Curses are Exhausted. Exhaust.
     //   Upgraded Effect: Discard a card. Draw 3 cards. Discarded Curses are Exhausted. Exhaust.
+    private static abstract class _TheHermitT extends Card {
+        private final int draws;
 
-    // TODO: The Hierophant (Token) - 0 energy, Skill
+        public _TheHermitT(String cardName, int draws) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.draws = draws;
+            exhaustWhenPlayed = true;
+            entityProperty.selectFromHand = true;
+            selectFromHandLater = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            if (state.actionCtx == GameActionCtx.PLAY_CARD && state.handArrLen > 0) {
+                return GameActionCtx.SELECT_CARD_HAND;
+            }
+            if (state.actionCtx == GameActionCtx.SELECT_CARD_HAND) {
+                if (state.properties.cardDict[idx].cardType == Card.CURSE) {
+                    state.exhaustCardFromHand(idx);
+                } else {
+                    state.discardCardFromHand(idx);
+                }
+            }
+            state.draw(draws);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class TheHermit extends _TheHermitT {
+        public TheHermit() {
+            super("The Hermit", 2);
+        }
+    }
+
+    public static class TheHermitP extends _TheHermitT {
+        public TheHermitP() {
+            super("The Hermit+", 3);
+        }
+    }
+
+    // The Hierophant (Token) - 0 energy, Skill
     //   Effect: Add 3 random Colorless cards into your Hand. They cost 1 less energy this turn. Exhaust.
     //   Upgraded Effect: Add 4 random Colorless cards into your Hand. They cost 1 less energy this turn. Exhaust.
+    private static abstract class _TheHierophantT extends Card {
+        private final int cardsToAdd;
 
-    // TODO: The High Priestess (Token) - 0 energy, Skill
+        public _TheHierophantT(String cardName, int cardsToAdd) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.cardsToAdd = cardsToAdd;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            if (generatedCardIdxes == null || generatedCardIdxes.length == 0) {
+                return GameActionCtx.PLAY_CARD;
+            }
+            for (int i = 0; i < cardsToAdd && state.handArrLen < GameState.HAND_LIMIT; i++) {
+                state.setIsStochastic();
+                int randomIdx = state.getSearchRandomGen().nextInt(generatedCardIdxes.length, RandomGenCtx.RandomCardGen, new Tuple<>(state, generatedCardIdxes));
+                state.addCardToHand(state.createCard(generatedCardIdxes[randomIdx]));
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return CardManager.getColorless2Cards(CardManager.ColorlessCard2Pool.CARD_GENERATION).stream()
+                    .map(card -> card.getTemporaryCostIfPossible(Math.max(0, card.energyCost - 1))).toList();
+        }
+    }
+
+    public static class TheHierophant extends _TheHierophantT {
+        public TheHierophant() {
+            super("The Hierophant", 3);
+        }
+    }
+
+    public static class TheHierophantP extends _TheHierophantT {
+        public TheHierophantP() {
+            super("The Hierophant+", 4);
+        }
+    }
+
+    // The High Priestess (Token) - 0 energy, Skill
     //   Effect: Retain. Draw 4 cards. Exhaust.
     //   Upgraded Effect: Retain. Draw 5 cards. Exhaust.
+    private static abstract class _TheHighPriestessT extends Card {
+        private final int draws;
 
-    // TODO: The Lovers (Token) - 0 energy, Skill
+        public _TheHighPriestessT(String cardName, int draws) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.draws = draws;
+            retain = true;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.draw(draws);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class TheHighPriestess extends _TheHighPriestessT {
+        public TheHighPriestess() {
+            super("The High Priestess", 4);
+        }
+    }
+
+    public static class TheHighPriestessP extends _TheHighPriestessT {
+        public TheHighPriestessP() {
+            super("The High Priestess+", 5);
+        }
+    }
+
+    // The Lovers (Token) - 0 energy, Skill
     //   Effect: Fill your Hand with random cards from other characters. Exhaust.
     //   Upgraded Effect: Fill your Hand with random upgraded cards from other characters. Exhaust.
+    private static abstract class _TheLoversT extends Card {
+        private final boolean upgradedCards;
 
-    // TODO: The Magician (Token) - 0 energy, Skill
+        public _TheLoversT(String cardName, boolean upgradedCards) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.upgradedCards = upgradedCards;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            if ((state.properties.generateCardOptions & GameProperties.GENERATE_CARD_LOVERS) == 0
+                    || generatedCardIdxes == null || generatedCardIdxes.length == 0) {
+                return GameActionCtx.PLAY_CARD;
+            }
+            while (state.handArrLen < GameState.HAND_LIMIT) {
+                state.setIsStochastic();
+                int randomIdx = state.getSearchRandomGen().nextInt(generatedCardIdxes.length, RandomGenCtx.RandomCardGen, new Tuple<>(state, generatedCardIdxes));
+                state.addCardToHand(state.createCard(generatedCardIdxes[randomIdx]));
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            if ((properties.generateCardOptions & GameProperties.GENERATE_CARD_LOVERS) == 0) {
+                return List.of();
+            }
+            var possibleCards = new ArrayList<Card>();
+            for (CharacterEnum character : CharacterEnum.values()) {
+                if (character == properties.character || character.isSts2 != properties.character.isSts2) {
+                    continue;
+                }
+                for (Card card : CardManager.getCharacterCards(character, false)) {
+                    Card generated = upgradedCards ? CardUpgrade.getUpgrade(card, character) : card;
+                    if (generated != null) {
+                        possibleCards.add(generated);
+                    }
+                }
+            }
+            return possibleCards;
+        }
+    }
+
+    public static class TheLovers extends _TheLoversT {
+        public TheLovers() {
+            super("The Lovers", false);
+        }
+    }
+
+    public static class TheLoversP extends _TheLoversT {
+        public TheLoversP() {
+            super("The Lovers+", true);
+        }
+    }
+
+    // The Magician (Token) - 0 energy, Skill
     //   Effect: Gain 3 Orb Slots. Channel 3 random Orbs. Exhaust.
     //   Upgraded Effect: Gain 4 Orb Slots. Channel 4 random Orbs. Exhaust.
+    private static abstract class _TheMagicianT extends Card {
+        private final int orbs;
 
-    // TODO: The Moon (Token) - 0 energy, Skill
+        public _TheMagicianT(String cardName, int orbs) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.orbs = orbs;
+            exhaustWhenPlayed = true;
+            entityProperty.orbGenerationPossible |= OrbType.LIGHTNING.mask | OrbType.FROST.mask | OrbType.DARK.mask | OrbType.PLASMA.mask | OrbType.GLASS.mask;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.gainOrbSlot(orbs);
+            for (int i = 0; i < orbs; i++) {
+                state.channelOrb(OrbType.getRandom(state));
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.maxNumOfOrbs = 10;
+        }
+    }
+
+    public static class TheMagician extends _TheMagicianT {
+        public TheMagician() {
+            super("The Magician", 3);
+        }
+    }
+
+    public static class TheMagicianP extends _TheMagicianT {
+        public TheMagicianP() {
+            super("The Magician+", 4);
+        }
+    }
+
+    // The Moon (Token) - 0 energy, Skill
     //   Effect: Fill your Hand with Shivs. Exhaust.
     //   Upgraded Effect: Fill your Hand with Shivs+. Exhaust.
+    private static abstract class _TheMoonT extends Card {
+        private final boolean upgradedShivs;
+
+        public _TheMoonT(String cardName, boolean upgradedShivs) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.upgradedShivs = upgradedShivs;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            while (state.handArrLen < GameState.HAND_LIMIT) {
+                state.addCardToHand(state.createCard(generatedCardIdx));
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(upgradedShivs ? new ShivP() : new Shiv());
+        }
+    }
+
+    public static class TheMoon extends _TheMoonT {
+        public TheMoon() {
+            super("The Moon", false);
+        }
+    }
+
+    public static class TheMoonP extends _TheMoonT {
+        public TheMoonP() {
+            super("The Moon+", true);
+        }
+    }
 
     // TODO: The Shot (Token) - 1 energy, Attack
     //   Effect: Shoot an Arrow to deal 10 damage for each card Exhausted by Florescence.
     //   Upgraded Effect: Shoot an Arrow to deal 13 damage for each card Exhausted by Florescence.
 
-    // TODO: The Sun (Token) - 0 energy, Skill
+    // The Sun (Token) - 0 energy, Skill
     //   Effect: Draw 2 cards. Gain 2 energy. Add a Soot into your Discard Pile. Exhaust.
     //   Upgraded Effect: Draw 3 cards. Gain 3 energy. Add a Soot into your Discard Pile. Exhaust.
+    private static abstract class _TheSunT extends Card {
+        private final int amount;
 
-    // TODO: The Tower (Token) - 0 energy, Attack
+        public _TheSunT(String cardName, int amount) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.amount = amount;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.draw(amount);
+            state.gainEnergy(amount);
+            state.addCardToDiscard(state.createCard(generatedCardIdx));
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther2.Soot());
+        }
+    }
+
+    public static class TheSun extends _TheSunT {
+        public TheSun() {
+            super("The Sun", 2);
+        }
+    }
+
+    public static class TheSunP extends _TheSunT {
+        public TheSunP() {
+            super("The Sun+", 3);
+        }
+    }
+
+    // The Tower (Token) - 0 energy, Attack
     //   Effect: Deal 2 damage for each floor traveled. Exhaust.
     //   Upgraded Effect: Deal 3 damage for each floor traveled. Exhaust.
+    private static abstract class _TheTowerT extends Card {
+        private final int damagePerFloor;
 
-    // TODO: The World (Token) - 0 energy, Skill
+        public _TheTowerT(String cardName, int damagePerFloor) {
+            super(cardName, Card.ATTACK, 0, Card.COMMON);
+            this.damagePerFloor = damagePerFloor;
+            entityProperty.selectEnemy = true;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int floorIdx = state.properties.currentFloorCounterIdx;
+            int floor = floorIdx < 0 ? 0 : state.getCounterForRead()[floorIdx];
+            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damagePerFloor * floor, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class TheTower extends _TheTowerT {
+        public TheTower() {
+            super("The Tower", 2);
+        }
+    }
+
+    public static class TheTowerP extends _TheTowerT {
+        public TheTowerP() {
+            super("The Tower+", 3);
+        }
+    }
+
+    // The World (Token) - 0 energy, Skill
     //   Effect: Put 5 random cards from your Discard Pile into your Hand. Exhaust.
     //   Upgraded Effect: Put 7 random cards from your Discard Pile into your Hand. Exhaust.
+    private static abstract class _TheWorldT extends Card {
+        private final int cardsToReturn;
 
-    // TODO: Wheel of Fortune (Token) - 0 energy, Skill
+        public _TheWorldT(String cardName, int cardsToReturn) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.cardsToReturn = cardsToReturn;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            for (int i = 0; i < cardsToReturn && state.discardArrLen > 0 && state.handArrLen < GameState.HAND_LIMIT; i++) {
+                int position = 0;
+                if (state.discardArrLen > 1) {
+                    state.setIsStochastic();
+                    position = state.getSearchRandomGen().nextInt(state.discardArrLen, RandomGenCtx.RandomCardDiscard, state);
+                }
+                int cardIdx = state.getDiscardArrForRead()[position];
+                state.removeCardFromDiscardByPosition(position);
+                state.addCardToHand(cardIdx);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class TheWorld extends _TheWorldT {
+        public TheWorld() {
+            super("The World", 5);
+        }
+    }
+
+    public static class TheWorldP extends _TheWorldT {
+        public TheWorldP() {
+            super("The World+", 7);
+        }
+    }
+
+    // Wheel of Fortune (Token) - 0 energy, Skill
     //   Effect: Discard your Hand. Draw 7 cards. Exhaust.
     //   Upgraded Effect: Discard your Hand. Draw 9 cards. Exhaust.
+    private static abstract class _WheelOfFortuneT extends Card {
+        private final int draws;
+
+        public _WheelOfFortuneT(String cardName, int draws) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.draws = draws;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.discardHand(true);
+            state.draw(draws);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class WheelOfFortune extends _WheelOfFortuneT {
+        public WheelOfFortune() {
+            super("Wheel of Fortune", 7);
+        }
+    }
+
+    public static class WheelOfFortuneP extends _WheelOfFortuneT {
+        public WheelOfFortuneP() {
+            super("Wheel of Fortune+", 9);
+        }
+    }
 
 }
