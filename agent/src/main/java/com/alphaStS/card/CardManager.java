@@ -257,6 +257,9 @@ public class CardManager {
             cards.add(new CardColorless2.HiddenGem());
             cards.add(new CardColorless2.Death());
             cards.add(new CardColorless2.GiantRock());
+            cards.add(new CardColorless2.Joy());
+            cards.add(new CardColorless2.Judgement());
+            cards.add(new CardColorless2.Justice());
             cards.add(new CardColorless2.MinionDiveBomb());
             cards.add(new CardColorless2.MinionStrike());
             cards.add(new CardColorless2.Shiv());
@@ -266,6 +269,12 @@ public class CardManager {
             cards.add(new CardColorless2.Luminesce());
             cards.add(new CardColorless2.MinionSacrifice());
             cards.add(new CardColorless2.Soul());
+            cards.add(new CardColorless2.Temperance());
+            cards.add(new CardColorless2.TheChariot());
+            cards.add(new CardColorless2.TheDevil());
+            cards.add(new CardColorless2.TheEmperor());
+            cards.add(new CardColorless2.TheEmpress());
+            cards.add(new CardColorless2.TheFool());
             cards.add(new CardColorless2.HandOfGreed());
         }
         return cards;

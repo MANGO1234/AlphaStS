@@ -3,6 +3,8 @@ package com.alphaStS.card;
 import com.alphaStS.*;
 import com.alphaStS.action.BeatDownContinueAction;
 import com.alphaStS.action.CatastropheContinueAction;
+import com.alphaStS.action.TheDevilAction;
+import com.alphaStS.action.TheFoolAction;
 import com.alphaStS.enemy.Enemy;
 import com.alphaStS.enemy.PredefinedEncounter;
 import com.alphaStS.enums.CharacterEnum;
@@ -3062,17 +3064,98 @@ public class CardColorless2 {
         }
     }
 
-    // TODO: Joy (Token) - 0 energy, Skill
+    // Joy (Token) - 0 energy, Skill
     //   Effect: Gain energy. Draw 1 card. Exhaust.
     //   Upgraded Effect: Gain 2 energy. Draw 1 card. Exhaust.
+    private static abstract class _JoyT extends Card {
+        private final int energy;
 
-    // TODO: Judgement (Token) - 0 energy, Skill
+        public _JoyT(String cardName, int energy) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.energy = energy;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.gainEnergy(energy);
+            state.draw(1);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class Joy extends _JoyT {
+        public Joy() {
+            super("Joy", 1);
+        }
+    }
+
+    public static class JoyP extends _JoyT {
+        public JoyP() {
+            super("Joy+", 2);
+        }
+    }
+
+    // Judgement (Token) - 0 energy, Skill
     //   Effect: If the enemy has 30 or less HP, set their HP to 0. Exhaust.
     //   Upgraded Effect: If the enemy has 40 or less HP, set their HP to 0. Exhaust.
+    private static abstract class _JudgementT extends Card {
+        private final int hpThreshold;
 
-    // TODO: Justice (Token) - 0 energy, Attack
+        public _JudgementT(String cardName, int hpThreshold) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.hpThreshold = hpThreshold;
+            entityProperty.selectEnemy = true;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            if (state.getEnemiesForRead().get(idx).getHealth() <= hpThreshold) {
+                state.killEnemy(idx, true);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class Judgement extends _JudgementT {
+        public Judgement() {
+            super("Judgement", 30);
+        }
+    }
+
+    public static class JudgementP extends _JudgementT {
+        public JudgementP() {
+            super("Judgement+", 40);
+        }
+    }
+
+    // Justice (Token) - 0 energy, Attack
     //   Effect: Deal 30 damage. Exhaust.
     //   Upgraded Effect: Deal 35 damage. Exhaust.
+    private static abstract class _JusticeT extends Card {
+        public _JusticeT(String cardName, int damage) {
+            super(cardName, Card.ATTACK, 0, Card.COMMON);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class Justice extends _JusticeT {
+        public Justice() {
+            super("Justice", 30);
+        }
+    }
+
+    public static class JusticeP extends _JusticeT {
+        public JusticeP() {
+            super("Justice+", 35);
+        }
+    }
 
     // Luminesce (Token) - 0 energy, Skill
     //   Effect: Retain. Gain 2 energy. Exhaust.
@@ -3104,20 +3187,17 @@ public class CardColorless2 {
     }
 
     // Minion Dive Bomb (Token) - 0 energy, Attack
-    //   Effect: Deal 13 damage. Exhaust.
-    //   Upgraded Effect: Deal 16 damage. Exhaust.
-    // TODO CHANGED: Minion Dive Bomb (Token) - 0 energy, Attack
     //   Effect: Deal 11 damage. Exhaust.
     //   Upgraded Effect: Deal 13 damage. Exhaust.
     public static class MinionDiveBomb extends _MinionDiveBombT {
         public MinionDiveBomb() {
-            super("Minion Dive Bomb", 13);
+            super("Minion Dive Bomb", 11);
         }
     }
 
     public static class MinionDiveBombP extends _MinionDiveBombT {
         public MinionDiveBombP() {
-            super("Minion Dive Bomb+", 16);
+            super("Minion Dive Bomb+", 13);
         }
     }
 
@@ -3137,20 +3217,17 @@ public class CardColorless2 {
     }
 
     // Minion Sacrifice (Token) - 0 energy, Skill
-    //   Effect: Gain 8 Block. Exhaust.
-    //   Upgraded Effect: Gain 11 Block. Exhaust.
-    // TODO CHANGED: Minion Sacrifice (Token) - 0 energy, Skill
     //   Effect: Gain 7 Block. Exhaust.
     //   Upgraded Effect: Gain 10 Block. Exhaust.
     public static class MinionSacrifice extends _MinionSacrificeT {
         public MinionSacrifice() {
-            super("Minion Sacrifice", 8);
+            super("Minion Sacrifice", 7);
         }
     }
 
     public static class MinionSacrificeP extends _MinionSacrificeT {
         public MinionSacrificeP() {
-            super("Minion Sacrifice+", 11);
+            super("Minion Sacrifice+", 10);
         }
     }
 
@@ -3307,29 +3384,205 @@ public class CardColorless2 {
         }
     }
 
-    // TODO: Temperance (Token) - 0 energy, Skill
+    // Temperance (Token) - 0 energy, Skill
     //   Effect: Gain 30 Block. Exhaust.
     //   Upgraded Effect: Gain 35 Block. Exhaust.
+    private static abstract class _TemperanceT extends Card {
+        private final int block;
 
-    // TODO: The Chariot (Token) - 0 energy, Attack
+        public _TemperanceT(String cardName, int block) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.block = block;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainBlock(block);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class Temperance extends _TemperanceT {
+        public Temperance() {
+            super("Temperance", 30);
+        }
+    }
+
+    public static class TemperanceP extends _TemperanceT {
+        public TemperanceP() {
+            super("Temperance+", 35);
+        }
+    }
+
+    // The Chariot (Token) - 0 energy, Attack
     //   Effect: Deal 25 damage to ALL enemies. Exhaust.
     //   Upgraded Effect: Deal 30 damage to ALL enemies. Exhaust.
+    private static abstract class _TheChariotT extends Card {
+        public _TheChariotT(String cardName, int damage) {
+            super(cardName, Card.ATTACK, 0, Card.COMMON);
+            this.damage = damage;
+            exhaustWhenPlayed = true;
+        }
 
-    // TODO: The Devil (Token) - 0 energy, Skill
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                state.playerDoDamageToEnemy(enemy, damage, this);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class TheChariot extends _TheChariotT {
+        public TheChariot() {
+            super("The Chariot", 25);
+        }
+    }
+
+    public static class TheChariotP extends _TheChariotT {
+        public TheChariotP() {
+            super("The Chariot+", 30);
+        }
+    }
+
+    // The Devil (Token) - 0 energy, Skill
     //   Effect: Exhaust your Hand. Play the top card of your Draw Pile for each card Exhausted this way. Exhaust.
     //   Upgraded Effect: Exhaust your Hand. Upgrade and play the top card of your Draw Pile for each card Exhausted this way. Exhaust.
+    private static abstract class _TheDevilT extends Card {
+        private final boolean upgradeDrawnCards;
 
-    // TODO: The Emperor (Token) - 0 energy, Skill
+        public _TheDevilT(String cardName, boolean upgradeDrawnCards) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.upgradeDrawnCards = upgradeDrawnCards;
+            exhaustWhenPlayed = true;
+            canExhaustAnyCard = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int count = state.handArrLen;
+            for (int i = 0; i < count; i++) {
+                state.exhaustCardFromHandByPosition(i, false);
+            }
+            state.updateHandArr();
+            if (count > 0) {
+                state.addGameActionToStartOfDeque(new TheDevilAction(count, upgradeDrawnCards));
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            if (!upgradeDrawnCards) {
+                return List.of();
+            }
+            return cards.stream().map(card -> card.getUpgrade(properties)).filter(Objects::nonNull).toList();
+        }
+    }
+
+    public static class TheDevil extends _TheDevilT {
+        public TheDevil() {
+            super("The Devil", false);
+        }
+    }
+
+    public static class TheDevilP extends _TheDevilT {
+        public TheDevilP() {
+            super("The Devil+", true);
+        }
+    }
+
+    // The Emperor (Token) - 0 energy, Skill
     //   Effect: Gain 7 energy. Exhaust.
     //   Upgraded Effect: Gain 9 energy. Exhaust.
+    private static abstract class _TheEmperorT extends Card {
+        private final int energy;
 
-    // TODO: The Empress (Token) - 0 energy, Skill
+        public _TheEmperorT(String cardName, int energy) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.energy = energy;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.gainEnergy(energy);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class TheEmperor extends _TheEmperorT {
+        public TheEmperor() {
+            super("The Emperor", 7);
+        }
+    }
+
+    public static class TheEmperorP extends _TheEmperorT {
+        public TheEmperorP() {
+            super("The Emperor+", 9);
+        }
+    }
+
+    // The Empress (Token) - 0 energy, Skill
     //   Effect: Apply 3 Weak. Apply 3 Vulnerable. Exhaust.
     //   Upgraded Effect: Apply 4 Weak. Apply 4 Vulnerable. Exhaust.
+    private static abstract class _TheEmpressT extends Card {
+        private final int amount;
 
-    // TODO: The Fool (Token) - 0 energy, Skill
+        public _TheEmpressT(String cardName, int amount) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.amount = amount;
+            entityProperty.selectEnemy = true;
+            entityProperty.weakEnemy = true;
+            entityProperty.vulnEnemy = true;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            var enemy = state.getEnemiesForWrite().getForWrite(idx);
+            enemy.applyDebuff(state, DebuffType.WEAK, amount);
+            enemy.applyDebuff(state, DebuffType.VULNERABLE, amount);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class TheEmpress extends _TheEmpressT {
+        public TheEmpress() {
+            super("The Empress", 3);
+        }
+    }
+
+    public static class TheEmpressP extends _TheEmpressT {
+        public TheEmpressP() {
+            super("The Empress+", 4);
+        }
+    }
+
+    // The Fool (Token) - 0 energy, Skill
     //   Effect: Play 2 random cards from your Hand. Exhaust.
     //   Upgraded Effect: Play 3 random cards from your Hand. Exhaust.
+    private static abstract class _TheFoolT extends Card {
+        private final int numCards;
+
+        public _TheFoolT(String cardName, int numCards) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.numCards = numCards;
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.addGameActionToStartOfDeque(new TheFoolAction(numCards));
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class TheFool extends _TheFoolT {
+        public TheFool() {
+            super("The Fool", 2);
+        }
+    }
+
+    public static class TheFoolP extends _TheFoolT {
+        public TheFoolP() {
+            super("The Fool+", 3);
+        }
+    }
 
     // TODO: The Hanged Man (Token) - 0 energy, Skill
     //   Effect: Lose 6 HP. Take an extra turn after this one. Exhaust.

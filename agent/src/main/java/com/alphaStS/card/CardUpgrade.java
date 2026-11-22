@@ -868,6 +868,9 @@ public class CardUpgrade {
         map_sts2.put(new CardColorless2.TheGambit(), new CardColorless2.TheGambitP());
         map_sts2.put(new CardColorless2.GiantRock(), new CardColorless2.GiantRockP());
         map_sts2.put(new CardColorless2.Death(), new CardColorless2.DeathP());
+        map_sts2.put(new CardColorless2.Joy(), new CardColorless2.JoyP());
+        map_sts2.put(new CardColorless2.Judgement(), new CardColorless2.JudgementP());
+        map_sts2.put(new CardColorless2.Justice(), new CardColorless2.JusticeP());
         map_sts2.put(new CardColorless2.MinionDiveBomb(), new CardColorless2.MinionDiveBombP());
         map_sts2.put(new CardColorless2.MinionStrike(), new CardColorless2.MinionStrikeP());
         map_sts2.put(new CardColorless2.Shiv(), new CardColorless2.ShivP());
@@ -877,6 +880,12 @@ public class CardUpgrade {
         map_sts2.put(new CardColorless2.Luminesce(), new CardColorless2.LuminesceP());
         map_sts2.put(new CardColorless2.MinionSacrifice(), new CardColorless2.MinionSacrificeP());
         map_sts2.put(new CardColorless2.Soul(), new CardColorless2.SoulP());
+        map_sts2.put(new CardColorless2.Temperance(), new CardColorless2.TemperanceP());
+        map_sts2.put(new CardColorless2.TheChariot(), new CardColorless2.TheChariotP());
+        map_sts2.put(new CardColorless2.TheDevil(), new CardColorless2.TheDevilP());
+        map_sts2.put(new CardColorless2.TheEmperor(), new CardColorless2.TheEmperorP());
+        map_sts2.put(new CardColorless2.TheEmpress(), new CardColorless2.TheEmpressP());
+        map_sts2.put(new CardColorless2.TheFool(), new CardColorless2.TheFoolP());
         map_sts2.put(new CardColorless2.DramaticEntrance(), new CardColorless2.DramaticEntranceP());
         map_sts2.put(new CardColorless2.Fisticuffs(), new CardColorless2.FisticuffsP());
         map_sts2.put(new CardColorless2.FlashOfSteel(), new CardColorless2.FlashOfSteelP());
