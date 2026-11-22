@@ -47,6 +47,7 @@ public class EntityProperty {
     public boolean hasStarCost;
     public boolean canForge;
     public boolean needToKeepTrackOfEnemyHitCount;
+    public boolean needToKeepTrackOfGold;
     public boolean otsyAttack;
     public Set<CombatExtraReward.CombatExtraRewardType> possibleCombatRewards = EnumSet.noneOf(CombatExtraReward.CombatExtraRewardType.class);
 
@@ -100,6 +101,7 @@ public class EntityProperty {
         hasStarCost |= other.hasStarCost;
         canForge |= other.canForge;
         needToKeepTrackOfEnemyHitCount |= other.needToKeepTrackOfEnemyHitCount;
+        needToKeepTrackOfGold |= other.needToKeepTrackOfGold;
         otsyAttack |= other.otsyAttack;
         possibleCombatRewards.addAll(other.possibleCombatRewards);
     }

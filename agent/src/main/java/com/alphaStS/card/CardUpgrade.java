@@ -815,6 +815,7 @@ public class CardUpgrade {
         map_sts2.put(new CardNecrobinder2.Putrefy(), new CardNecrobinder2.PutrefyP());
         map_sts2.put(new CardNecrobinder2.Spur(), new CardNecrobinder2.SpurP());
 
+        map_sts2.put(new CardColorless2.Abundance(), new CardColorless2.AbundanceP());
         map_sts2.put(new CardColorless2.Maul(), new CardColorless2.MaulP());
         map_sts2.put(new CardColorless2.NeowsFury(), new CardColorless2.NeowsFuryP());
         map_sts2.put(new CardColorless2.Whistle(), new CardColorless2.WhistleP());
@@ -825,6 +826,9 @@ public class CardUpgrade {
         map_sts2.put(new CardColorless2.Wish(), new CardColorless2.WishP());
         map_sts2.put(new CardColorless2.ByrdSwoop(), new CardColorless2.ByrdSwoopP());
         map_sts2.put(new CardColorless2.Exterminate(), new CardColorless2.ExterminateP());
+        map_sts2.put(new CardColorless2.GodByrd(), new CardColorless2.GodByrdP());
+        map_sts2.put(new CardColorless2.MightyShield(), new CardColorless2.MightyShieldP());
+        map_sts2.put(new CardColorless2.MightyWeapon(), new CardColorless2.MightyWeaponP());
         map_sts2.put(new CardColorless2.Peck(), new CardColorless2.PeckP());
         map_sts2.put(new CardColorless2.Squash(), new CardColorless2.SquashP());
         map_sts2.put(new CardColorless2.Enlightenment(), new CardColorless2.EnlightenmentP());
@@ -844,6 +848,7 @@ public class CardUpgrade {
         map_sts2.put(new CardColorless2.GoldAxe(), new CardColorless2.GoldAxeP());
         map_sts2.put(new CardColorless2.HandOfGreed(), new CardColorless2.HandOfGreedP());
         map_sts2.put(new CardColorless2.Jackpot(), new CardColorless2.JackpotP());
+        map_sts2.put(new CardColorless2.MyShinies(), new CardColorless2.MyShiniesP());
         map_sts2.put(new CardColorless2.Rend(), new CardColorless2.RendP());
         map_sts2.put(new CardColorless2.Salvo(), new CardColorless2.SalvoP());
         map_sts2.put(new CardColorless2.Calamity(), new CardColorless2.CalamityP());
@@ -862,6 +867,7 @@ public class CardUpgrade {
         map_sts2.put(new CardColorless2.SecretWeapon(), new CardColorless2.SecretWeaponP());
         map_sts2.put(new CardColorless2.TheGambit(), new CardColorless2.TheGambitP());
         map_sts2.put(new CardColorless2.GiantRock(), new CardColorless2.GiantRockP());
+        map_sts2.put(new CardColorless2.Death(), new CardColorless2.DeathP());
         map_sts2.put(new CardColorless2.MinionDiveBomb(), new CardColorless2.MinionDiveBombP());
         map_sts2.put(new CardColorless2.MinionStrike(), new CardColorless2.MinionStrikeP());
         map_sts2.put(new CardColorless2.Shiv(), new CardColorless2.ShivP());

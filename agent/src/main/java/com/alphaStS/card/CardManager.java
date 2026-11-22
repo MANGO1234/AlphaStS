@@ -173,6 +173,7 @@ public class CardManager {
         cards.add(new CardColorless2.Bolas());
         cards.add(new CardColorless2.GoldAxe());
         cards.add(new CardColorless2.Jackpot());
+        cards.add(new CardColorless2.MyShinies());
         cards.add(new CardColorless2.Rend());
         cards.add(new CardColorless2.Salvo());
         cards.add(new CardColorless2.Calamity());
@@ -223,6 +224,7 @@ public class CardManager {
 
         if (pool == ColorlessCard2Pool.ALL) {
             cards.add(new CardColorless2.Alchemize(0, 0, 0));
+            cards.add(new CardColorless2.Abundance());
             cards.add(new CardColorless2.Maul());
             cards.add(new CardColorless2.NeowsFury());
             cards.add(new CardColorless2.Whistle());
@@ -233,6 +235,9 @@ public class CardManager {
             cards.add(new CardColorless2.Wish());
             cards.add(new CardColorless2.ByrdSwoop());
             cards.add(new CardColorless2.Exterminate());
+            cards.add(new CardColorless2.GodByrd());
+            cards.add(new CardColorless2.MightyShield());
+            cards.add(new CardColorless2.MightyWeapon());
             cards.add(new CardColorless2.Peck());
             cards.add(new CardColorless2.Squash());
             cards.add(new CardColorless2.Enlightenment());
@@ -250,6 +255,7 @@ public class CardManager {
             cards.add(new CardColorless2.ToricToughness());
             cards.add(new CardColorless2.Alchemize(0, 0, 0));
             cards.add(new CardColorless2.HiddenGem());
+            cards.add(new CardColorless2.Death());
             cards.add(new CardColorless2.GiantRock());
             cards.add(new CardColorless2.MinionDiveBomb());
             cards.add(new CardColorless2.MinionStrike());

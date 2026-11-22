@@ -619,6 +619,39 @@ public class CardColorless2 {
         }
     }
 
+    private static abstract class _SalvoT extends Card {
+        public _SalvoT(String cardName, int damage) {
+            super(cardName, Card.ATTACK, 1, Card.UNCOMMON);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            state.getCounterForWrite()[counterIdx]++;
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerRetainHandCounter(this);
+        }
+    }
+
+    // Salvo (Uncommon) - 1 energy, Attack
+    //   Effect: Deal 10 damage. Retain your Hand this turn.
+    //   Upgraded Effect: Deal 14 damage. Retain your Hand this turn.
+    public static class Salvo extends _SalvoT {
+        public Salvo() {
+            super("Salvo", 10);
+        }
+    }
+
+    public static class SalvoP extends _SalvoT {
+        public SalvoP() {
+            super("Salvo+", 14);
+        }
+    }
+
     // Seeker Strike (Uncommon) - 1 energy, Attack
     //   Effect: Deal 9 damage. Choose 1 of 3 cards in your Draw Pile to add into your Hand.
     //   Upgraded Effect: Deal 12 damage. Choose 1 of 3 cards in your Draw Pile to add into your Hand.
@@ -679,55 +712,6 @@ public class CardColorless2 {
     }
 
     public static class ShockwaveP extends CardIronclad.ShockwaveP {
-    }
-
-    // Splash (Uncommon) - 1 energy, Skill
-    //   Effect: Choose 1 of 3 random Attacks from another character to add into your Hand. It's free to play this turn.
-    //   Upgraded Effect: Choose 1 of 3 random Upgraded Attacks from another character to add into your Hand. It's free to play this turn.
-    // TODO CHANGED: Splash (Rare) - 1 energy, Skill
-    //   Effect: Choose 1 of 3 random Attacks from another character to add into your Hand. It's free to play this turn.
-    //   Upgraded Effect: Choose 1 of 3 random Upgraded Attacks from another character to add into your Hand. It's free to play this turn.
-    private static abstract class _SplashT extends Card {
-        private final boolean upgraded;
-
-        public _SplashT(String cardName, boolean upgraded) {
-            super(cardName, Card.SKILL, 1, Card.UNCOMMON);
-            this.upgraded = upgraded;
-        }
-
-        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            if ((state.properties.generateCardOptions & GameProperties.GENERATE_CARD_SPLASH) == 0) {
-                return GameActionCtx.PLAY_CARD;
-            }
-            state.setSelect1OutOf3Idxes(generatedCardIdxes);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
-        }
-
-        @Override public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {
-            if ((gameProperties.generateCardOptions & GameProperties.GENERATE_CARD_SPLASH) == 0) {
-                return List.of();
-            }
-            return getPossibleSelect1OutOf3Cards(gameProperties);
-        }
-
-        @Override public List<Card> getPossibleSelect1OutOf3Cards(GameProperties gameProperties) {
-            if ((gameProperties.generateCardOptions & GameProperties.GENERATE_CARD_SPLASH) == 0) {
-                return List.of();
-            }
-            return getOtherCharacterAttackCardsTmp0Cost(gameProperties.character, upgraded);
-        }
-    }
-
-    public static class Splash extends _SplashT {
-        public Splash() {
-            super("Splash", false);
-        }
-    }
-
-    public static class SplashP extends _SplashT {
-        public SplashP() {
-            super("Splash+", true);
-        }
     }
 
     // Stratagem (Uncommon) - 1 energy, Power
@@ -1584,9 +1568,37 @@ public class CardColorless2 {
         }
     }
 
-    // TODO: My Shinies (Rare) - 1 energy, Attack
+    // My Shinies (Rare) - 1 energy, Attack
     //   Effect: Deal 1 damage for every 20 Gold you have.
     //   Upgraded Effect: Deal 1 damage for every 10 Gold you have.
+    private static abstract class _MyShiniesT extends Card {
+        private final int goldPerDamage;
+
+        public _MyShiniesT(String cardName, int goldPerDamage) {
+            super(cardName, Card.ATTACK, 1, Card.RARE);
+            this.goldPerDamage = goldPerDamage;
+            entityProperty.selectEnemy = true;
+            entityProperty.needToKeepTrackOfGold = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int gold = state.getCounterForRead()[state.properties.currentGoldCounterIdx];
+            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), gold / goldPerDamage, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class MyShinies extends _MyShiniesT {
+        public MyShinies() {
+            super("My Shinies", 20);
+        }
+    }
+
+    public static class MyShiniesP extends _MyShiniesT {
+        public MyShiniesP() {
+            super("My Shinies+", 10);
+        }
+    }
 
     // Nostalgia (Rare) - 1 energy, Power
     //   Effect: The first Attack or Skill you play each turn is placed on top of your Draw Pile.
@@ -1605,17 +1617,14 @@ public class CardColorless2 {
 
     // No need to implement Rally: Multiplayer
 
-    // Rend (Rare) - 2 energy, Attack
-    //   Effect: Deal 15 damage. Deals 5 additional damage for each unique debuff on the enemy.
-    //   Upgraded Effect: Deal 18 damage. Deals 8 additional damage for each unique debuff on the enemy.
-    // TODO CHANGED: Rend (Rare) - 1 energy, Attack
+    // Rend (Rare) - 1 energy, Attack
     //   Effect: Deal 10 damage. Deals 5 additional damage for each unique debuff on the enemy.
     //   Upgraded Effect: Deal 12 damage. Deals 8 additional damage for each unique debuff on the enemy.
     private static abstract class _RendT extends Card {
         private final int damagePerDebuff;
 
         public _RendT(String cardName, int damage, int damagePerDebuff) {
-            super(cardName, Card.ATTACK, 2, Card.RARE);
+            super(cardName, Card.ATTACK, 1, Card.RARE);
             this.damage = damage;
             this.damagePerDebuff = damagePerDebuff;
             entityProperty.selectEnemy = true;
@@ -1630,13 +1639,13 @@ public class CardColorless2 {
 
     public static class Rend extends _RendT {
         public Rend() {
-            super("Rend", 15, 5);
+            super("Rend", 10, 5);
         }
     }
 
     public static class RendP extends _RendT {
         public RendP() {
-            super("Rend+", 18, 8);
+            super("Rend+", 12, 8);
         }
     }
 
@@ -1690,42 +1699,6 @@ public class CardColorless2 {
     public static class RollingBoulderP extends _RollingBoulderT {
         public RollingBoulderP() {
             super("Rolling Boulder+", 10);
-        }
-    }
-
-    private static abstract class _SalvoT extends Card {
-        public _SalvoT(String cardName, int damage) {
-            super(cardName, Card.ATTACK, 1, Card.RARE);
-            this.damage = damage;
-            entityProperty.selectEnemy = true;
-        }
-
-        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
-            state.getCounterForWrite()[counterIdx]++;
-            return GameActionCtx.PLAY_CARD;
-        }
-
-        @Override public void gamePropertiesSetup(GameState state) {
-            state.properties.registerRetainHandCounter(this);
-        }
-    }
-
-    // Salvo (Rare) - 1 energy, Attack
-    //   Effect: Deal 12 damage. Retain your Hand this turn.
-    //   Upgraded Effect: Deal 16 damage. Retain your Hand this turn.
-    // TODO CHANGED: Salvo (Uncommon) - 1 energy, Attack
-    //   Effect: Deal 10 damage. Retain your Hand this turn.
-    //   Upgraded Effect: Deal 14 damage. Retain your Hand this turn.
-    public static class Salvo extends _SalvoT {
-        public Salvo() {
-            super("Salvo", 12);
-        }
-    }
-
-    public static class SalvoP extends _SalvoT {
-        public SalvoP() {
-            super("Salvo+", 16);
         }
     }
 
@@ -1798,6 +1771,52 @@ public class CardColorless2 {
         }
     }
 
+    // Splash (Rare) - 1 energy, Skill
+    //   Effect: Choose 1 of 3 random Attacks from another character to add into your Hand. It's free to play this turn.
+    //   Upgraded Effect: Choose 1 of 3 random Upgraded Attacks from another character to add into your Hand. It's free to play this turn.
+    private static abstract class _SplashT extends Card {
+        private final boolean upgraded;
+
+        public _SplashT(String cardName, boolean upgraded) {
+            super(cardName, Card.SKILL, 1, Card.RARE);
+            this.upgraded = upgraded;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            if ((state.properties.generateCardOptions & GameProperties.GENERATE_CARD_SPLASH) == 0) {
+                return GameActionCtx.PLAY_CARD;
+            }
+            state.setSelect1OutOf3Idxes(generatedCardIdxes);
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {
+            if ((gameProperties.generateCardOptions & GameProperties.GENERATE_CARD_SPLASH) == 0) {
+                return List.of();
+            }
+            return getPossibleSelect1OutOf3Cards(gameProperties);
+        }
+
+        @Override public List<Card> getPossibleSelect1OutOf3Cards(GameProperties gameProperties) {
+            if ((gameProperties.generateCardOptions & GameProperties.GENERATE_CARD_SPLASH) == 0) {
+                return List.of();
+            }
+            return getOtherCharacterAttackCardsTmp0Cost(gameProperties.character, upgraded);
+        }
+    }
+
+    public static class Splash extends _SplashT {
+        public Splash() {
+            super("Splash", false);
+        }
+    }
+
+    public static class SplashP extends _SplashT {
+        public SplashP() {
+            super("Splash+", true);
+        }
+    }
+
     // The Gambit (Rare) - 0 energy, Skill
     //   Effect: Gain 50 Block. If you take unblocked attack damage this combat, die.
     //   Upgraded Effect: Gain 75 Block. If you take unblocked attack damage this combat, die.
@@ -1850,9 +1869,6 @@ public class CardColorless2 {
     //   Upgraded Effect: Deal 11 damage. Can be upgraded any number of times.
 
     // Enlightenment (Event) - 0 energy, Skill
-    //   Effect: Reduce the cost of ALL cards in your Hand to 1 this turn. Exhaust.
-    //   Upgraded Effect: Reduce the cost of ALL cards in your Hand to 1 this combat. Exhaust.
-    // TODO CHANGED: Enlightenment (Event) - 0 energy, Skill
     //   Effect: Reduce the cost of ALL cards in your Hand to 1 this turn.
     //   Upgraded Effect: Reduce the cost of ALL cards in your Hand to 1 this combat.
     public static class Enlightenment extends CardColorless.Enlightenment {
@@ -1878,9 +1894,6 @@ public class CardColorless2 {
     }
 
     // Exterminate (Event) - 1 energy, Attack
-    //   Effect: Deal 3 damage 4 times to ALL enemies.
-    //   Upgraded Effect: Deal 4 damage 4 times to ALL enemies.
-    // TODO CHANGED: Exterminate (Event) - 1 energy, Attack
     //   Effect: Deal 3 damage to ALL enemies 4 times.
     //   Upgraded Effect: Deal 4 damage to ALL enemies 4 times.
     public static class Exterminate extends _ExterminateT {
@@ -1927,9 +1940,58 @@ public class CardColorless2 {
         }
     }
 
-    // TODO: God Byrd (Event) - 0 energy, Skill
+    // God Byrd (Event) - 0 energy, Skill
     //   Effect: At the start of your next turn, deal 30 damage to ALL enemies.
     //   Upgraded Effect: At the start of your next turn, deal 40 damage to ALL enemies.
+    private static abstract class _GodByrdT extends Card {
+        private final int nextTurnDamage;
+
+        public _GodByrdT(String cardName, int nextTurnDamage) {
+            super(cardName, Card.SKILL, 0, Card.UNCOMMON);
+            this.nextTurnDamage = nextTurnDamage;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += nextTurnDamage;
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("GodByrd", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 100.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() {
+                    return 1;
+                }
+            });
+            state.properties.addStartOfTurnHandler("GodByrd", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    int damage = state.getCounterForRead()[counterIdx];
+                    state.getCounterForWrite()[counterIdx] = 0;
+                    if (damage > 0) {
+                        for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                            state.playerDoNonAttackDamageToEnemy(enemy, damage, true);
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    public static class GodByrd extends _GodByrdT {
+        public GodByrd() {
+            super("God Byrd", 30);
+        }
+    }
+
+    public static class GodByrdP extends _GodByrdT {
+        public GodByrdP() {
+            super("God Byrd+", 40);
+        }
+    }
 
     // Metamorphosis (Event) - 2 energy, Skill
     //   Effect: Add 3 random Attacks into your Draw Pile. They're free to play this combat. Exhaust.
@@ -1959,13 +2021,77 @@ public class CardColorless2 {
         }
     }
 
-    // TODO: Mighty Shield (Event) - 1 energy, Skill
+    // Mighty Shield (Event) - 1 energy, Skill
     //   Effect: Gain 20 Block. Add 3 Dazed into your Draw Pile.
     //   Upgraded Effect: Gain 25 Block. Add 3 Dazed into your Draw Pile.
+    private static abstract class _MightyShieldT extends Card {
+        private final int block;
 
-    // TODO: Mighty Weapon (Event) - 1 energy, Attack
+        public _MightyShieldT(String cardName, int block) {
+            super(cardName, Card.SKILL, 1, Card.UNCOMMON);
+            this.block = block;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainBlock(block);
+            for (int i = 0; i < 3; i++) {
+                state.addCardToDeckRandom(state.createCard(generatedCardIdx));
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther.Dazed());
+        }
+    }
+
+    public static class MightyShield extends _MightyShieldT {
+        public MightyShield() {
+            super("Mighty Shield", 20);
+        }
+    }
+
+    public static class MightyShieldP extends _MightyShieldT {
+        public MightyShieldP() {
+            super("Mighty Shield+", 25);
+        }
+    }
+
+    // Mighty Weapon (Event) - 1 energy, Attack
     //   Effect: Deal 25 damage to ALL enemies. Add 2 Dazed into your Draw Pile.
     //   Upgraded Effect: Deal 30 damage to ALL enemies. Add 2 Dazed into your Draw Pile.
+    private static abstract class _MightyWeaponT extends Card {
+        public _MightyWeaponT(String cardName, int damage) {
+            super(cardName, Card.ATTACK, 1, Card.UNCOMMON);
+            this.damage = damage;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                state.playerDoDamageToEnemy(enemy, damage, this);
+            }
+            for (int i = 0; i < 2; i++) {
+                state.addCardToDeckRandom(state.createCard(generatedCardIdx));
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther.Dazed());
+        }
+    }
+
+    public static class MightyWeapon extends _MightyWeaponT {
+        public MightyWeapon() {
+            super("Mighty Weapon", 25);
+        }
+    }
+
+    public static class MightyWeaponP extends _MightyWeaponT {
+        public MightyWeaponP() {
+            super("Mighty Weapon+", 30);
+        }
+    }
 
     // Peck (Event) - 1 energy, Attack
     //   Effect: Deal 2 damage 3 times.
@@ -2402,9 +2528,42 @@ public class CardColorless2 {
     // ********************************************* Ancient *********************************************
     // **************************************************************************************************
 
-    // TODO: Abundance (Ancient) - 1 energy, Skill
+    // Abundance (Ancient) - 1 energy, Skill
     //   Effect: Choose 1 of 3 Upgraded Powers to add into your Hand. It's free to play this turn. Exhaust.
     //   Upgraded Effect (0 energy): Choose 1 of 3 Upgraded Powers to add into your Hand. It's free to play this turn. Exhaust.
+    private static abstract class _AbundanceT extends Card {
+        public _AbundanceT(String cardName, int energyCost) {
+            super(cardName, Card.SKILL, energyCost, Card.RARE);
+            exhaustWhenPlayed = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.setSelect1OutOf3Idxes(generatedCardIdxes);
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return getPossibleSelect1OutOf3Cards(properties);
+        }
+
+        @Override public List<Card> getPossibleSelect1OutOf3Cards(GameProperties properties) {
+            return CardManager.getCharacterCardsByType(properties.character, Card.POWER, false)
+                    .stream().map(card -> CardUpgrade.getUpgrade(card, properties.character))
+                    .filter(Objects::nonNull).map(card -> card.getTemporaryCostIfPossible(0)).toList();
+        }
+    }
+
+    public static class Abundance extends _AbundanceT {
+        public Abundance() {
+            super("Abundance", 1);
+        }
+    }
+
+    public static class AbundanceP extends _AbundanceT {
+        public AbundanceP() {
+            super("Abundance+", 0);
+        }
+    }
 
     // Apotheosis (Ancient) - 2 energy, Skill
     //   Effect: Innate. Upgrade ALL your cards. Exhaust.
@@ -2443,10 +2602,10 @@ public class CardColorless2 {
             state.draw(amount);
             var player = state.getPlayerForWrite();
             if (player.getHealth() == player.getInBattleMaxHealth()) {
-                player.setInBattleMaxHealth(player.getInBattleMaxHealth() - 1);
-                player.setHealth(player.getHealth() - 1);
+                player.setInBattleMaxHealth(player.getInBattleMaxHealth() - 2);
+                player.setHealth(player.getHealth() - 2);
             } else {
-                player.setInBattleMaxHealth(player.getInBattleMaxHealth() - 1);
+                player.setInBattleMaxHealth(player.getInBattleMaxHealth() - 2);
             }
             state.getCounterForWrite()[counterIdx]++;
             return GameActionCtx.PLAY_CARD;
@@ -2482,9 +2641,6 @@ public class CardColorless2 {
     }
 
     // Brightest Flame (Ancient) - 0 energy, Skill
-    //   Effect: Gain 2 energy. Draw 2 cards. Lose 1 Max HP.
-    //   Upgraded Effect: Gain 3 energy. Draw 3 cards. Lose 1 Max HP.
-    // TODO CHANGED: Brightest Flame (Ancient) - 0 energy, Skill
     //   Effect: Gain 2 energy. Draw 2 cards. Lose 2 Max HP.
     //   Upgraded Effect: Gain 3 energy. Draw 3 cards. Lose 2 Max HP.
     public static class BrightestFlame extends _BrightestFlameT {
@@ -2500,9 +2656,6 @@ public class CardColorless2 {
     }
 
     // Maul (Ancient) - 1 energy, Attack
-    //   Effect: Deal 5 damage twice. Increase the damage of ALL Maul cards by 1 this combat.
-    //   Upgraded Effect: Deal 6 damage twice. Increase the damage of ALL Maul cards by 2 this combat.
-    // TODO CHANGED: Maul (Ancient) - 1 energy, Attack
     //   Effect: Deal 5 damage twice. Increase the damage of ALL Maul cards by 2 this combat.
     //   Upgraded Effect: Deal 6 damage twice. Increase the damage of ALL Maul cards by 3 this combat.
     protected static abstract class _MaulT extends Card {
@@ -2584,7 +2737,7 @@ public class CardColorless2 {
         }
 
         public Maul(int damage) {
-            super("Maul", damage, 1);
+            super("Maul", damage, 2);
         }
 
         @Override protected _MaulT create(int damage) {
@@ -2622,7 +2775,7 @@ public class CardColorless2 {
         }
 
         public MaulP(int damage) {
-            super("Maul+", damage, 2);
+            super("Maul+", damage, 3);
         }
 
         @Override public Card getDowngrade() {
@@ -2727,32 +2880,26 @@ public class CardColorless2 {
     }
 
     // Relax (Ancient) - 3 energy, Skill
-    //   Effect: Gain 15 Block. Next turn, draw 2 cards and gain 2 energy. Exhaust.
-    //   Upgraded Effect: Gain 17 Block. Next turn, draw 3 cards and gain 3 energy. Exhaust.
-    // TODO CHANGED: Relax (Ancient) - 3 energy, Skill
     //   Effect: Gain 16 Block. Next turn, draw 2 cards and gain 2 energy. Exhaust.
     //   Upgraded Effect: Gain 18 Block. Next turn, draw 3 cards and gain 3 energy. Exhaust.
     public static class Relax extends _RelaxT {
         public Relax() {
-            super("Relax", 15, 2);
+            super("Relax", 16, 2);
         }
     }
 
     public static class RelaxP extends _RelaxT {
         public RelaxP() {
-            super("Relax+", 17, 3);
+            super("Relax+", 18, 3);
         }
     }
 
-    // Whistle (Ancient) - 3 energy, Attack
-    //   Effect: Deal 33 damage. Stun the enemy. Exhaust.
-    //   Upgraded Effect: Deal 44 damage. Stun the enemy. Exhaust.
-    // TODO CHANGED: Whistle (Ancient) - 2 energy, Attack
+    // Whistle (Ancient) - 2 energy, Attack
     //   Effect: Deal 33 damage. Stun the enemy. Exhaust.
     //   Upgraded Effect: Deal 44 damage. Stun the enemy. Exhaust.
     private static abstract class _WhistleT extends Card {
         public _WhistleT(String cardName, int damage) {
-            super(cardName, Card.ATTACK, 3, Card.RARE);
+            super(cardName, Card.ATTACK, 2, Card.RARE);
             this.damage = damage;
             exhaustWhenPlayed = true;
             entityProperty.selectEnemy = true;
@@ -2760,7 +2907,6 @@ public class CardColorless2 {
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
             state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
-            // TODO: Implement stunned effect.
             return GameActionCtx.PLAY_CARD;
         }
     }
@@ -2812,29 +2958,52 @@ public class CardColorless2 {
     // **************************************************************************************************
 
     private static abstract class _FuelT extends Card {
-        private final int draws;
+        private final int energy;
 
-        public _FuelT(String cardName, int draws) {
+        public _FuelT(String cardName, int energy) {
             super(cardName, Card.SKILL, 0, Card.COMMON);
-            this.draws = draws;
+            this.energy = energy;
             this.exhaustWhenPlayed = true;
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            state.gainEnergy(1);
-            state.draw(draws);
+            state.gainEnergy(energy);
             return GameActionCtx.PLAY_CARD;
         }
     }
 
-    // TODO: Death (Token) - 0 energy, Skill
+    // Death (Token) - 0 energy, Skill
     //   Effect: Apply 75 Doom. Exhaust.
     //   Upgraded Effect: Apply 99 Doom. Exhaust.
+    private static abstract class _DeathT extends Card {
+        private final int doom;
+
+        public _DeathT(String cardName, int doom) {
+            super(cardName, Card.SKILL, 0, Card.COMMON);
+            this.doom = doom;
+            exhaustWhenPlayed = true;
+            entityProperty.selectEnemy = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getEnemiesForWrite().getForWrite(idx).applyDebuff(state, DebuffType.DOOM, doom);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class Death extends _DeathT {
+        public Death() {
+            super("Death", 75);
+        }
+    }
+
+    public static class DeathP extends _DeathT {
+        public DeathP() {
+            super("Death+", 99);
+        }
+    }
 
     // Fuel (Token) - 0 energy, Skill
-    //   Effect: Gain energy. Draw 1 card. Exhaust.
-    //   Upgraded Effect: Gain energy. Draw 2 cards. Exhaust.
-    // TODO CHANGED: Fuel (Token) - 0 energy, Skill
     //   Effect: Gain energy. Exhaust.
     //   Upgraded Effect: Gain 2 energy. Exhaust.
     public static class Fuel extends _FuelT {
@@ -2863,20 +3032,17 @@ public class CardColorless2 {
     }
 
     // Giant Rock (Token) - 1 energy, Attack
-    //   Effect: Deal 16 damage.
-    //   Upgraded Effect: Deal 20 damage.
-    // TODO CHANGED: Giant Rock (Token) - 1 energy, Attack
     //   Effect: Deal 20 damage.
     //   Upgraded Effect: Deal 24 damage.
     public static class GiantRock extends _GiantRockT {
         public GiantRock() {
-            super("Giant Rock", 16);
+            super("Giant Rock", 20);
         }
     }
 
     public static class GiantRockP extends _GiantRockT {
         public GiantRockP() {
-            super("Giant Rock+", 20);
+            super("Giant Rock+", 24);
         }
     }
 

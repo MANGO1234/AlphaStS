@@ -24,41 +24,48 @@ public class CombatExtraReward {
     }
 
     public void gamePropertiesSetup(GameState state, GameStateBuilder builder) {
-        if (state.properties.anyEntityProperty.possibleCombatRewards.contains(CombatExtraRewardType.GOLD_REWARD)
-                || state.properties.anyEntityProperty.possibleCombatRewards.contains(CombatExtraRewardType.GOLD_LOSS_REWARD)) {
-            if (builder.getGoldGainRewardRatio() > 0) {
+        boolean hasGoldReward = state.properties.anyEntityProperty.possibleCombatRewards.contains(CombatExtraRewardType.GOLD_REWARD)
+                || state.properties.anyEntityProperty.possibleCombatRewards.contains(CombatExtraRewardType.GOLD_LOSS_REWARD);
+        if (hasGoldReward || state.properties.anyEntityProperty.needToKeepTrackOfGold) {
+            if (hasGoldReward && builder.getGoldGainRewardRatio() > 0) {
                 setExtraReward(CombatExtraRewardType.GOLD_REWARD, 1.0 / builder.getGoldGainRewardRatio());
             }
-            setupGoldTracking(state, builder.getStartOfCombatGold());
+            int startGold = builder.getStartOfCombatGold();
+            if (startGold < 0 && !hasGoldReward) {
+                startGold = 0;
+            }
+            setupGoldTracking(state, startGold, hasGoldReward);
         }
     }
 
-    private void setupGoldTracking(GameState state, int startOfCombatGold) {
+    private void setupGoldTracking(GameState state, int startOfCombatGold, boolean hasGoldReward) {
         if (startOfCombatGold < 0) {
             throw new IllegalStateException("Gold rewards require setStartOfCombatGold");
         }
-        double healthRewardRatio = getExtraReward(CombatExtraRewardType.GOLD_REWARD);
-        state.properties.addExtraTrainingTarget("GoldReward", new GameProperties.TrainingTargetRegistrant() {
-            @Override public void setVExtraIdx(GameProperties properties, int idx) {
-                properties.goldRewardVExtraIdx = idx;
-            }
-        }, new TrainingTarget() {
-            @Override public void fillVArray(GameState state, VArray v, int isTerminal) {
-                if (isTerminal > 0) {
-                    v.setVExtra(state.properties.goldRewardVExtraIdx, getCurrentGoldReward(state) / 100.0);
-                } else if (isTerminal == 0) {
-                    double vGold = clampGoldRewardPrediction(state, state.getVExtra(state.properties.goldRewardVExtraIdx));
-                    v.setVExtra(state.properties.goldRewardVExtraIdx, vGold);
+        if (hasGoldReward) {
+            double healthRewardRatio = getExtraReward(CombatExtraRewardType.GOLD_REWARD);
+            state.properties.addExtraTrainingTarget("GoldReward", new GameProperties.TrainingTargetRegistrant() {
+                @Override public void setVExtraIdx(GameProperties properties, int idx) {
+                    properties.goldRewardVExtraIdx = idx;
                 }
-            }
+            }, new TrainingTarget() {
+                @Override public void fillVArray(GameState state, VArray v, int isTerminal) {
+                    if (isTerminal > 0) {
+                        v.setVExtra(state.properties.goldRewardVExtraIdx, getCurrentGoldReward(state) / 100.0);
+                    } else if (isTerminal == 0) {
+                        double vGold = clampGoldRewardPrediction(state, state.getVExtra(state.properties.goldRewardVExtraIdx));
+                        v.setVExtra(state.properties.goldRewardVExtraIdx, vGold);
+                    }
+                }
 
-            @Override public void updateQValues(GameState state, VArray v) {
-                if (!state.isEncounter(PredefinedEncounter.CORRUPT_HEART)) {
-                    double vGold = clampGoldRewardPrediction(state, v.getVExtra(state.properties.goldRewardVExtraIdx));
-                    v.add(GameState.V_HEALTH_IDX, 100 * Math.max(0, vGold) * healthRewardRatio / state.getPlayerForRead().getMaxHealth());
+                @Override public void updateQValues(GameState state, VArray v) {
+                    if (!state.isEncounter(PredefinedEncounter.CORRUPT_HEART)) {
+                        double vGold = clampGoldRewardPrediction(state, v.getVExtra(state.properties.goldRewardVExtraIdx));
+                        v.add(GameState.V_HEALTH_IDX, 100 * Math.max(0, vGold) * healthRewardRatio / state.getPlayerForRead().getMaxHealth());
+                    }
                 }
-            }
-        });
+            });
+        }
         state.properties.registerCounter("CurrentGold", new GameProperties.CounterRegistrant() {
             @Override public void setCounterIdx(GameProperties gp, int idx) { gp.currentGoldCounterIdx = idx; }
             @Override public int getCounterIdx(GameProperties gp) { return gp.currentGoldCounterIdx; }
@@ -76,6 +83,18 @@ public class CombatExtraReward {
             @Override public void setCounterIdx(GameProperties gp, int idx) { gp.startOfCombatGoldCounterIdx = idx; }
             @Override public int getCounterIdx(GameProperties gp) { return gp.startOfCombatGoldCounterIdx; }
         }, null, true);
+        if (state.properties.anyEntityProperty.needToKeepTrackOfGold) {
+            state.properties.addNNInputHandler("CurrentGoldBalance", new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[state.properties.currentGoldCounterIdx] / 100.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() {
+                    return 1;
+                }
+            });
+        }
         state.properties.addStartOfBattleHandler("GoldTracking", new GameEventHandler() {
             @Override public void handle(GameState state) {
                 state.getCounterForWrite()[state.properties.startOfCombatGoldCounterIdx] = startOfCombatGold;
