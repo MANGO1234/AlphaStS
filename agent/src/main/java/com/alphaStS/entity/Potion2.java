@@ -563,12 +563,10 @@ public class Potion2 {
     }
 
     // **************************************************************************************************
-    // ********************************************* Event  *********************************************
+    // ********************************************* Special *********************************************
     // **************************************************************************************************
 
-    // Foul Potion (Event)
-    //   Effect: Deal 12 damage to EVERYONE. Can be thrown at the Merchant for 100 Gold instead.
-    // TODO CHANGED: Foul Potion (Special)
+    // Foul Potion (Special)
     //   Effect: Deal 12 damage to EVERYONE. Can be thrown at the Merchant for 100 Gold instead.
     public static class FoulPotion extends Potion {
         @Override public GameActionCtx use(GameState state, int idx) {
@@ -580,9 +578,7 @@ public class Potion2 {
         }
     }
 
-    // Glowwater Potion (Event)
-    //   Effect: Exhaust your Hand. Draw 10 cards.
-    // TODO CHANGED: Glowwater Potion (Special)
+    // Glowwater Potion (Special)
     //   Effect: Exhaust your Hand. Draw 10 cards.
     public static class GlowwaterPotion extends Potion {
         @Override public GameActionCtx use(GameState state, int idx) {
@@ -595,13 +591,7 @@ public class Potion2 {
         }
     }
 
-    // **************************************************************************************************
-    // ********************************************* Token  *********************************************
-    // **************************************************************************************************
-
-    // Potion-Shaped Rock (Token)
-    //   Effect: Deal 15 damage.
-    // TODO CHANGED: Potion-Shaped Rock (Special)
+    // Potion-Shaped Rock (Special)
     //   Effect: Deal 15 damage.
     public static class PotionShapedRock extends Potion {
         public PotionShapedRock() {
@@ -734,8 +724,6 @@ public class Potion2 {
     }
 
     // Star Potion (Common)
-    //   Effect: Gain 3 star
-    // TODO CHANGED: Star Potion (Common)
     //   Effect: Gain 3 star.
     public static class StarPotion extends Potion {
         @Override public GameActionCtx use(GameState state, int idx) {
