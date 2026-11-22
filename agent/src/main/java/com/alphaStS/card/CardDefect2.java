@@ -461,20 +461,17 @@ public class CardDefect2 {
     }
 
     // Momentum Strike (Common) - 1 energy, Attack
-    //   Effect: Deal 10 damage. Reduce this card's cost to 0 energy.
-    //   Upgraded Effect: Deal 13 damage. Reduce this card's cost to 0 energy.
-    // TODO CHANGED: Momentum Strike (Common) - 1 energy, Attack
     //   Effect: Deal 11 damage. Reduce this card's cost to 0 energy.
     //   Upgraded Effect: Deal 15 damage. Reduce this card's cost to 0 energy.
     public static class MomentumStrike extends _MomentumStrikeT {
         public MomentumStrike() {
-            super("Momentum Strike", 10);
+            super("Momentum Strike", 11);
         }
     }
 
     public static class MomentumStrikeP extends _MomentumStrikeT {
         public MomentumStrikeP() {
-            super("Momentum Strike+", 13);
+            super("Momentum Strike+", 15);
         }
     }
 
@@ -1024,20 +1021,17 @@ public class CardDefect2 {
     }
 
     // Null (Uncommon) - 2 energy, Attack
-    //   Effect: Deal 10 damage. Apply 2 Weak. Channel 1 Dark.
-    //   Upgraded Effect: Deal 13 damage. Apply 3 Weak. Channel 1 Dark.
-    // TODO CHANGED: Null (Uncommon) - 2 energy, Attack
     //   Effect: Deal 10 damage. Apply 1 Weak. Channel 1 Dark.
     //   Upgraded Effect: Deal 13 damage. Apply 2 Weak. Channel 1 Dark.
     public static class Null extends _NullT {
         public Null() {
-            super("Null", 10, 2);
+            super("Null", 10, 1);
         }
     }
 
     public static class NullP extends _NullT {
         public NullP() {
-            super("Null+", 13, 3);
+            super("Null+", 13, 2);
         }
     }
 
@@ -1069,20 +1063,17 @@ public class CardDefect2 {
     }
 
     // Refract (Uncommon) - 3 energy, Attack
-    //   Effect: Deal 9 damage twice. Channel 2 Glass.
-    //   Upgraded Effect: Deal 12 damage twice. Channel 2 Glass.
-    // TODO CHANGED: Refract (Uncommon) - 3 energy, Attack
     //   Effect: Deal 10 damage twice. Channel 2 Glass.
     //   Upgraded Effect: Deal 13 damage twice. Channel 2 Glass.
     public static class Refract extends _RefractT {
         public Refract() {
-            super("Refract", 9);
+            super("Refract", 10);
         }
     }
 
     public static class RefractP extends _RefractT {
         public RefractP() {
-            super("Refract+", 12);
+            super("Refract+", 13);
         }
     }
 
@@ -1105,27 +1096,28 @@ public class CardDefect2 {
         @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
             var list = new ArrayList<Card>();
             for (Card card : cards) {
-                if (card.getBaseCard() instanceof _RocketPunchT) {
-                    list.add(card.getTemporaryCostUntilPlayedIfPossible(0));
+                if (card.getBaseCard() instanceof _RocketPunchT && card.energyCost > 0) {
+                    list.add(card.getTemporaryCostUntilPlayedIfPossible(card.energyCost - 1));
                 }
             }
             return list;
         }
 
         @Override public void gamePropertiesSetup(GameState state) {
-            var zeroCostIdx = new int[state.properties.cardDict.length];
-            Arrays.fill(zeroCostIdx, -1);
+            var reducedCostIdx = new int[state.properties.cardDict.length];
+            Arrays.fill(reducedCostIdx, -1);
             for (int i = 0; i < state.properties.cardDict.length; i++) {
-                if (state.properties.cardDict[i].getBaseCard() instanceof _RocketPunchT) {
-                    zeroCostIdx[i] = state.properties.findCardIndex(state.properties.cardDict[i].getTemporaryCostUntilPlayedIfPossible(0));
+                Card card = state.properties.cardDict[i];
+                if (card.getBaseCard() instanceof _RocketPunchT && card.energyCost > 0) {
+                    reducedCostIdx[i] = state.properties.findCardIndex(card.getTemporaryCostUntilPlayedIfPossible(card.energyCost - 1));
                 }
             }
             state.properties.addOnCardCreationHandler("RocketPunch", new OnCardCreationHandler() {
                 @Override public void handle(GameState state, int cardIdx) {
                     if (state.properties.cardDict[cardIdx].cardType == Card.STATUS) {
                         for (int i = 0; i < state.handArrLen; i++) {
-                            if (zeroCostIdx[state.handArr[i]] >= 0) {
-                                state.getHandArrForWrite()[i] = (short) zeroCostIdx[state.handArr[i]];
+                            if (reducedCostIdx[state.handArr[i]] >= 0) {
+                                state.getHandArrForWrite()[i] = (short) reducedCostIdx[state.handArr[i]];
                             }
                         }
                     }
@@ -1135,9 +1127,6 @@ public class CardDefect2 {
     }
 
     // Rocket Punch (Uncommon) - 2 energy, Attack
-    //   Effect: Deal 13 damage. Draw 1 card. When a Status card is created, reduce this card's cost to 0 energy until played.
-    //   Upgraded Effect: Deal 14 damage. Draw 2 cards. When a Status card is created, reduce this card's cost to 0 energy until played.
-    // TODO CHANGED: Rocket Punch (Uncommon) - 2 energy, Attack
     //   Effect: Deal 13 damage. Draw 1 card. Whenever you create a Status, reduce this card's cost by 1 energy until played.
     //   Upgraded Effect: Deal 14 damage. Draw 2 cards. Whenever you create a Status, reduce this card's cost by 1 energy until played.
     public static class RocketPunch extends _RocketPunchT {
@@ -1350,21 +1339,26 @@ public class CardDefect2 {
     }
 
     // Sunder (Uncommon) - 3 energy, Attack
-    //   Effect: Deal 24 damage. If this kills an enemy, gain 3 energy.
-    //   Upgraded Effect: Deal 32 damage. If this kills an enemy, gain 3 energy.
-    // TODO CHANGED: Sunder (Uncommon) - 3 energy, Attack
     //   Effect: Deal 26 damage. If this kills an enemy, gain 3 energy.
     //   Upgraded Effect: Deal 34 damage. If this kills an enemy, gain 3 energy.
     public static class Sunder extends CardDefect.Sunder {
+        public Sunder() {
+            damage = 26;
+        }
     }
 
     public static class SunderP extends CardDefect.SunderP {
+        public SunderP() {
+            damage = 34;
+        }
     }
 
     private static abstract class _SynchronizeT extends Card {
-        public _SynchronizeT(String cardName, boolean exhaust) {
+        private final int focusPerOrb;
+
+        public _SynchronizeT(String cardName, int focusPerOrb) {
             super(cardName, Card.SKILL, 1, Card.UNCOMMON);
-            this.exhaustWhenPlayed = exhaust;
+            this.focusPerOrb = focusPerOrb;
             entityProperty.changePlayerFocus = true;
             entityProperty.changePlayerFocusEot = true;
         }
@@ -1381,7 +1375,7 @@ public class CardDefect2 {
                 }
                 uniqueCount = Integer.bitCount(orbMask);
             }
-            int focusGain = 2 * uniqueCount;
+            int focusGain = focusPerOrb * uniqueCount;
             if (focusGain > 0) {
                 state.gainFocus(focusGain);
                 state.getPlayerForWrite().applyDebuff(state, DebuffType.LOSE_FOCUS_EOT, focusGain);
@@ -1391,20 +1385,17 @@ public class CardDefect2 {
     }
 
     // Synchronize (Uncommon) - 1 energy, Skill
-    //   Effect: Gain 2 Focus this turn for each unique Orb you have. Exhaust.
-    //   Upgraded Effect: Gain 2 Focus this turn for each unique Orb you have.
-    // TODO CHANGED: Synchronize (Uncommon) - 1 energy, Skill
     //   Effect: Gain 1 Focus this turn for each unique Orb you have.
     //   Upgraded Effect: Gain 2 Focus this turn for each unique Orb you have.
     public static class Synchronize extends _SynchronizeT {
         public Synchronize() {
-            super("Synchronize", true);
+            super("Synchronize", 1);
         }
     }
 
     public static class SynchronizeP extends _SynchronizeT {
         public SynchronizeP() {
-            super("Synchronize+", false);
+            super("Synchronize+", 2);
         }
     }
 
@@ -1539,20 +1530,17 @@ public class CardDefect2 {
     }
 
     // Thunder (Uncommon) - 1 energy, Power
-    //   Effect: Whenever you Evoke Lightning, deal 6 damage to each enemy hit.
-    //   Upgraded Effect: Whenever you Evoke Lightning, deal 8 damage to each enemy hit.
-    // TODO CHANGED: Thunder (Uncommon) - 1 energy, Power
     //   Effect: Whenever you Evoke Lightning, deal 8 damage to each enemy hit.
     //   Upgraded Effect: Whenever you Evoke Lightning, deal 11 damage to each enemy hit.
     public static class Thunder extends _ThunderT {
         public Thunder() {
-            super("Thunder", 6);
+            super("Thunder", 8);
         }
     }
 
     public static class ThunderP extends _ThunderT {
         public ThunderP() {
-            super("Thunder+", 8);
+            super("Thunder+", 11);
         }
     }
 
@@ -1911,9 +1899,6 @@ public class CardDefect2 {
     }
 
     // Helix Drill (Rare) - 0 energy, Attack
-    //   Effect: Deal 3 damage for each energy previously spent this turn.
-    //   Upgraded Effect: Deal 5 damage for each energy previously spent this turn.
-    // TODO CHANGED: Helix Drill (Rare) - 0 energy, Attack
     //   Effect: Deal 3 damage for each energy spent on other cards this turn.
     //   Upgraded Effect: Deal 5 damage for each energy spent on other cards this turn.
     public static class HelixDrill extends _HelixDrillT {
@@ -1939,26 +1924,46 @@ public class CardDefect2 {
             for (var enemy : state.getEnemiesForWrite().iterateOverAlive()) {
                 state.playerDoDamageToEnemy(enemy, damage, this);
             }
-            state.getPlayerForWrite().applyDebuff(state, DebuffType.LOSE_FOCUS, 3);
+            state.gainFocus(-3);
+            state.getCounterForWrite()[counterIdx] += 3;
             return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Hyperbeam", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 3.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() {
+                    return 1;
+                }
+            });
+            state.properties.addEndOfTurnHandler("Hyperbeam", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    int focusToRestore = state.getCounterForRead()[counterIdx];
+                    if (focusToRestore > 0) {
+                        state.gainFocus(focusToRestore);
+                        state.getCounterForWrite()[counterIdx] = 0;
+                    }
+                }
+            });
         }
     }
 
     // Hyperbeam (Rare) - 2 energy, Attack
-    //   Effect: Deal 28 damage to ALL enemies. Lose 3 Focus.
-    //   Upgraded Effect: Deal 36 damage to ALL enemies. Lose 3 Focus.
-    // TODO CHANGED: Hyperbeam (Rare) - 2 energy, Attack
     //   Effect: Deal 24 damage to ALL enemies. Lose 3 Focus this turn.
     //   Upgraded Effect: Deal 30 damage to ALL enemies. Lose 3 Focus this turn.
     public static class Hyperbeam extends _HyperbeamT {
         public Hyperbeam() {
-            super("Hyperbeam", 28);
+            super("Hyperbeam", 24);
         }
     }
 
     public static class HyperbeamP extends _HyperbeamT {
         public HyperbeamP() {
-            super("Hyperbeam+", 36);
+            super("Hyperbeam+", 30);
         }
     }
 
@@ -2115,6 +2120,7 @@ public class CardDefect2 {
         public _ShatterT(String cardName, int damage) {
             super(cardName, Card.ATTACK, 1, Card.RARE);
             this.damage = damage;
+            exhaustWhenPlayed = true;
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
@@ -2131,9 +2137,6 @@ public class CardDefect2 {
     }
 
     // Shatter (Rare) - 1 energy, Attack
-    //   Effect: Deal 7 damage to ALL enemies. Evoke all of your Orbs twice.
-    //   Upgraded Effect: Deal 11 damage to ALL enemies. Evoke all of your Orbs twice.
-    // TODO CHANGED: Shatter (Rare) - 1 energy, Attack
     //   Effect: Deal 7 damage to ALL enemies. Evoke all of your Orbs twice. Exhaust.
     //   Upgraded Effect: Deal 11 damage to ALL enemies. Evoke all of your Orbs twice. Exhaust.
     public static class Shatter extends _ShatterT {
@@ -2294,8 +2297,8 @@ public class CardDefect2 {
     }
 
     private static abstract class _TrashToTreasureT extends Card {
-        public _TrashToTreasureT(String cardName) {
-            super(cardName, Card.POWER, 1, Card.RARE);
+        public _TrashToTreasureT(String cardName, int energyCost) {
+            super(cardName, Card.POWER, energyCost, Card.RARE);
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
@@ -2328,20 +2331,17 @@ public class CardDefect2 {
     }
 
     // Trash to Treasure (Rare) - 1 energy, Power
-    //   Effect: Whenever you create a Status card, Channel 1 random Orb.
-    //   Upgraded Effect: Innate. Whenever you create a Status card, Channel 1 random Orb.
-    // TODO CHANGED: Trash to Treasure (Rare) - 1 energy, Power
     //   Effect: Whenever you create a Status, Channel 1 random Orb.
     //   Upgraded Effect (0 energy): Whenever you create a Status, Channel 1 random Orb.
     public static class TrashToTreasure extends _TrashToTreasureT {
         public TrashToTreasure() {
-            super("Trash to Treasure");
+            super("Trash to Treasure", 1);
         }
     }
 
     public static class TrashToTreasureP extends _TrashToTreasureT {
         public TrashToTreasureP() {
-            super("Trash to Treasure+");
+            super("Trash to Treasure+", 0);
         }
     }
 
@@ -2424,15 +2424,18 @@ public class CardDefect2 {
     // **************************************************************************************************
 
     // Biased Cognition (Ancient) - 1 energy, Power
-    //   Effect: Gain 4 Focus. At the start of your turn, lose 1 Focus.
-    //   Upgraded Effect: Gain 5 Focus. At the start of your turn, lose 1 Focus.
-    // TODO CHANGED: Biased Cognition (Ancient) - 1 energy, Power
     //   Effect: Gain 5 Focus. At the start of your turn, lose 1 Focus.
     //   Upgraded Effect: Gain 6 Focus. At the start of your turn, lose 1 Focus.
-    public static class BiasedCognition extends CardDefect.BiasedCognition {
+    public static class BiasedCognition extends CardDefect._BiasedCognitionT {
+        public BiasedCognition() {
+            super("Biased Cognition", 5);
+        }
     }
 
-    public static class BiasedCognitionP extends CardDefect.BiasedCognitionP {
+    public static class BiasedCognitionP extends CardDefect._BiasedCognitionT {
+        public BiasedCognitionP() {
+            super("Biased Cognition+", 6);
+        }
     }
 
     private static abstract class _QuadcastT extends Card {

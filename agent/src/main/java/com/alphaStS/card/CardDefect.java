@@ -2693,17 +2693,17 @@ public class CardDefect {
         }
     }
 
-    private static abstract class _BiasedCognitionT extends Card {
-        private final int n;
+    static abstract class _BiasedCognitionT extends Card {
+        private final int focusGained;
 
-        public _BiasedCognitionT(String cardName, int n) {
+        public _BiasedCognitionT(String cardName, int focusGained) {
             super(cardName, Card.POWER, 1, Card.RARE);
             this.entityProperty.changePlayerFocus = true;
-            this.n = n;
+            this.focusGained = focusGained;
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            state.gainFocus(n);
+            state.gainFocus(focusGained);
             state.getPlayerForWrite().applyDebuff(state, DebuffType.LOSE_FOCUS_PER_TURN, 1);
             return GameActionCtx.PLAY_CARD;
         }
