@@ -9,7 +9,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
-public class Ironclad2CardChangesTest {
+public class Ironclad2CardTest {
     @Test
     public void expectAFightReducesAttacksUntilPlayedWithoutBlockingEnergyGain() {
         var builder = new GameStateBuilder();

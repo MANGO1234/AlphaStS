@@ -546,6 +546,7 @@ public class CardUpgrade {
         map_sts2.put(new CardSilent2.Mirage(), new CardSilent2.MirageP());
         map_sts2.put(new CardSilent2.Reflex(), new CardSilent2.ReflexP());
         map_sts2.put(new CardSilent2.Scare(), new CardSilent2.ScareP());
+        map_sts2.put(new CardSilent2.Sidestep(), new CardSilent2.SidestepP());
         map_sts2.put(new CardSilent2.Tactician(), new CardSilent2.TacticianP());
         map_sts2.put(new CardSilent2.UpMySleeve(), new CardSilent2.UpMySleeveP());
 

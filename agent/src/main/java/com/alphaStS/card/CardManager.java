@@ -801,6 +801,7 @@ public class CardManager {
             // Uncommon cards
             cards.add(new CardSilent2.Backstab());
             cards.add(new CardSilent2.Dash());
+            cards.add(new CardSilent2.EchoingSlash());
             cards.add(new CardSilent2.Finisher());
             cards.add(new CardSilent2.Flechettes());
             cards.add(new CardSilent2.MementoMori());
@@ -812,7 +813,6 @@ public class CardManager {
 
             // Rare cards
             cards.add(new CardSilent2.Assassinate());
-            cards.add(new CardSilent2.EchoingSlash());
             cards.add(new CardSilent2.GrandFinale());
             cards.add(new CardSilent2.Murder());
             if (generateHealingCard) {
@@ -849,6 +849,7 @@ public class CardManager {
             cards.add(new CardSilent2.Mirage());
             cards.add(new CardSilent2.Reflex());
             cards.add(new CardSilent2.Scare());
+            cards.add(new CardSilent2.Sidestep());
             cards.add(new CardSilent2.Tactician());
             cards.add(new CardSilent2.UpMySleeve());
 
@@ -861,6 +862,7 @@ public class CardManager {
             cards.add(new CardSilent2.KnifeTrap());
             cards.add(new CardSilent2.Malaise());
             cards.add(new CardSilent2.Nightmare());
+            cards.add(new CardSilent2.Outbreak());
             cards.add(new CardSilent2.ShadowStep());
             cards.add(new CardSilent2.Shadowmeld());
             cards.add(new CardSilent2.StormOfSteel());
@@ -868,17 +870,15 @@ public class CardManager {
         else if (cardType == Card.POWER) {
             // Uncommon cards
             cards.add(new CardSilent2.Accuracy());
+            cards.add(new CardSilent2.Accelerant());
             cards.add(new CardSilent2.Footwork());
             cards.add(new CardSilent2.InfiniteBlades());
             cards.add(new CardSilent2.NoxiousFumes());
-            cards.add(new CardSilent2.Outbreak());
             cards.add(new CardSilent2.PhantomBlades());
             cards.add(new CardSilent2.Speedster());
-            cards.add(new CardSilent2.WellLaidPlans());
 
             // Rare cards
             cards.add(new CardSilent2.Abrasive());
-            cards.add(new CardSilent2.Accelerant());
             cards.add(new CardSilent2.AfterImage());
             cards.add(new CardSilent2.Envenom());
             cards.add(new CardSilent2.FanOfKnives());
@@ -886,6 +886,7 @@ public class CardManager {
             cards.add(new CardSilent2.SerpentForm());
             cards.add(new CardSilent2.ToolsOfTheTrade());
             cards.add(new CardSilent2.Tracking());
+            cards.add(new CardSilent2.WellLaidPlans());
         }
 
         return cards;

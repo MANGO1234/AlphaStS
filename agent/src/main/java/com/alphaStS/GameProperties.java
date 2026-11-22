@@ -247,7 +247,6 @@ public class GameProperties implements Cloneable {
     public int brillianceCounterIdx = -1;
     public int brilliantScarfCounterIdx = -1;
     public int bufferCounterIdx = -1;
-    public int cardsDiscardedThisTurnCounterIdx = -1;
     public int cardsDrawnThisCombatCounterIdx = -1;
     public int cardsPlayedThisTurnCounterIdx = -1;
     public int catastropheCounterIdx = -1;
@@ -348,6 +347,7 @@ public class GameProperties implements Cloneable {
     public int velvetChokerCounterIdx = -1;
     public int vigorCounterIdx = -1;
     public int voidFormCounterIdx = -1;
+    public int wellLaidPlans2CounterIdx = -1;
     public int wellLaidPlansCounterIdx = -1;
     // SORTED BLOCK END
 

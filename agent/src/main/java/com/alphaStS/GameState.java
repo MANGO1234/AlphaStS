@@ -660,7 +660,7 @@ public final class GameState implements State {
                 properties.apotheosisCardIdx = i;
             } else if (cards.get(i).cardName.equals("Apotheosis+")) {
                 properties.apotheosisPCardIdx = i;
-            } else if (cards.get(i).cardName.equals("Well-Laid Plans") || cards.get(i).cardName.equals("Well-Laid Plans+")) {
+            } else if ((cards.get(i).cardName.equals("Well-Laid Plans") || cards.get(i).cardName.equals("Well-Laid Plans+")) && cards.get(i).rarity == Card.UNCOMMON) {
                 properties.wellLaidPlansCardIdx = i;
             } else if (cards.get(i).cardName.equals("Tools of the Trade") || cards.get(i).cardName.equals("Tools of the Trade+")) {
                 properties.toolsOfTheTradeCardIdx = i;
@@ -2378,6 +2378,9 @@ public final class GameState implements State {
             return false;
         }
         if (properties.retainHandCounterIdx >= 0 && getCounterForRead()[properties.retainHandCounterIdx] > 0) {
+            return false;
+        }
+        if (properties.wellLaidPlans2CounterIdx >= 0 && getCounterForRead()[properties.wellLaidPlans2CounterIdx] > 0) {
             return false;
         }
         return true;
@@ -4283,9 +4286,6 @@ public final class GameState implements State {
         if (properties.eviscerateCounterIdx >= 0) {
             getCounterForWrite()[properties.eviscerateCounterIdx] += 1;
         }
-        if (properties.cardsDiscardedThisTurnCounterIdx >= 0) {
-            getCounterForWrite()[properties.cardsDiscardedThisTurnCounterIdx]++;
-        }
         if (properties.tingsha != null && properties.tingsha.isRelicEnabledInScenario(this)) {
             addGameActionToEndOfDeque(new GameEnvironmentAction() {
                 @Override public void doAction(GameState state) {
@@ -4566,7 +4566,7 @@ public final class GameState implements State {
             dmg = dmg * vulnMult;
         }
         if (properties.trackingCounterIdx >= 0 && counter[properties.trackingCounterIdx] > 0 && enemy.getWeak() > 0) {
-            dmg *= 2;
+            dmg *= 1.5;
         }
         if (player.getWeak() > 0) {
             dmg = dmg * 0.75;

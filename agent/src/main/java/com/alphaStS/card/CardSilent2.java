@@ -2,10 +2,8 @@ package com.alphaStS.card;
 
 import com.alphaStS.*;
 import com.alphaStS.enemy.Enemy;
-import com.alphaStS.enemy.EnemyReadOnly;
 import com.alphaStS.enums.DebuffType;
 import com.alphaStS.eventHandler.GameEventCardHandler;
-import com.alphaStS.eventHandler.GameEventEnemyDebuffHandler;
 import com.alphaStS.eventHandler.GameEventHandler;
 import com.alphaStS.gameAction.GameActionCtx;
 import com.alphaStS.random.RandomGenCtx;
@@ -113,9 +111,6 @@ public class CardSilent2 {
 
     // Anticipate (Common) - 0 energy, Skill
     //   Effect: Gain 2 Dexterity this turn.
-    //   Upgraded Effect: Gain 3 Dexterity this turn.
-    // TODO CHANGED: Anticipate (Common) - 0 energy, Skill
-    //   Effect: Gain 2 Dexterity this turn.
     //   Upgraded Effect: Gain 4 Dexterity this turn.
     public static class Anticipate extends _AnticipateT {
         public Anticipate() {
@@ -125,7 +120,7 @@ public class CardSilent2 {
 
     public static class AnticipateP extends _AnticipateT {
         public AnticipateP() {
-            super("Anticipate+", 3);
+            super("Anticipate+", 4);
         }
     }
 
@@ -225,20 +220,17 @@ public class CardSilent2 {
     }
 
     // Flick-Flack (Common) - 1 energy, Attack
-    //   Effect: Sly. Deal 6 damage to ALL enemies.
-    //   Upgraded Effect: Sly. Deal 8 damage to ALL enemies.
-    // TODO CHANGED: Flick-Flack (Common) - 1 energy, Attack
     //   Effect: Sly. Deal 7 damage to ALL enemies.
     //   Upgraded Effect: Sly. Deal 9 damage to ALL enemies.
     public static class FlickFlack extends _FlickFlackT {
         public FlickFlack() {
-            super("Flick-Flack", 6);
+            super("Flick-Flack", 7);
         }
     }
 
     public static class FlickFlackP extends _FlickFlackT {
         public FlickFlackP() {
-            super("Flick-Flack+", 8);
+            super("Flick-Flack+", 9);
         }
     }
 
@@ -438,6 +430,52 @@ public class CardSilent2 {
     public static class AccuracyP extends CardSilent.AccuracyP {
     }
 
+    private static abstract class _AccelerantT extends Card {
+        private final int n;
+
+        public _AccelerantT(String cardName, int n) {
+            super(cardName, Card.POWER, 1, Card.UNCOMMON);
+            this.n = n;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += n;
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Accelerant", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 5.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() {
+                    return 1;
+                }
+
+                @Override public void onRegister(int cIdx) {
+                    state.properties.accelerantCounterIdx = cIdx;
+                }
+            });
+        }
+    }
+
+    // Accelerant (Uncommon) - 1 energy, Power
+    //   Effect: Poison is triggered 1 additional time.
+    //   Upgraded Effect: Poison is triggered 2 additional times.
+    public static class Accelerant extends _AccelerantT {
+        public Accelerant() {
+            super("Accelerant", 1);
+        }
+    }
+
+    public static class AccelerantP extends _AccelerantT {
+        public AccelerantP() {
+            super("Accelerant+", 2);
+        }
+    }
+
     // Backstab (Uncommon) - 0 energy, Attack
     //   Effect: Innate. Deal 11 damage. Exhaust.
     //   Upgraded Effect: Innate. Deal 15 damage. Exhaust.
@@ -533,16 +571,75 @@ public class CardSilent2 {
     public static class EscapePlanP extends CardSilent.EscapePlanP {
     }
 
-    // Expertise (Uncommon) - 1 energy, Skill
-    //   Effect: Draw cards until you have 6 in your Hand.
-    //   Upgraded Effect: Draw cards until you have 7 in your Hand.
-    // TODO CHANGED: Expertise (Uncommon) - 1 energy, Skill
-    //   Effect: Draw 2 cards. Retain your Hand this turn.
-    //   Upgraded Effect: Draw 3 cards. Retain your Hand this turn.
-    public static class Expertise extends CardSilent.Expertise {
+    private static abstract class _EchoingSlashT extends Card {
+        public _EchoingSlashT(String cardName, int dmg) {
+            super(cardName, Card.ATTACK, 1, Card.UNCOMMON);
+            damage = dmg;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int numKills;
+            do {
+                numKills = 0;
+                for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                    int prevHp = enemy.getHealth();
+                    state.playerDoDamageToEnemy(enemy, damage, this);
+                    if (prevHp > 0 && !enemy.isAlive()) {
+                        numKills++;
+                    }
+                }
+            } while (numKills > 0);
+            return GameActionCtx.PLAY_CARD;
+        }
     }
 
-    public static class ExpertiseP extends CardSilent.ExpertiseP {
+    // Echoing Slash (Uncommon) - 1 energy, Attack
+    //   Effect: Deal 10 damage to ALL enemies. Repeat this effect for each enemy killed.
+    //   Upgraded Effect: Deal 13 damage to ALL enemies. Repeat this effect for each enemy killed.
+    public static class EchoingSlash extends _EchoingSlashT {
+        public EchoingSlash() {
+            super("Echoing Slash", 10);
+        }
+    }
+
+    public static class EchoingSlashP extends _EchoingSlashT {
+        public EchoingSlashP() {
+            super("Echoing Slash+", 13);
+        }
+    }
+
+    private static abstract class _ExpertiseT extends Card {
+        private final int cardsToDraw;
+
+        public _ExpertiseT(String cardName, int cardsToDraw) {
+            super(cardName, Card.SKILL, 1, Card.UNCOMMON);
+            this.cardsToDraw = cardsToDraw;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.draw(cardsToDraw);
+            state.getCounterForWrite()[counterIdx]++;
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerRetainHandCounter(this);
+        }
+    }
+
+    // Expertise (Uncommon) - 1 energy, Skill
+    //   Effect: Draw 2 cards. Retain your Hand this turn.
+    //   Upgraded Effect: Draw 3 cards. Retain your Hand this turn.
+    public static class Expertise extends _ExpertiseT {
+        public Expertise() {
+            super("Expertise", 2);
+        }
+    }
+
+    public static class ExpertiseP extends _ExpertiseT {
+        public ExpertiseP() {
+            super("Expertise+", 3);
+        }
     }
 
     private static abstract class _ExposeT extends Card {
@@ -731,37 +828,37 @@ public class CardSilent2 {
 
     private static abstract class _HazeT extends Card {
         private final int n;
+        private final int weak;
 
-        public _HazeT(String cardName, int n) {
-            super(cardName, Card.SKILL, 3, Card.UNCOMMON);
+        public _HazeT(String cardName, int n, int weak) {
+            super(cardName, Card.SKILL, 2, Card.UNCOMMON);
             this.n = n;
-            entityProperty.sly = true;
+            this.weak = weak;
             entityProperty.poisonEnemy = true;
+            entityProperty.weakEnemy = true;
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
             for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
                 enemy.applyDebuff(state, DebuffType.POISON, n);
+                enemy.applyDebuff(state, DebuffType.WEAK, weak);
             }
             return GameActionCtx.PLAY_CARD;
         }
     }
 
-    // Haze (Uncommon) - 3 energy, Skill
-    //   Effect: Sly. Apply 4 Poison to ALL enemies.
-    //   Upgraded Effect: Sly. Apply 6 Poison to ALL enemies.
-    // TODO CHANGED: Haze (Uncommon) - 2 energy, Skill
+    // Haze (Uncommon) - 2 energy, Skill
     //   Effect: Apply 4 Poison and 1 Weak to ALL enemies.
     //   Upgraded Effect: Apply 6 Poison and 2 Weak to ALL enemies.
     public static class Haze extends _HazeT {
         public Haze() {
-            super("Haze", 4);
+            super("Haze", 4, 1);
         }
     }
 
     public static class HazeP extends _HazeT {
         public HazeP() {
-            super("Haze+", 6);
+            super("Haze+", 6, 2);
         }
     }
 
@@ -840,71 +937,45 @@ public class CardSilent2 {
     }
 
     private static abstract class _MementoMoriT extends Card {
-        private final int bonusPerDiscard;
-
-        public _MementoMoriT(String cardName, int baseDmg, int bonusPerDiscard) {
-            super(cardName, Card.ATTACK, 1, Card.UNCOMMON);
-            damage = baseDmg;
-            this.bonusPerDiscard = bonusPerDiscard;
-            entityProperty.selectEnemy = true;
+        public _MementoMoriT(String cardName, int damage) {
+            super(cardName, Card.ATTACK, 3, Card.UNCOMMON);
+            this.damage = damage;
+            entityProperty.sly = true;
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            int discarded = state.getCounterForRead()[state.properties.cardsDiscardedThisTurnCounterIdx];
-            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), getBaseAttackDamage(state), this);
+            Enemy target = null;
+            for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                if (target == null || enemy.getHealth() < target.getHealth()) {
+                    target = enemy;
+                }
+            }
+            if (target != null) {
+                state.playerDoDamageToEnemy(target, damage, this);
+            }
             return GameActionCtx.PLAY_CARD;
-        }
-
-        @Override public int getBaseAttackDamage(GameState state) {
-            int discarded = state == null ? 0 : state.getCounterForRead()[state.properties.cardsDiscardedThisTurnCounterIdx];
-            return damage + bonusPerDiscard * discarded;
-        }
-
-        @Override public void gamePropertiesSetup(GameState state) {
-            state.properties.registerCounter("MementoMoriCardsDiscarded", this, new GameProperties.NetworkInputHandler() {
-                @Override public int addToInput(GameState state, float[] input, int idx) {
-                    input[idx] = state.getCounterForRead()[counterIdx] / 5.0f;
-                    return idx + 1;
-                }
-
-                @Override public int getInputLenDelta() {
-                    return 1;
-                }
-
-                @Override public void onRegister(int counterIdx) {
-                    state.properties.cardsDiscardedThisTurnCounterIdx = counterIdx;
-                }
-            });
-            state.properties.addStartOfTurnHandler("MementoMoriCardsDiscarded", new GameEventHandler() {
-                @Override public void handle(GameState state) {
-                    state.getCounterForWrite()[state.properties.cardsDiscardedThisTurnCounterIdx] = 0;
-                }
-            });
         }
     }
 
-    // Memento Mori (Uncommon) - 1 energy, Attack
-    //   Effect: Deal 9 damage. Deals 4 additional damage for each card discarded this turn.
-    //   Upgraded Effect: Deal 11 damage. Deals 5 additional damage for each card discarded this turn.
-    // TODO CHANGED: Memento Mori (Uncommon) - 3 energy, Attack
+    // Memento Mori (Uncommon) - 3 energy, Attack
     //   Effect: Sly. Deal 19 damage to the enemy with the lowest HP.
     //   Upgraded Effect: Sly. Deal 23 damage to the enemy with the lowest HP.
     public static class MementoMori extends _MementoMoriT {
         public MementoMori() {
-            super("Memento Mori", 9, 4);
+            super("Memento Mori", 19);
         }
     }
 
     public static class MementoMoriP extends _MementoMoriT {
         public MementoMoriP() {
-            super("Memento Mori+", 11, 5);
+            super("Memento Mori+", 23);
         }
     }
 
     private static abstract class _MirageT extends Card {
-        public _MirageT(String cardName, int energyCost) {
-            super(cardName, Card.SKILL, energyCost, Card.UNCOMMON);
-            this.exhaustWhenPlayed = true;
+        public _MirageT(String cardName, boolean exhaustWhenPlayed) {
+            super(cardName, Card.SKILL, 1, Card.UNCOMMON);
+            this.exhaustWhenPlayed = exhaustWhenPlayed;
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
@@ -922,19 +993,16 @@ public class CardSilent2 {
 
     // Mirage (Uncommon) - 1 energy, Skill
     //   Effect: Gain Block equal to Poison on ALL enemies. Exhaust.
-    //   Upgraded Effect (0 energy): Gain Block equal to Poison on ALL enemies. Exhaust.
-    // TODO CHANGED: Mirage (Uncommon) - 1 energy, Skill
-    //   Effect: Gain Block equal to Poison on ALL enemies. Exhaust.
     //   Upgraded Effect: Gain Block equal to Poison on ALL enemies.
     public static class Mirage extends _MirageT {
         public Mirage() {
-            super("Mirage", 1);
+            super("Mirage", true);
         }
     }
 
     public static class MirageP extends _MirageT {
         public MirageP() {
-            super("Mirage+", 0);
+            super("Mirage+", false);
         }
     }
 
@@ -947,69 +1015,7 @@ public class CardSilent2 {
     public static class NoxiousFumesP extends CardSilent.NoxiousFumesP {
     }
 
-    private static abstract class _OutbreakT extends Card {
-        private final int n;
-
-        public _OutbreakT(String cardName, int n) {
-            super(cardName, Card.POWER, 1, Card.UNCOMMON);
-            this.n = n;
-        }
-
-        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            state.getCounterForWrite()[counterIdx] += n;
-            return GameActionCtx.PLAY_CARD;
-        }
-
-        @Override public void gamePropertiesSetup(GameState state) {
-            state.properties.registerCounter("Outbreak", this, 2, new GameProperties.NetworkInputHandler() {
-                @Override public int addToInput(GameState state, float[] input, int idx) {
-                    input[idx] = state.getCounterForRead()[counterIdx] / 20.0f;
-                    input[idx + 1] = state.getCounterForRead()[counterIdx + 1] / 3.0f;
-                    return idx + 2;
-                }
-
-                @Override public int getInputLenDelta() {
-                    return 2;
-                }
-            });
-            state.properties.addOnEnemyDebuffHandler("Outbreak", new GameEventEnemyDebuffHandler() {
-                @Override public void handle(GameState state, EnemyReadOnly enemy, DebuffType type, int amount) {
-                    int damage = state.getCounterForRead()[counterIdx];
-                    if (damage > 0 && type == DebuffType.POISON) {
-                        state.getCounterForWrite()[counterIdx + 1]++;
-                        if (state.getCounterForRead()[counterIdx + 1] % 3 == 0) {
-                            for (Enemy e : state.getEnemiesForWrite().iterateOverAlive()) {
-                                state.playerDoNonAttackDamageToEnemy(e, damage, true);
-                            }
-                        }
-                    }
-                }
-            });
-        }
-    }
-
-    // Outbreak (Uncommon) - 1 energy, Power
-    //   Effect: Every 3 times you apply Poison, deal 11 damage to ALL enemies.
-    //   Upgraded Effect: Every 3 times you apply Poison, deal 15 damage to ALL enemies.
-    // TODO CHANGED: Outbreak (Rare) - 3 energy, Skill
-    //   Effect: Apply 9 Poison to ALL enemies. Poison triggers immediately.
-    //   Upgraded Effect: Apply 12 Poison to ALL enemies. Poison triggers immediately.
-    public static class Outbreak extends _OutbreakT {
-        public Outbreak() {
-            super("Outbreak", 11);
-        }
-    }
-
-    public static class OutbreakP extends _OutbreakT {
-        public OutbreakP() {
-            super("Outbreak+", 15);
-        }
-    }
-
     // Phantom Blades (Uncommon) - 1 energy, Power
-    //   Effect: Shivs gain Retain. The first Shiv you play each turn deals 9 additional damage.
-    //   Upgraded Effect: Shivs gain Retain. The first Shiv you play each turn deals 12 additional damage.
-    // TODO CHANGED: Phantom Blades (Uncommon) - 1 energy, Power
     //   Effect: Shivs gain Retain. The first Shiv you play each turn deals 8 additional damage.
     //   Upgraded Effect: Shivs gain Retain. The first Shiv you play each turn deals 11 additional damage.
     private static abstract class _PhantomBladesT extends Card {
@@ -1051,13 +1057,13 @@ public class CardSilent2 {
 
     public static class PhantomBlades extends _PhantomBladesT {
         public PhantomBlades() {
-            super("Phantom Blades", 9);
+            super("Phantom Blades", 8);
         }
     }
 
     public static class PhantomBladesP extends _PhantomBladesT {
         public PhantomBladesP() {
-            super("Phantom Blades+", 12);
+            super("Phantom Blades+", 11);
         }
     }
 
@@ -1281,9 +1287,38 @@ public class CardSilent2 {
         }
     }
 
-    // TODO: Sidestep (Uncommon) - 0 energy, Skill
+    private static abstract class _SidestepT extends Card {
+        private final int energyNextTurn;
+
+        public _SidestepT(String cardName, int energyNextTurn) {
+            super(cardName, Card.SKILL, 0, Card.UNCOMMON);
+            this.energyNextTurn = energyNextTurn;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += energyNextTurn;
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerEnergyNextTurnCounter(state, this);
+        }
+    }
+
+    // Sidestep (Uncommon) - 0 energy, Skill
     //   Effect: Next turn, gain energy.
     //   Upgraded Effect: Next turn, gain 2 energy.
+    public static class Sidestep extends _SidestepT {
+        public Sidestep() {
+            super("Sidestep", 1);
+        }
+    }
+
+    public static class SidestepP extends _SidestepT {
+        public SidestepP() {
+            super("Sidestep+", 2);
+        }
+    }
 
     // Skewer (Uncommon) - X energy, Attack
     //   Effect: Deal 8 damage X times.
@@ -1339,20 +1374,17 @@ public class CardSilent2 {
     }
 
     // Speedster (Uncommon) - 2 energy, Power
-    //   Effect: Whenever you draw a card during your turn, deal 2 damage to ALL enemies.
-    //   Upgraded Effect: Innate. Whenever you draw a card during your turn, deal 2 damage to ALL enemies.
-    // TODO CHANGED: Speedster (Uncommon) - 2 energy, Power
     //   Effect: Whenever you draw a card during your turn, deal 3 damage to ALL enemies.
     //   Upgraded Effect: Innate. Whenever you draw a card during your turn, deal 3 damage to ALL enemies.
     public static class Speedster extends _SpeedsterT {
         public Speedster() {
-            super("Speedster", 2);
+            super("Speedster", 3);
         }
     }
 
     public static class SpeedsterP extends _SpeedsterT {
         public SpeedsterP() {
-            super("Speedster+", 2);
+            super("Speedster+", 3);
             innate = true;
         }
     }
@@ -1508,18 +1540,6 @@ public class CardSilent2 {
         }
     }
 
-    // Well-Laid Plans (Uncommon) - 1 energy, Power
-    //   Effect: At the end of your turn, Retain up to 1 card.
-    //   Upgraded Effect: At the end of your turn, Retain up to 2 cards.
-    // TODO CHANGED: Well-Laid Plans (Rare) - 2 energy, Power
-    //   Effect: At the end of your turn, you no longer discard your Hand.
-    //   Upgraded Effect (1 energy): At the end of your turn, you no longer discard your Hand.
-    public static class WellLaidPlans extends CardSilent.WellLaidPlans {
-    }
-
-    public static class WellLaidPlansP extends CardSilent.WellLaidPlansP {
-    }
-
     // **************************************************************************************************
     // *********************************************  Rare  *********************************************
     // **************************************************************************************************
@@ -1557,55 +1577,6 @@ public class CardSilent2 {
     public static class AbrasiveP extends _AbrasiveT {
         public AbrasiveP() {
             super("Abrasive+", 6);
-        }
-    }
-
-    private static abstract class _AccelerantT extends Card {
-        private final int n;
-
-        public _AccelerantT(String cardName, int n) {
-            super(cardName, Card.POWER, 1, Card.RARE);
-            this.n = n;
-        }
-
-        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            state.getCounterForWrite()[counterIdx] += n;
-            return GameActionCtx.PLAY_CARD;
-        }
-
-        @Override public void gamePropertiesSetup(GameState state) {
-            state.properties.registerCounter("Accelerant", this, new GameProperties.NetworkInputHandler() {
-                @Override public int addToInput(GameState state, float[] input, int idx) {
-                    input[idx] = state.getCounterForRead()[counterIdx] / 5.0f;
-                    return idx + 1;
-                }
-
-                @Override public int getInputLenDelta() {
-                    return 1;
-                }
-
-                @Override public void onRegister(int cIdx) {
-                    state.properties.accelerantCounterIdx = cIdx;
-                }
-            });
-        }
-    }
-
-    // Accelerant (Rare) - 1 energy, Power
-    //   Effect: Poison is triggered 1 additional time.
-    //   Upgraded Effect: Poison is triggered 2 additional times.
-    // TODO CHANGED: Accelerant (Uncommon) - 1 energy, Power
-    //   Effect: Poison is triggered 1 additional time.
-    //   Upgraded Effect: Poison is triggered 2 additional times.
-    public static class Accelerant extends _AccelerantT {
-        public Accelerant() {
-            super("Accelerant", 1);
-        }
-    }
-
-    public static class AccelerantP extends _AccelerantT {
-        public AccelerantP() {
-            super("Accelerant+", 2);
         }
     }
 
@@ -1775,46 +1746,6 @@ public class CardSilent2 {
     public static class CorrosiveWaveP extends _CorrosiveWaveT {
         public CorrosiveWaveP() {
             super("Corrosive Wave+", 3);
-        }
-    }
-
-    private static abstract class _EchoingSlashT extends Card {
-        public _EchoingSlashT(String cardName, int dmg) {
-            super(cardName, Card.ATTACK, 1, Card.RARE);
-            damage = dmg;
-        }
-
-        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            int numKills;
-            do {
-                numKills = 0;
-                for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
-                    int prevHp = enemy.getHealth();
-                    state.playerDoDamageToEnemy(enemy, damage, this);
-                    if (prevHp > 0 && !enemy.isAlive()) {
-                        numKills++;
-                    }
-                }
-            } while (numKills > 0);
-            return GameActionCtx.PLAY_CARD;
-        }
-    }
-
-    // Echoing Slash (Rare) - 1 energy, Attack
-    //   Effect: Deal 10 damage to ALL enemies. Repeat this effect for each enemy killed.
-    //   Upgraded Effect: Deal 13 damage to ALL enemies. Repeat this effect for each enemy killed.
-    // TODO CHANGED: Echoing Slash (Uncommon) - 1 energy, Attack
-    //   Effect: Deal 10 damage to ALL enemies. Repeat this effect for each enemy killed.
-    //   Upgraded Effect: Deal 13 damage to ALL enemies. Repeat this effect for each enemy killed.
-    public static class EchoingSlash extends _EchoingSlashT {
-        public EchoingSlash() {
-            super("Echoing Slash", 10);
-        }
-    }
-
-    public static class EchoingSlashP extends _EchoingSlashT {
-        public EchoingSlashP() {
-            super("Echoing Slash+", 13);
         }
     }
 
@@ -2080,6 +2011,41 @@ public class CardSilent2 {
     public static class NightmareP extends CardSilent.NightmareP {
     }
 
+    private static abstract class _OutbreakT extends Card {
+        private final int poison;
+
+        public _OutbreakT(String cardName, int poison) {
+            super(cardName, Card.SKILL, 3, Card.RARE);
+            this.poison = poison;
+            entityProperty.poisonEnemy = true;
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                enemy.applyDebuff(state, DebuffType.POISON, poison);
+            }
+            for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                enemy.triggerPoison(state);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Outbreak (Rare) - 3 energy, Skill
+    //   Effect: Apply 9 Poison to ALL enemies. Poison triggers immediately.
+    //   Upgraded Effect: Apply 12 Poison to ALL enemies. Poison triggers immediately.
+    public static class Outbreak extends _OutbreakT {
+        public Outbreak() {
+            super("Outbreak", 9);
+        }
+    }
+
+    public static class OutbreakP extends _OutbreakT {
+        public OutbreakP() {
+            super("Outbreak+", 12);
+        }
+    }
+
     private static abstract class _SerpentFormT extends Card {
         private final int n;
 
@@ -2330,9 +2296,6 @@ public class CardSilent2 {
     }
 
     // Tracking (Rare) - 2 energy, Power
-    //   Effect: Weak enemies take double damage from Attacks.
-    //   Upgraded Effect (1 energy): Weak enemies take double damage from Attacks.
-    // TODO CHANGED: Tracking (Rare) - 2 energy, Power
     //   Effect: Weak enemies take 50% more damage from your Attacks.
     //   Upgraded Effect (1 energy): Weak enemies take 50% more damage from your Attacks.
     public static class Tracking extends _TrackingT {
@@ -2344,6 +2307,49 @@ public class CardSilent2 {
     public static class TrackingP extends _TrackingT {
         public TrackingP() {
             super("Tracking+", 1);
+        }
+    }
+
+    private static abstract class _WellLaidPlansT extends Card {
+        public _WellLaidPlansT(String cardName, int cost) {
+            super(cardName, Card.POWER, cost, Card.RARE);
+        }
+
+        public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx]++;
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("WellLaidPlans2", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx];
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() {
+                    return 1;
+                }
+
+                @Override public void onRegister(int cIdx) {
+                    state.properties.wellLaidPlans2CounterIdx = cIdx;
+                }
+            });
+        }
+    }
+
+    // Well-Laid Plans (Rare) - 2 energy, Power
+    //   Effect: At the end of your turn, you no longer discard your Hand.
+    //   Upgraded Effect (1 energy): At the end of your turn, you no longer discard your Hand.
+    public static class WellLaidPlans extends _WellLaidPlansT {
+        public WellLaidPlans() {
+            super("Well-Laid Plans", 2);
+        }
+    }
+
+    public static class WellLaidPlansP extends _WellLaidPlansT {
+        public WellLaidPlansP() {
+            super("Well-Laid Plans+", 1);
         }
     }
 
