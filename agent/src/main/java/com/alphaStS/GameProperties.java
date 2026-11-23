@@ -6,6 +6,7 @@ import com.alphaStS.enemy.EnemyList;
 import com.alphaStS.enemy.EnemyReadOnly;
 import com.alphaStS.entity.Potion;
 import com.alphaStS.entity.Relic;
+import com.alphaStS.entity.Relic2;
 import com.alphaStS.enums.CharacterEnum;
 import com.alphaStS.eventHandler.GameEventCardHandler;
 import com.alphaStS.eventHandler.GameEventEnemyDebuffHandler;
@@ -185,6 +186,7 @@ public class GameProperties implements Cloneable {
     public int normalityCardIdx = -1;
     public int sovereignBladeCardIdx = -1;
     public int toolsOfTheTradeCardIdx = -1;
+    public int toastyMittensCardIdx = -1;
     public int tyrannyCardIdx = -1;
     public int wellLaidPlansCardIdx = -1;
     public int[] bloodForBloodPTransformIndexes;
@@ -404,6 +406,8 @@ public class GameProperties implements Cloneable {
     public Relic sturdyClamp = null;
     public Relic tingsha = null;
     public Relic toolbox = null;
+    public Relic2.HeftyTablet heftyTablet = null;
+    public Relic2.ToastyMittens toastyMittens = null;
     public Relic torii = null;
     public Relic toughBandages = null;
     public Relic toyOrnithopter = null;

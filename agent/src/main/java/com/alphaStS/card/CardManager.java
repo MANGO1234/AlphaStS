@@ -234,6 +234,7 @@ public class CardManager {
             cards.add(new CardColorless2.Relax());
             cards.add(new CardColorless2.Wish());
             cards.add(new CardColorless2.ByrdSwoop());
+            cards.add(new CardColorless2.DingyDagger());
             cards.add(new CardColorless2.Exterminate());
             cards.add(new CardColorless2.GodByrd());
             cards.add(new CardColorless2.MightyShield());

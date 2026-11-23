@@ -1867,9 +1867,57 @@ public class CardColorless2 {
         }
     }
 
-    // TODO: Dingy Dagger (Event) - 0 energy, Attack
+    // Dingy Dagger (Event) - 0 energy, Attack
     //   Effect: Deal 7 damage. Can be upgraded any number of times.
     //   Upgraded Effect: Deal 11 damage. Can be upgraded any number of times.
+    public static class DingyDagger extends Card {
+        private static final int MAX_UPGRADES = 20;
+        private final int upgrades;
+
+        public DingyDagger() {
+            this(0);
+        }
+
+        public DingyDagger(int upgrades) {
+            super(upgrades == 0 ? "Dingy Dagger" : upgrades == 1 ? "Dingy Dagger+" : "Dingy Dagger+ (" + upgrades + ")", Card.ATTACK, 0, Card.UNCOMMON);
+            this.upgrades = upgrades;
+            damage = 7 + upgrades * 4;
+            entityProperty.selectEnemy = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public Card getUpgrade() {
+            return upgrades < MAX_UPGRADES ? new DingyDagger(upgrades + 1) : null;
+        }
+
+        @Override public Card getUpgrade(GameProperties properties) {
+            return getUpgrade();
+        }
+
+        @Override public Card getDowngrade() {
+            return upgrades > 0 ? new DingyDagger(upgrades - 1) : null;
+        }
+
+        @Override public Card getDowngrade(GameProperties properties) {
+            return getDowngrade();
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            var generated = new ArrayList<Card>();
+            for (Card card : cards) {
+                if (card.getBaseCard() instanceof DingyDagger dagger) {
+                    for (int i = dagger.upgrades + 1; i <= MAX_UPGRADES; i++) {
+                        generated.add(card.wrap(new DingyDagger(i)));
+                    }
+                }
+            }
+            return generated;
+        }
+    }
 
     // Enlightenment (Event) - 0 energy, Skill
     //   Effect: Reduce the cost of ALL cards in your Hand to 1 this turn.

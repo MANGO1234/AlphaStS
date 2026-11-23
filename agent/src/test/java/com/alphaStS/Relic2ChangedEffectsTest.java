@@ -5,6 +5,7 @@ import com.alphaStS.card.CardColorless2;
 import com.alphaStS.enemy.EnemyExordium;
 import com.alphaStS.entity.Potion2;
 import com.alphaStS.entity.Relic2;
+import com.alphaStS.gameAction.GameActionCtx;
 import com.alphaStS.player.Player;
 import org.junit.Test;
 
@@ -81,5 +82,44 @@ public class Relic2ChangedEffectsTest {
         assertEquals(0, state.getPlayerForRead().getStrength());
         state.playerDoDamageToEnemy(enemy, 30, new Card.Strike());
         assertEquals(2, state.getPlayerForRead().getStrength());
+    }
+
+    @Test public void heftyTabletAddsChosenRareAndInjuryBeforeFirstTurn() {
+        var state = stateWithRelic(new Relic2.HeftyTablet(), new Card.Strike());
+        state.beginTurn();
+
+        assertEquals(GameActionCtx.SELECT_CARD_1_OUT_OF_3, state.getActionCtx());
+        int chosenCardIdx = state.getAction(0).idx();
+        state.doAction(0);
+
+        assertEquals(1, GameStateUtils.getCardCount(state.getDeckArrForRead(), state.deckArrLen, chosenCardIdx)
+                + GameStateUtils.getCardCount(state.getHandArrForRead(), state.handArrLen, chosenCardIdx));
+        int injuryIdx = state.properties.findCardIndex(new com.alphaStS.card.CardOther2.Injury());
+        assertEquals(1, GameStateUtils.getCardCount(state.getDeckArrForRead(), state.deckArrLen, injuryIdx)
+                + GameStateUtils.getCardCount(state.getHandArrForRead(), state.handArrLen, injuryIdx));
+    }
+
+    @Test public void toastyMittensExhaustsChosenHandCardAndGrantsStrength() {
+        var state = stateWithRelic(new Relic2.ToastyMittens(), new Card.Strike(), new Card.Defend());
+        state.beginTurn();
+
+        assertEquals(GameActionCtx.SELECT_CARD_HAND, state.getActionCtx());
+        assertEquals(1, state.getPlayerForRead().getStrength());
+        int cardIdx = state.getAction(0).idx();
+        state.doAction(0);
+
+        assertEquals(1, GameStateUtils.getCardCount(state.getExhaustArrForRead(), state.exhaustArrLen, cardIdx));
+        assertEquals(0, GameStateUtils.getCardCount(state.getHandArrForRead(), state.handArrLen, cardIdx));
+    }
+
+    @Test public void dingyDaggerCanUpgradeRepeatedly() {
+        Card dagger = new CardColorless2.DingyDagger();
+        assertEquals(7, dagger.damage);
+        dagger = dagger.getUpgrade();
+        assertEquals(11, dagger.damage);
+        dagger = dagger.getUpgrade();
+        assertEquals(15, dagger.damage);
+        var state = stateWithRelic(null, new CardColorless2.DingyDagger());
+        assertTrue(state.properties.findCardIndex(dagger) >= 0);
     }
 }

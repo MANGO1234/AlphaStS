@@ -1860,8 +1860,6 @@ public class Relic2 {
     }
 
     // Booming Conch (Ancient)
-    //   Effect: At the start of Elite combats, draw 2 additional cards.
-    // TODO CHANGED: Booming Conch (Ancient)
     //   Effect: At the start of Elite combats, draw 2 additional cards and gain energy.
     public static class BoomingConch extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
@@ -1869,6 +1867,7 @@ public class Relic2 {
                 @Override public void handle(GameState state) {
                     if (state.turnNum == 1 && isRelicEnabledInScenario(state) && isEliteFight(state)) {
                         state.draw(2);
+                        state.gainEnergy(1);
                     }
                 }
             });
@@ -1876,14 +1875,12 @@ public class Relic2 {
     }
 
     // Brilliant Scarf (Ancient)
-    //   Effect: The 5th card you play each turn is free.
-    // TODO CHANGED: Brilliant Scarf (Ancient)
     //   Effect: The 6th card you play from your hand each turn is free.
     public static class BrilliantScarf extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.registerCounter("BrilliantScarf", this, new GameProperties.NetworkInputHandler() {
                 @Override public int addToInput(GameState state, float[] input, int idx) {
-                    input[idx] = state.getCounterForRead()[counterIdx] / 5.0f;
+                    input[idx] = state.getCounterForRead()[counterIdx] / 6.0f;
                     return idx + 1;
                 }
 
@@ -1893,7 +1890,7 @@ public class Relic2 {
             });
             state.properties.addOnCardPlayedHandler("BrilliantScarf", new GameEventCardHandler() {
                 @Override public void handle(GameState state, int cardIdx, int lastIdx, int energyUsed, int starUsed, Class cloneSource, int cloneParentLocation) {
-                    if (isRelicEnabledInScenario(state)) {
+                    if (isRelicEnabledInScenario(state) && cloneSource == null) {
                         state.getCounterForWrite()[counterIdx]++;
                     }
                 }
@@ -2512,8 +2509,6 @@ public class Relic2 {
     // No need to implement Sea Glass: See 15 cards from another character. Choose any number of them to add to your Deck.
 
     // Seal of Gold (Ancient)
-    //   Effect: At the start of your turn, spend 5 Gold to gain energy.
-    // TODO CHANGED: Seal of Gold (Ancient)
     //   Effect: At the start of your turn, spend 3 Gold to gain energy.
     public static class SealOfGold extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
@@ -2522,8 +2517,8 @@ public class Relic2 {
                     if (!isRelicEnabledInScenario(state) || state.properties.currentGoldCounterIdx < 0) {
                         return;
                     }
-                    if (state.getCounterForRead()[state.properties.currentGoldCounterIdx] >= 5) {
-                        state.getCounterForWrite()[state.properties.currentGoldCounterIdx] -= 5;
+                    if (state.getCounterForRead()[state.properties.currentGoldCounterIdx] >= 3) {
+                        state.getCounterForWrite()[state.properties.currentGoldCounterIdx] -= 3;
                         state.energy += 1;
                     }
                 }
@@ -2566,8 +2561,6 @@ public class Relic2 {
     }
 
     // Sozu (Ancient)
-    //   Effect: Gain energy at the start of each turn. You can no longer obtain Potion.
-    // TODO CHANGED: Sozu (Ancient)
     //   Effect: Gain energy at the start of each turn. You can no longer obtain Potions.
     public static class Sozu extends Relic.Sozu {
     }
@@ -2626,23 +2619,27 @@ public class Relic2 {
     }
 
     // Toasty Mittens (Ancient)
-    //   Effect: At the start of your turn, Exhaust the top card of your Draw Pile and gain 1 Strength.
-    // TODO CHANGED: Toasty Mittens (Ancient)
     //   Effect: At the start of your turn, Exhaust 1 card from your Hand and gain 1 Strength.
     public static class ToastyMittens extends Relic {
+        public static class SelectCard extends Card {
+            public SelectCard() {
+                super("Toasty Mittens (Select)", Card.SKILL, -1, Card.COMMON);
+                entityProperty.selectFromHand = true;
+            }
+
+            @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+                state.exhaustCardFromHand(idx);
+                return GameActionCtx.PLAY_CARD;
+            }
+        }
+
         @Override public void gamePropertiesSetup(GameState state) {
-            state.properties.addStartOfTurnHandler("ToastyMittens", new GameEventHandler() {
-                @Override public void handle(GameState state) {
-                    if (!isRelicEnabledInScenario(state)) {
-                        return;
-                    }
-                    int cardIdx = state.drawOneCardSpecial();
-                    if (cardIdx >= 0) {
-                        state.exhaustedCardHandle(cardIdx, false);
-                    }
-                    state.playerGainStrength(1);
-                }
-            });
+            state.properties.toastyMittensCardIdx = generatedCardIdx;
+            state.properties.toastyMittens = this;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new SelectCard());
         }
     }
 
@@ -2680,8 +2677,44 @@ public class Relic2 {
 
     // No need to implement Fishing Rod: Every 3 normal combats, Upgrade a random card in your Deck.
 
-    // TODO: Hefty Tablet (Ancient)
+    // Hefty Tablet (Ancient)
     //   Effect: Choose 1 of 3 Rare cards to add to your Deck. Add 1 Injury to your Deck.
+    public static class HeftyTablet extends Relic {
+        public int selectionCardIdx;
+        public int injuryCardIdx;
+        private int[] rareCardIdxes;
+
+        public static class SelectCard extends Card {
+            public SelectCard() {
+                super("Hefty Tablet (Select)", Card.SKILL, -1, Card.COMMON);
+            }
+        }
+
+        public void changeToSelectionCtx(GameState state) {
+            state.setSelect1OutOf3Idxes(rareCardIdxes);
+            var action = state.properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][selectionCardIdx];
+            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_3, action, null);
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.heftyTablet = this;
+            selectionCardIdx = state.properties.findCardIndex(new SelectCard());
+            injuryCardIdx = state.properties.findCardIndex(new CardOther2.Injury());
+            rareCardIdxes = getPossibleSelect1OutOf3Cards(state.properties).stream()
+                    .mapToInt(state.properties::findCardIndex).toArray();
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            var generated = new ArrayList<>(getPossibleSelect1OutOf3Cards(properties));
+            generated.add(new CardOther2.Injury());
+            generated.add(new SelectCard());
+            return generated;
+        }
+
+        @Override public List<Card> getPossibleSelect1OutOf3Cards(GameProperties properties) {
+            return CardManager.getCharacterRareCards(properties.character, true);
+        }
+    }
 
     // No need to implement Kaleidoscope: Upon pickup, obtain 2 card rewards from other characters.
 

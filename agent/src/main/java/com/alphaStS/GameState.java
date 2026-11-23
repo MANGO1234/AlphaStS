@@ -39,12 +39,14 @@ public final class GameState implements State {
     public static final int V_EXTRA_IDX_START = 3;
 
     private static final int BEGIN_TURN_STAGE_TOOLBOX_DONE = 1;
-    private static final int BEGIN_TURN_STAGE_FOREGONE_CONCLUSION_DONE = 2;
-    private static final int BEGIN_TURN_STAGE_GAMBLING_CHIPS_DONE = 3;
-    private static final int BEGIN_TURN_STAGE_TOOLS_OF_THE_TRADE_DONE = 4;
-    private static final int BEGIN_TURN_STAGE_FORESIGHT_DONE = 5;
-    private static final int BEGIN_TURN_STAGE_TYRANNY_DONE = 6;
-    private static final int BEGIN_TURN_STAGE_ENTROPY_DONE = 7;
+    private static final int BEGIN_TURN_STAGE_HEFTY_TABLET_DONE = 2;
+    private static final int BEGIN_TURN_STAGE_FOREGONE_CONCLUSION_DONE = 3;
+    private static final int BEGIN_TURN_STAGE_GAMBLING_CHIPS_DONE = 4;
+    private static final int BEGIN_TURN_STAGE_TOOLS_OF_THE_TRADE_DONE = 5;
+    private static final int BEGIN_TURN_STAGE_FORESIGHT_DONE = 6;
+    private static final int BEGIN_TURN_STAGE_TYRANNY_DONE = 7;
+    private static final int BEGIN_TURN_STAGE_ENTROPY_DONE = 8;
+    private static final int BEGIN_TURN_STAGE_TOASTY_MITTENS_DONE = 9;
 
     private static final int END_TURN_STAGE_WELL_LAID_PLANS_DONE = 1;
     private static final int END_TURN_STAGE_DISCARD_DONE = 2;
@@ -1474,7 +1476,7 @@ public final class GameState implements State {
             cost = 0;
         } else if (properties.voidFormCounterIdx >= 0 && (counter[properties.voidFormCounterIdx] & 0xFF) > 0 && cost > 0) {
             cost = 0;
-        } else if (properties.brilliantScarfCounterIdx >= 0 && counter[properties.brilliantScarfCounterIdx] == 4 && cost > 0) {
+        } else if (properties.brilliantScarfCounterIdx >= 0 && counter[properties.brilliantScarfCounterIdx] == 5 && cost > 0) {
             cost = 0;
         } else if (properties.synthesisCounterIdx >= 0 && counter[properties.synthesisCounterIdx] >= 0 && properties.cardDict[cardIdx].cardType == Card.POWER) {
             cost = 0;
@@ -2130,6 +2132,10 @@ public final class GameState implements State {
             Relic.Toolbox.changeToSelectionCtx(this);
             return;
         }
+        if (stage < BEGIN_TURN_STAGE_HEFTY_TABLET_DONE && properties.heftyTablet != null && turnNum == 0 && isFirstEncounter() && properties.heftyTablet.isRelicEnabledInScenario(this)) {
+            properties.heftyTablet.changeToSelectionCtx(this);
+            return;
+        }
         if (stage < BEGIN_TURN_STAGE_FOREGONE_CONCLUSION_DONE && properties.foregoneConclusionCounterIdx >= 0 && getCounterForRead()[properties.foregoneConclusionCounterIdx] > 0) {
             if (getNumCardsInDeck() > 0) {
                 var action = properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][properties.foregoneConclusionCardIdx];
@@ -2241,6 +2247,14 @@ public final class GameState implements State {
             }
             getCounterForWrite()[properties.entropyCounterIdx] = getCounterForRead()[properties.entropyCounterIdx] & 0xffff;
         }
+        if (stage < BEGIN_TURN_STAGE_TOASTY_MITTENS_DONE && properties.toastyMittens != null && properties.toastyMittens.isRelicEnabledInScenario(this)) {
+            playerGainStrength(1);
+            if (getNumCardsInHand() > 0) {
+                var action = properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][properties.toastyMittensCardIdx];
+                setActionCtx(GameActionCtx.SELECT_CARD_HAND, action, null);
+                return;
+            }
+        }
         setActionCtx(GameActionCtx.PLAY_CARD, null, null);
         runActionsInQueueIfNonEmpty();
     }
@@ -2269,6 +2283,12 @@ public final class GameState implements State {
         if (cardIdx == properties.entropyCardIdx) {
             return BEGIN_TURN_STAGE_ENTROPY_DONE;
         }
+        if (cardIdx == properties.toastyMittensCardIdx) {
+            return BEGIN_TURN_STAGE_TOASTY_MITTENS_DONE;
+        }
+        if (properties.heftyTablet != null && cardIdx == properties.heftyTablet.selectionCardIdx) {
+            return BEGIN_TURN_STAGE_HEFTY_TABLET_DONE;
+        }
         if (cardIdx == properties.gamblingChipsCardIdx) {
             return BEGIN_TURN_STAGE_GAMBLING_CHIPS_DONE;
         }
@@ -2282,7 +2302,8 @@ public final class GameState implements State {
         int cardIdx = action.idx();
         return cardIdx == properties.foregoneConclusionCardIdx || cardIdx == properties.toolsOfTheTradeCardIdx ||
                 cardIdx == properties.foresightCardIdx || cardIdx == properties.tyrannyCardIdx ||
-                cardIdx == properties.entropyCardIdx || cardIdx == properties.gamblingChipsCardIdx;
+                cardIdx == properties.entropyCardIdx || cardIdx == properties.gamblingChipsCardIdx ||
+                cardIdx == properties.toastyMittensCardIdx;
     }
 
     public void selectBiasedCognitionLimit() {
@@ -2686,7 +2707,12 @@ public final class GameState implements State {
                 }
             }
         } else if (action.type() == GameActionType.SELECT_CARD_1_OUT_OF_3) {
-            if (currentAction != null && properties.nilroysCodexHelperCardIdx >= 0 && currentAction.idx() == properties.nilroysCodexHelperCardIdx) {
+            if (currentAction != null && properties.heftyTablet != null && currentAction.idx() == properties.heftyTablet.selectionCardIdx) {
+                var previousAction = currentAction;
+                addCardToDeckNonRandom(action.idx());
+                addCardToDeckNonRandom(properties.heftyTablet.injuryCardIdx);
+                beginTurn(previousAction);
+            } else if (currentAction != null && properties.nilroysCodexHelperCardIdx >= 0 && currentAction.idx() == properties.nilroysCodexHelperCardIdx) {
                 var previousAction = currentAction;
                 addCardToDeckRandom(createCard(action.idx()));
                 setActionCtx(GameActionCtx.BEGIN_TURN, null, null);
@@ -2861,7 +2887,8 @@ public final class GameState implements State {
                 return false;
             }
             if (a[action].type() != GameActionType.SELECT_CARD_1_OUT_OF_3) {
-                if (currentAction != null && currentAction.idx() == properties.knowledgeDemonChoiceCardIdx) {
+                if (currentAction != null && (currentAction.idx() == properties.knowledgeDemonChoiceCardIdx ||
+                        properties.heftyTablet != null && currentAction.idx() == properties.heftyTablet.selectionCardIdx)) {
                     return false;
                 }
 //                if (currentAction != null && properties.cardDict[currentAction.idx()] instanceof CardOther.Choose1OutOf3BeforeBattleStarts) {
