@@ -1,11 +1,42 @@
 package com.alphaStS.card;
 
+import com.alphaStS.GameState;
+import com.alphaStS.PlayerBuff;
+import com.alphaStS.enums.DebuffType;
+import com.alphaStS.gameAction.GameActionCtx;
+
 public class CardFool {
+    public static boolean hasArrow(GameState state) {
+        return state.properties.arrowCounterIdx >= 0 && state.getCounterForRead()[state.properties.arrowCounterIdx] > 0;
+    }
+
     // **************************************************************************************************
     // ********************************************* Basic **********************************************
     // **************************************************************************************************
 
-    // TODO: Foolish Shot (Basic) - 1 energy, Attack
+    private static abstract class _FoolishShotT extends Card {
+        _FoolishShotT(String name, int damage) {
+            super(name, Card.ATTACK, 1, Card.COMMON);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            entityProperty.canShootArrow = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.tryShootArrow(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class FoolishShot extends _FoolishShotT {
+        public FoolishShot() { super("Foolish Shot", 15); }
+    }
+
+    public static class FoolishShotP extends _FoolishShotT {
+        public FoolishShotP() { super("Foolish Shot+", 20); }
+    }
+
+    // Foolish Shot (Basic) - 1 energy, Attack
     //   Effect: Shoot an Arrow to deal 15 damage.
     //   Upgraded Effect: Shoot an Arrow to deal 20 damage.
 
@@ -13,23 +44,173 @@ public class CardFool {
     // ********************************************* Common *********************************************
     // **************************************************************************************************
 
-    // TODO: Arrow Stab (Common) - 1 energy, Attack
+    private static abstract class _ArrowStabT extends Card {
+        _ArrowStabT(String name, int damage) {
+            super(name, Card.ATTACK, 1, Card.COMMON);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            entityProperty.selectFromDiscard = true;
+            selectFromDiscardLater = true;
+        }
+
+        @Override public boolean canSelectCard(Card card) {
+            return card.getBaseCard().entityProperty.canShootArrow;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            if (state.actionCtx == GameActionCtx.SELECT_ENEMY) {
+                state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+                if (hasArrow(state)) {
+                    for (int i = 0; i < state.discardArrLen; i++) {
+                        if (canSelectCard(state.properties.cardDict[state.discardArr[i]])) {
+                            return GameActionCtx.SELECT_CARD_DISCARD;
+                        }
+                    }
+                }
+            } else {
+                state.removeCardFromDiscard(idx);
+                state.addCardToHand(idx);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class ArrowStab extends _ArrowStabT {
+        public ArrowStab() { super("Arrow Stab", 9); }
+    }
+
+    public static class ArrowStabP extends _ArrowStabT {
+        public ArrowStabP() { super("Arrow Stab+", 12); }
+    }
+
+    // Arrow Stab (Common) - 1 energy, Attack
     //   Effect: Deal 9 damage. If you have an Arrow, put a card that can Shoot from your Discard Pile into your Hand.
     //   Upgraded Effect: Deal 12 damage. If you have an Arrow, put a card that can Shoot from your Discard Pile into your Hand.
 
-    // TODO: Bow Smack (Common) - 1 energy, Attack
+    private static abstract class _BowSmackT extends Card {
+        _BowSmackT(String name, int damage) {
+            super(name, Card.ATTACK, 1, Card.COMMON);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            var enemy = state.getEnemiesForWrite().getForWrite(idx);
+            boolean impaled = enemy.getImpaled() > 0;
+            state.playerDoDamageToEnemy(enemy, damage, this);
+            if (impaled) {
+                state.gainEnergy(1);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class BowSmack extends _BowSmackT {
+        public BowSmack() { super("Bow Smack", 8); }
+    }
+
+    public static class BowSmackP extends _BowSmackT {
+        public BowSmackP() { super("Bow Smack+", 11); }
+    }
+
+    // Bow Smack (Common) - 1 energy, Attack
     //   Effect: Deal 8 damage. If the enemy is Impaled, gain energy.
     //   Upgraded Effect: Deal 11 damage. If the enemy is Impaled, gain energy.
 
-    // TODO: Cho Barbs (Common) - 1 energy, Skill
+    private static abstract class _ChoBarbsT extends Card {
+        private final int block;
+        private final int thorns;
+
+        _ChoBarbsT(String name, int block, int thorns) {
+            super(name, Card.SKILL, 1, Card.COMMON);
+            this.block = block;
+            this.thorns = thorns;
+            entityProperty.addPossibleBuff(PlayerBuff.CHO_MELODY);
+            entityProperty.canLoseThornEot = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerThornCounter(state, this);
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainBlock(block);
+            state.getCounterForWrite()[counterIdx] += thorns;
+            state.getPlayerForWrite().applyDebuff(state, DebuffType.LOSE_THORN_EOT, thorns);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class ChoBarbs extends _ChoBarbsT {
+        public ChoBarbs() { super("Cho Barbs", 7, 3); }
+    }
+
+    public static class ChoBarbsP extends _ChoBarbsT {
+        public ChoBarbsP() { super("Cho Barbs+", 9, 4); }
+    }
+
+    // Cho Barbs (Common) - 1 energy, Skill
     //   Effect: Gain 7 Block. Gain 3 Thorns this turn.
     //   Upgraded Effect: Gain 9 Block. Gain 4 Thorns this turn.
 
-    // TODO: Cho Firm (Common) - 1 energy, Skill
+    private static abstract class _ChoFirmT extends Card {
+        private final int block;
+
+        _ChoFirmT(String name, int block) {
+            super(name, Card.SKILL, 1, Card.COMMON);
+            this.block = block;
+            entityProperty.addPossibleBuff(PlayerBuff.CHO_MELODY);
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainBlock(block);
+            if (hasArrow(state)) {
+                state.playerGainBlock(block);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class ChoFirm extends _ChoFirmT {
+        public ChoFirm() { super("Cho Firm", 6); }
+    }
+
+    public static class ChoFirmP extends _ChoFirmT {
+        public ChoFirmP() { super("Cho Firm+", 8); }
+    }
+
+    // Cho Firm (Common) - 1 energy, Skill
     //   Effect: Gain 6 Block. If you have an Arrow, gain Block an additional time.
     //   Upgraded Effect: Gain 8 Block. If you have an Arrow, gain Block an additional time.
 
-    // TODO: Cho Ready (Common) - 1 energy, Skill
+    private static abstract class _ChoReadyT extends Card {
+        private final int block;
+        private final int aim;
+
+        _ChoReadyT(String name, int block, int aim) {
+            super(name, Card.SKILL, 1, Card.COMMON);
+            this.block = block;
+            this.aim = aim;
+            entityProperty.addPossibleBuff(PlayerBuff.CHO_MELODY);
+            entityProperty.canModifyAim = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainBlock(block);
+            state.getCounterForWrite()[state.properties.aimCounterIdx] += aim;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    public static class ChoReady extends _ChoReadyT {
+        public ChoReady() { super("Cho Ready", 8, 3); }
+    }
+
+    public static class ChoReadyP extends _ChoReadyT {
+        public ChoReadyP() { super("Cho Ready+", 11, 5); }
+    }
+
+    // Cho Ready (Common) - 1 energy, Skill
     //   Effect: Gain 8 Block. Gain 3 Aim.
     //   Upgraded Effect: Gain 11 Block. Gain 5 Aim.
 

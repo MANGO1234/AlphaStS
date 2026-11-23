@@ -115,6 +115,29 @@ public abstract class Enemy extends EnemyReadOnly {
         hitByAttack++;
     }
 
+    public void impale() {
+        impaled++;
+    }
+
+    public boolean hitImpaled() {
+        if (impaled == 0) {
+            return false;
+        }
+        if (++impaledProgress < 3) {
+            return false;
+        }
+        impaled--;
+        impaledProgress = 0;
+        return true;
+    }
+
+    public int dislodgeArrows() {
+        int arrows = impaled;
+        impaled = 0;
+        impaledProgress = 0;
+        return arrows;
+    }
+
     public void removeAllDebuffs() {
         vulnerable = 0;
         weak = 0;
@@ -361,7 +384,9 @@ public abstract class Enemy extends EnemyReadOnly {
             properties.isElite = possibleEnemies.stream().anyMatch((e) -> e.properties.isElite);
             properties.isMinion = possibleEnemies.stream().anyMatch((e) -> e.properties.isMinion);
             properties.canGainStrength = possibleEnemies.stream().anyMatch((e) -> e.properties.canGainStrength);
-            properties.canGainLoseStrengthEot = possibleEnemies.stream().anyMatch((e) -> e.properties.canGainLoseStrengthEot);
+            properties.canLoseStrengthEot = possibleEnemies.stream().anyMatch((e) -> e.properties.canLoseStrengthEot);
+            properties.canLoseDexterityEot = possibleEnemies.stream().anyMatch((e) -> e.properties.canLoseDexterityEot);
+            properties.canLoseFocusEot = possibleEnemies.stream().anyMatch((e) -> e.properties.canLoseFocusEot);
             properties.canGainRegeneration = possibleEnemies.stream().anyMatch((e) -> e.properties.canGainRegeneration);
             properties.canHeal = possibleEnemies.stream().anyMatch((e) -> e.properties.canHeal);
             properties.canGainMetallicize = possibleEnemies.stream().anyMatch((e) -> e.properties.canGainMetallicize);
@@ -568,6 +593,26 @@ public abstract class Enemy extends EnemyReadOnly {
 
         @Override public int getLoseStrengthEot() {
             return currentEnemy.getLoseStrengthEot();
+        }
+
+        @Override public int getImpaled() {
+            return currentEnemy.getImpaled();
+        }
+
+        @Override public int getImpaledProgress() {
+            return currentEnemy.getImpaledProgress();
+        }
+
+        @Override public void impale() {
+            currentEnemy.impale();
+        }
+
+        @Override public boolean hitImpaled() {
+            return currentEnemy.hitImpaled();
+        }
+
+        @Override public int dislodgeArrows() {
+            return currentEnemy.dislodgeArrows();
         }
 
         @Override public int getVulnerable() {

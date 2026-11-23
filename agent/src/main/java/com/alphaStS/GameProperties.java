@@ -63,6 +63,8 @@ public class GameProperties implements Cloneable {
     // defect specific
     public int maxNumOfOrbs;
     public EntityProperty anyEntityProperty = new EntityProperty();
+    public int arrowCounterIdx = -1;
+    public int aimCounterIdx = -1;
     public EnemyList originalEnemies;
     public int maxNumOfActions;
     public int policyLen;

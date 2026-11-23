@@ -715,6 +715,30 @@ public final class GameState implements State {
             EnemyEncounter.heartGauntletSetup(this);
         }
         properties.setupEntityProperties(cards, relics, potions, enemiesArg, getPlayerForRead().getArtifact() > 0);
+        if (properties.anyEntityProperty.canShootArrow) {
+            properties.registerCounter("Arrow", new GameProperties.CounterRegistrant() {
+                @Override public void setCounterIdx(GameProperties gp, int idx) { gp.arrowCounterIdx = idx; }
+                @Override public int getCounterIdx(GameProperties gp) { return gp.arrowCounterIdx; }
+            }, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[state.properties.arrowCounterIdx];
+                    return idx + 1;
+                }
+                @Override public int getInputLenDelta() { return 1; }
+            });
+        }
+        if (properties.anyEntityProperty.canModifyAim) {
+            properties.registerCounter("Aim", new GameProperties.CounterRegistrant() {
+                @Override public void setCounterIdx(GameProperties gp, int idx) { gp.aimCounterIdx = idx; }
+                @Override public int getCounterIdx(GameProperties gp) { return gp.aimCounterIdx; }
+            }, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[state.properties.aimCounterIdx] / 10.0f;
+                    return idx + 1;
+                }
+                @Override public int getInputLenDelta() { return 1; }
+            });
+        }
         if (properties.anyEntityProperty.canSummon) {
             properties.registerCounter("OtsyHP", new GameProperties.CounterRegistrant() {
                 @Override public void setCounterIdx(GameProperties gp, int idx) { gp.otsyHPCounterIdx = idx; }
@@ -740,6 +764,9 @@ public final class GameState implements State {
         properties.combatExtraReward.gamePropertiesSetup(this, builder);
         properties.compileCounterInfo();
         counter = new int[properties.counterLength];
+        if (properties.arrowCounterIdx >= 0) {
+            counter[properties.arrowCounterIdx] = 1;
+        }
         Collections.sort(properties.startOfBattleHandlers);
         Collections.sort(properties.endOfBattleHandlers);
         Collections.sort(properties.startOfTurnHandlers);
@@ -1749,6 +1776,12 @@ public final class GameState implements State {
         } else if (actionCtx == GameActionCtx.PLAY_CARD && isCardPlayed) {
 //            runActionsInQueueIfNonEmpty(); // this is bugged?
             removeWristBladeBuff();
+            if (cardPlayedSuccessfully && properties.character == CharacterEnum.FOOL) {
+                var cardProperty = properties.cardDict[cardIdx].entityProperty;
+                if (cardProperty.hasPossibleBuff(PlayerBuff.WAH_MELODY)) addBuff(PlayerBuff.WAH_MELODY);
+                if (cardProperty.hasPossibleBuff(PlayerBuff.CHO_MELODY)) addBuff(PlayerBuff.CHO_MELODY);
+                if (cardProperty.hasPossibleBuff(PlayerBuff.KI_MELODY)) addBuff(PlayerBuff.KI_MELODY);
+            }
             if (cardPlayedSuccessfully && properties.previousCardPlayTracking) {
                 lastCardPlayedType = properties.cardDict[cardIdx].cardType;
             }
@@ -2529,6 +2562,9 @@ public final class GameState implements State {
             getCounterForWrite()[properties.timeEaterCounterIdx] = 0;
         }
         removeBuff(PlayerBuff.END_TURN_IMMEDIATELY);
+        removeBuff(PlayerBuff.WAH_MELODY);
+        removeBuff(PlayerBuff.CHO_MELODY);
+        removeBuff(PlayerBuff.KI_MELODY);
         getPlayerForWrite().endTurn(this);
         if (properties.iceCream == null || !properties.iceCream.isRelicEnabledInScenario(this)) {
             energy = 0;
@@ -4534,6 +4570,24 @@ public final class GameState implements State {
         return playerDoDamageToEnemy(enemy, dmgInt, damageSource, false);
     }
 
+    public boolean tryShootArrow(Enemy enemy, int damage, Card source) {
+        if (properties.arrowCounterIdx < 0 || getCounterForRead()[properties.arrowCounterIdx] <= 0 || !enemy.isAlive()) {
+            return false;
+        }
+        getCounterForWrite()[properties.arrowCounterIdx]--;
+        int aim = properties.aimCounterIdx >= 0 ? getCounterForRead()[properties.aimCounterIdx] : 0;
+        if (properties.aimCounterIdx >= 0) {
+            getCounterForWrite()[properties.aimCounterIdx] = 0;
+        }
+        playerDoDamageToEnemy(enemy, damage + aim, source);
+        if (enemy.isAlive()) {
+            enemy.impale();
+        } else {
+            getCounterForWrite()[properties.arrowCounterIdx]++;
+        }
+        return true;
+    }
+
     public int playerDoDamageToEnemy(Enemy enemy, int dmgInt, Card damageSource, boolean returnUnblockedDamage) {
         var player = getPlayerForRead();
         double dmg = dmgInt;
@@ -4627,6 +4681,13 @@ public final class GameState implements State {
             }
             int enemyBlockBefore = enemy.getBlock();
             int dmgDone = enemy.damage(dmg, this);
+            if (properties.arrowCounterIdx >= 0) {
+                if (enemy.getHealth() == 0) {
+                    getCounterForWrite()[properties.arrowCounterIdx] += enemy.dislodgeArrows();
+                } else if (enemy.hitImpaled()) {
+                    getCounterForWrite()[properties.arrowCounterIdx]++;
+                }
+            }
             if (dmgDone >= 30 && properties.mightyWings != null
                     && properties.mightyWings.isRelicEnabledInScenario(this)) {
                 playerGainStrength(2);
@@ -4709,6 +4770,9 @@ public final class GameState implements State {
                 summon(enemy.getSicEm());
             }
             if (enemy.getHealth() == 0) {
+                if (properties.arrowCounterIdx >= 0) {
+                    getCounterForWrite()[properties.arrowCounterIdx] += enemy.dislodgeArrows();
+                }
                 for (var handler : properties.onEnemyDeathHandlers) {
                     handler.handle(this, enemy, EnemyDeathCause.NORMAL);
                 }
@@ -4744,6 +4808,9 @@ public final class GameState implements State {
         if (enemy.isAlive() && enemy.getHealth() > 0) {
             enemy.nonAttackDamage(dmg, blockable, this);
             if (enemy.getHealth() == 0) {
+                if (properties.arrowCounterIdx >= 0) {
+                    getCounterForWrite()[properties.arrowCounterIdx] += enemy.dislodgeArrows();
+                }
                 for (var handler : properties.onEnemyDeathHandlers) {
                     handler.handle(this, enemy, EnemyDeathCause.NORMAL);
                 }
@@ -5137,7 +5204,11 @@ public final class GameState implements State {
 
     public void killEnemy(int i, boolean triggerOnDeathHandler, EnemyDeathCause cause) {
         if (getEnemiesForRead().get(i).isAlive()) {
-            getEnemiesForWrite().getForWrite(i).setHealth(0);
+            var enemy = getEnemiesForWrite().getForWrite(i);
+            enemy.setHealth(0);
+            if (properties.arrowCounterIdx >= 0) {
+                getCounterForWrite()[properties.arrowCounterIdx] += enemy.dislodgeArrows();
+            }
             adjustEnemiesAlive(-1);
             if (triggerOnDeathHandler) {
                 for (var handler : properties.onEnemyDeathHandlers) {

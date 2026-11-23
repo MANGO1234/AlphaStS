@@ -15,6 +15,7 @@ public class PlayerReadOnly {
     protected int frail;
     protected int artifact;
     protected int loseStrengthEot;
+    protected int loseThornEot;
     protected int loseDexterityEot;
     protected int loseFocusEot;
     protected int accumulatedDamage;
@@ -43,6 +44,7 @@ public class PlayerReadOnly {
         frail = other.frail;
         artifact = other.artifact;
         loseStrengthEot = other.loseStrengthEot;
+        loseThornEot = other.loseThornEot;
         loseDexterityEot = other.loseDexterityEot;
         loseFocusEot = other.loseFocusEot;
         accumulatedDamage = other.accumulatedDamage;
@@ -96,6 +98,10 @@ public class PlayerReadOnly {
         return loseStrengthEot;
     }
 
+    public int getLoseThornEot() {
+        return loseThornEot;
+    }
+
     public int getLoseDexterityEot() {
         return loseDexterityEot;
     }
@@ -134,6 +140,9 @@ public class PlayerReadOnly {
         if (loseStrengthEot > 0) {
             str += ", loseStrEot=" + loseStrengthEot;
         }
+        if (loseThornEot > 0) {
+            str += ", loseThornEot=" + loseThornEot;
+        }
         if (loseDexterityEot > 0) {
             str += ", loseDexEot=" + loseDexterityEot;
         }
@@ -149,10 +158,10 @@ public class PlayerReadOnly {
         if (o == null || getClass() != o.getClass())
             return false;
         PlayerReadOnly that = (PlayerReadOnly) o;
-        return origHealth == that.origHealth && maxHealth == that.maxHealth && inBattleMaxHealth == that.inBattleMaxHealth && health == that.health && block == that.block && strength == that.strength && dexterity == that.dexterity && vulnerable == that.vulnerable && weak == that.weak && frail == that.frail && artifact == that.artifact && loseStrengthEot == that.loseStrengthEot && loseDexterityEot == that.loseDexterityEot && loseFocusEot == that.loseFocusEot && accumulatedDamage == that.accumulatedDamage;
+        return origHealth == that.origHealth && maxHealth == that.maxHealth && inBattleMaxHealth == that.inBattleMaxHealth && health == that.health && block == that.block && strength == that.strength && dexterity == that.dexterity && vulnerable == that.vulnerable && weak == that.weak && frail == that.frail && artifact == that.artifact && loseStrengthEot == that.loseStrengthEot && loseThornEot == that.loseThornEot && loseDexterityEot == that.loseDexterityEot && loseFocusEot == that.loseFocusEot && accumulatedDamage == that.accumulatedDamage;
     }
 
     @Override public int hashCode() {
-        return Objects.hash(origHealth, maxHealth, health, block, strength, dexterity, vulnerable, weak, frail, artifact, loseStrengthEot, loseDexterityEot, loseFocusEot);
+        return Objects.hash(origHealth, maxHealth, health, block, strength, dexterity, vulnerable, weak, frail, artifact, loseStrengthEot, loseThornEot, loseDexterityEot, loseFocusEot);
     }
 }

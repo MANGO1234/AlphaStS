@@ -780,6 +780,19 @@ public class NNInputSchema {
             });
         }
 
+        if (props.anyEntityProperty.canLoseThornEot) {
+            inputLen += 1;
+            descBody.append("    1 input to keep track of player lose thorn eot debuff\n");
+            inputModules.add((s, x, idx) -> {
+                x[idx] = s.getPlayerForRead().getLoseThornEot() / 10.0f;
+                return 1;
+            });
+            inputPrinters.add((s, input, idx) -> {
+                System.out.println("Player Lose Thorn EOT: " + input[idx]);
+                return 1;
+            });
+        }
+
         // Player lose dexterity eot
         if (props.anyEntityProperty.changePlayerDexterityEot) {
             inputLen += 1;
@@ -1431,7 +1444,7 @@ public class NNInputSchema {
         // Lose Strength EOT (per-enemy or global)
         allEnemyModules.add(new EnemyInputModule() {
             @Override public int getLength(GameProperties p, EnemyReadOnly enemy) {
-                return (enemy.properties.canGainLoseStrengthEot || p.anyEntityProperty.affectEnemyStrengthEot) ? 1 : 0;
+                return (enemy.properties.canLoseStrengthEot || p.anyEntityProperty.affectEnemyStrengthEot) ? 1 : 0;
             }
             @Override public String getDescription(GameProperties p, EnemyReadOnly enemy) {
                 return "        1 input to keep track of enemy gain strength eot\n";
@@ -1461,6 +1474,24 @@ public class NNInputSchema {
             @Override public int print(GameState s, EnemyReadOnly enemy, float[] input, int idx) {
                 System.out.println("  Hit by Attack: " + input[idx]);
                 return 1;
+            }
+        });
+
+        allEnemyModules.add(new EnemyInputModule() {
+            @Override public int getLength(GameProperties p, EnemyReadOnly enemy) {
+                return p.anyEntityProperty.canShootArrow ? 2 : 0;
+            }
+            @Override public String getDescription(GameProperties p, EnemyReadOnly enemy) {
+                return "        2 inputs to keep track of impaled arrows and progress\n";
+            }
+            @Override public int fill(GameState s, EnemyReadOnly enemy, float[] x, int idx) {
+                x[idx] = enemy.getImpaled();
+                x[idx + 1] = enemy.getImpaledProgress() / 3.0f;
+                return 2;
+            }
+            @Override public int print(GameState s, EnemyReadOnly enemy, float[] input, int idx) {
+                System.out.println("  Impaled: " + input[idx] + ", progress: " + input[idx + 1]);
+                return 2;
             }
         });
 

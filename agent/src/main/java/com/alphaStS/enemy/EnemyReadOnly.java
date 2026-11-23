@@ -23,7 +23,9 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         public EntityProperty entityProperty = new EntityProperty();
         public boolean canGainStrength = false;
         public boolean canBeStunned = false;
-        public boolean canGainLoseStrengthEot = false;
+        public boolean canLoseStrengthEot = false;
+        public boolean canLoseDexterityEot = false;
+        public boolean canLoseFocusEot = false;
         public boolean canGainRegeneration = false;
         public boolean canHeal = false;
         public boolean canGainMetallicize = false;
@@ -92,6 +94,8 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
     protected int beetleJuice;
     protected int conqueror;
     protected int hitByAttack;
+    protected int impaled;
+    protected int impaledProgress;
     protected int move = -1;
     protected int lastMove = -1;
     int vExtraIdx = -1;
@@ -164,6 +168,8 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         weak = other.weak;
         artifact = other.artifact;
         poison = other.poison;
+        impaled = other.impaled;
+        impaledProgress = other.impaledProgress;
         loseStrengthEot = other.loseStrengthEot;
         regeneration = other.regeneration;
         metallicize = other.metallicize;
@@ -209,6 +215,14 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
 
     public int getHitByAttack() {
         return hitByAttack;
+    }
+
+    public int getImpaled() {
+        return impaled;
+    }
+
+    public int getImpaledProgress() {
+        return impaledProgress;
     }
 
     public int getVulnerable() {
@@ -507,12 +521,12 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         }
         return health == enemy.health && maxHealthInBattle == enemy.maxHealthInBattle && move == enemy.move && lastMove == enemy.lastMove && block == enemy.block &&
                 strength == enemy.strength && vulnerable == enemy.vulnerable && weak == enemy.weak && artifact == enemy.artifact &&
-                poison == enemy.poison && loseStrengthEot == enemy.loseStrengthEot && corpseExplosion == enemy.corpseExplosion &&
+                poison == enemy.poison && impaled == enemy.impaled && impaledProgress == enemy.impaledProgress && loseStrengthEot == enemy.loseStrengthEot && corpseExplosion == enemy.corpseExplosion &&
                 choke == enemy.choke && lockOn == enemy.lockOn && talkToTheHand == enemy.talkToTheHand && mark == enemy.mark && doom == enemy.doom &&
                 debilitate == enemy.debilitate && sicEm == enemy.sicEm && plating == enemy.plating && conqueror == enemy.conqueror;
     }
 
     @Override public int hashCode() {
-        return Objects.hash(health, block, strength, vulnerable, weak, artifact, poison, doom, debilitate, plating, conqueror, move, lastMove);
+        return Objects.hash(health, block, strength, vulnerable, weak, artifact, poison, impaled, impaledProgress, doom, debilitate, plating, conqueror, move, lastMove);
     }
 }

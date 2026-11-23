@@ -930,6 +930,13 @@ public class CardUpgrade {
         map_sts2.put(new CardColorless2.ThinkingAhead(), new CardColorless2.ThinkingAheadP());
         map_sts2.put(new CardColorless2.UltimateDefend(), new CardColorless2.UltimateDefendP());
 
+        map_sts2.put(new CardFool.FoolishShot(), new CardFool.FoolishShotP());
+        map_sts2.put(new CardFool.ArrowStab(), new CardFool.ArrowStabP());
+        map_sts2.put(new CardFool.BowSmack(), new CardFool.BowSmackP());
+        map_sts2.put(new CardFool.ChoBarbs(), new CardFool.ChoBarbsP());
+        map_sts2.put(new CardFool.ChoFirm(), new CardFool.ChoFirmP());
+        map_sts2.put(new CardFool.ChoReady(), new CardFool.ChoReadyP());
+
         // map_sts2.put(new CardOther2.Wither(), new CardOther2.WitherP()); // TODO
         downgrade_map_sts2 = new HashMap<>();
         for (Map.Entry<Card, Card> entry : map_sts2.entrySet()) {

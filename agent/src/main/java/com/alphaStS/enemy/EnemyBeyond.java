@@ -2169,7 +2169,7 @@ public class EnemyBeyond {
         public Transient(int health) {
             super(health, 1, false);
             properties.canGainStrength = true;
-            properties.canGainLoseStrengthEot = true;
+            properties.canLoseStrengthEot = true;
         }
 
         public Transient(Transient other) {

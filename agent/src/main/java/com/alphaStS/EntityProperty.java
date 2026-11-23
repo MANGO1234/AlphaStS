@@ -46,6 +46,9 @@ public class EntityProperty {
     public boolean canSummon;
     public boolean hasStarCost;
     public boolean canForge;
+    public boolean canShootArrow;
+    public boolean canModifyAim;
+    public boolean canLoseThornEot;
     public boolean needToKeepTrackOfEnemyHitCount;
     public boolean needToKeepTrackOfGold;
     public boolean otsyAttack;
@@ -100,6 +103,9 @@ public class EntityProperty {
         canSummon |= other.canSummon;
         hasStarCost |= other.hasStarCost;
         canForge |= other.canForge;
+        canShootArrow |= other.canShootArrow;
+        canModifyAim |= other.canModifyAim;
+        canLoseThornEot |= other.canLoseThornEot;
         needToKeepTrackOfEnemyHitCount |= other.needToKeepTrackOfEnemyHitCount;
         needToKeepTrackOfGold |= other.needToKeepTrackOfGold;
         otsyAttack |= other.otsyAttack;

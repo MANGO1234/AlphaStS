@@ -28,6 +28,9 @@ public record PlayerBuff(long mask, String name) {
     public final static PlayerBuff MASTER_REALITY = new PlayerBuff(1L << 51, "Master Reality");
     public final static PlayerBuff TENDER = new PlayerBuff(1L << 52, "Tender");
     public final static PlayerBuff AMNESIA = new PlayerBuff(1L << 53, "Amnesia");
+    public final static PlayerBuff WAH_MELODY = new PlayerBuff(1L << 54, "Wah Melody");
+    public final static PlayerBuff CHO_MELODY = new PlayerBuff(1L << 55, "Cho Melody");
+    public final static PlayerBuff KI_MELODY = new PlayerBuff(1L << 56, "Ki Melody");
 
     public final static PlayerBuff[] BUFFS = new PlayerBuff[] {
             BARRICADE,
@@ -53,5 +56,8 @@ public record PlayerBuff(long mask, String name) {
             BOUND_CARD_PLAYED,
             MASTER_REALITY,
             AMNESIA,
+            WAH_MELODY,
+            CHO_MELODY,
+            KI_MELODY,
     };
 }
