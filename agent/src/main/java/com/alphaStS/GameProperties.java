@@ -353,6 +353,7 @@ public class GameProperties implements Cloneable {
     public int voidFormCounterIdx = -1;
     public int wellLaidPlans2CounterIdx = -1;
     public int wellLaidPlansCounterIdx = -1;
+    public int wuppyHPCounterIdx = -1;
     // SORTED BLOCK END
 
     // SORTED BLOCK START
@@ -378,6 +379,7 @@ public class GameProperties implements Cloneable {
     public Relic goldPlatedCables = null;
     public Relic goldenEye = null;
     public Relic handDrill = null;
+    public Relic2.HeftyTablet heftyTablet = null;
     public Relic hoveringKite = null;
     public Relic iceCream = null;
     public Relic infusedCore = null;
@@ -406,7 +408,6 @@ public class GameProperties implements Cloneable {
     public Relic sturdyClamp = null;
     public Relic tingsha = null;
     public Relic toolbox = null;
-    public Relic2.HeftyTablet heftyTablet = null;
     public Relic2.ToastyMittens toastyMittens = null;
     public Relic torii = null;
     public Relic toughBandages = null;
@@ -420,6 +421,7 @@ public class GameProperties implements Cloneable {
     public Relic violetLotus = null;
     public Relic vitruvianMinion = null;
     public Relic wristBlade = null;
+    public Relic2.Wuppy wuppy = null;
     // SORTED BLOCK END
 
     public boolean isRunicDomeEnabled(GameState state) {

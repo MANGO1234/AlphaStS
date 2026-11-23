@@ -2,6 +2,7 @@ package com.alphaStS;
 
 import com.alphaStS.card.Card;
 import com.alphaStS.card.CardColorless2;
+import com.alphaStS.card.CardNecrobinder2;
 import com.alphaStS.enemy.EnemyExordium;
 import com.alphaStS.entity.Potion2;
 import com.alphaStS.entity.Relic2;
@@ -121,5 +122,38 @@ public class Relic2ChangedEffectsTest {
         assertEquals(15, dagger.damage);
         var state = stateWithRelic(null, new CardColorless2.DingyDagger());
         assertTrue(state.properties.findCardIndex(dagger) >= 0);
+    }
+
+    @Test public void otsyAbsorbsOnlyDamagePastPlayerBlock() {
+        var state = stateWithRelic(null, new CardNecrobinder2.Bodyguard());
+        state.getCounterForWrite()[state.properties.otsyHPCounterIdx] = 5;
+        state.getCounterForWrite()[state.properties.otsyMaxHPCounterIdx] = 5;
+        state.getPlayerForWrite().gainBlock(5);
+
+        state.enemyDoDamageToPlayer(state.getEnemiesForRead().get(0), 7, 1);
+
+        assertEquals(3, state.getCounterForRead()[state.properties.otsyHPCounterIdx]);
+        assertEquals(0, state.getPlayerForRead().getBlock());
+        assertEquals(40, state.getPlayerForRead().getHealth());
+    }
+
+    @Test public void wuppyAbsorbsAttackBeforeBlockAndOtsy() {
+        var state = stateWithRelic(new Relic2.Wuppy(5), new CardNecrobinder2.Bodyguard());
+        for (var handler : state.properties.startOfBattleHandlers) {
+            handler.handle(state);
+        }
+        state.getCounterForWrite()[state.properties.otsyHPCounterIdx] = 4;
+        state.getCounterForWrite()[state.properties.otsyMaxHPCounterIdx] = 4;
+        state.getPlayerForWrite().gainBlock(3);
+
+        state.enemyDoDamageToPlayer(state.getEnemiesForRead().get(0), 6, 1);
+        assertEquals(0, state.getCounterForRead()[state.properties.wuppyHPCounterIdx]);
+        assertEquals(2, state.getPlayerForRead().getBlock());
+        assertEquals(4, state.getCounterForRead()[state.properties.otsyHPCounterIdx]);
+
+        state.enemyDoDamageToPlayer(state.getEnemiesForRead().get(0), 6, 1);
+        assertEquals(0, state.getPlayerForRead().getBlock());
+        assertEquals(0, state.getCounterForRead()[state.properties.otsyHPCounterIdx]);
+        assertEquals(40, state.getPlayerForRead().getHealth());
     }
 }

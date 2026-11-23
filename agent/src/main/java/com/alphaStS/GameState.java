@@ -4806,19 +4806,10 @@ public final class GameState implements State {
                 return totalDmgDealt;
             }
             int dmgToPlayer = (int) dmg;
-            if (properties.otsyHPCounterIdx >= 0 && getCounterForRead()[properties.otsyHPCounterIdx] > 0) {
-                int otsyHP = getCounterForRead()[properties.otsyHPCounterIdx];
-                int absorbed = Math.min(otsyHP, dmgToPlayer);
-                getCounterForWrite()[properties.otsyHPCounterIdx] -= absorbed;
-                for (var handler : properties.onOtsyLosesHPHandlers) {
-                    handler.handle(this, absorbed);
-                }
-                if (getCounterForRead()[properties.otsyHPCounterIdx] == 0) {
-                    getCounterForWrite()[properties.otsyMaxHPCounterIdx] = 0;
-                    for (var handler : properties.onOtsyDeathHandlers) {
-                        handler.handle(this);
-                    }
-                }
+            if (properties.wuppyHPCounterIdx >= 0 && properties.wuppy != null && properties.wuppy.isRelicEnabledInScenario(this)
+                    && getCounterForRead()[properties.wuppyHPCounterIdx] > 0) {
+                int absorbed = Math.min(getCounterForRead()[properties.wuppyHPCounterIdx], dmgToPlayer);
+                getCounterForWrite()[properties.wuppyHPCounterIdx] -= absorbed;
                 dmgToPlayer -= absorbed;
             }
             if (dmgToPlayer <= 0) {

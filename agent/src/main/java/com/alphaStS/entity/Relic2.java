@@ -1728,8 +1728,41 @@ public class Relic2 {
 
     // No need to implement Wongo's Mystery Ticket: Receive 3 random Relics after 5 combats.
 
-    // TODO: Wuppy (Event)
+    // Wuppy (Event)
     //   Effect: Wuppy has X/Y HP. Wuppy absorbs ALL attack damage in combat.
+    public static class Wuppy extends Relic {
+        private final int health;
+
+        public Wuppy(int health) {
+            this.health = health;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.wuppy = this;
+            state.properties.registerCounter("WuppyHP", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / (float) Math.max(1, health);
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() {
+                    return 1;
+                }
+            });
+            state.properties.addStartOfBattleHandler("Wuppy", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.getCounterForWrite()[counterIdx] = health;
+                    }
+                }
+            });
+        }
+
+        @Override public void setCounterIdx(GameProperties properties, int counterIdx) {
+            super.setCounterIdx(properties, counterIdx);
+            properties.wuppyHPCounterIdx = counterIdx;
+        }
+    }
 
     // **************************************************************************************************
     // ********************************************* Ancient *********************************************

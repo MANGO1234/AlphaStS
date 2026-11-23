@@ -21,13 +21,27 @@ public class Player extends PlayerReadOnly {
     public int damage(GameState state, int n) {
         int startHealth = health;
         int dmg = Math.max(0, n - block);
+        if (dmg > 0 && state.properties.otsyHPCounterIdx >= 0 && state.getCounterForRead()[state.properties.otsyHPCounterIdx] > 0) {
+            int absorbed = Math.min(state.getCounterForRead()[state.properties.otsyHPCounterIdx], dmg);
+            state.getCounterForWrite()[state.properties.otsyHPCounterIdx] -= absorbed;
+            for (var handler : state.properties.onOtsyLosesHPHandlers) {
+                handler.handle(state, absorbed);
+            }
+            if (state.getCounterForRead()[state.properties.otsyHPCounterIdx] == 0) {
+                state.getCounterForWrite()[state.properties.otsyMaxHPCounterIdx] = 0;
+                for (var handler : state.properties.onOtsyDeathHandlers) {
+                    handler.handle(state);
+                }
+            }
+            dmg -= absorbed;
+        }
         if (dmg <= 5 && dmg >= 2 && state.properties.torii != null && state.properties.torii.isRelicEnabledInScenario(state)) {
             dmg = 1;
         }
         if (dmg > 0 && state.properties.tungstenRod != null && state.properties.tungstenRod.isRelicEnabledInScenario(state)) {
             dmg -= 1;
         }
-        if (n > block && state.properties.bufferCounterIdx >= 0 && state.getCounterForRead()[state.properties.bufferCounterIdx] > 0) {
+        if (dmg > 0 && state.properties.bufferCounterIdx >= 0 && state.getCounterForRead()[state.properties.bufferCounterIdx] > 0) {
             dmg = 0;
             state.getCounterForWrite()[state.properties.bufferCounterIdx]--;
         }
