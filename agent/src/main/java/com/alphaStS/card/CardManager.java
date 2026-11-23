@@ -27,6 +27,7 @@ public class CardManager {
             case DEFECT2 -> getDefect2Cards(cardType, generateHealingCard);
             case REGENT -> getRegentCards(cardType, generateHealingCard);
             case NECROBINDER -> getNecrobinderCards(cardType, generateHealingCard);
+            case FOOL -> getFoolCards(cardType, generateHealingCard);
         };
     }
 
@@ -1237,6 +1238,10 @@ public class CardManager {
         }
 
         return cards;
+    }
+
+    private static List<Card> getFoolCards(int cardType, boolean generateHealingCard) {
+        return new ArrayList<>();
     }
 
     public static List<Card> getCharacterRareCards(CharacterEnum character, boolean generateHealingCard) {

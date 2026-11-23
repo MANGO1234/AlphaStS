@@ -3500,4 +3500,36 @@ public class Relic2 {
             return cards;
         }
     }
+
+    // **************************************************************************************************
+    // ********************************************* Fool ***********************************************
+    // **************************************************************************************************
+
+    // TODO: Bizarre Lamp (Shop)
+    //   Effect: At the start of each combat, add a Joy and a Sadness into your Hand.
+
+    // TODO: Conductor's Baton (Rare)
+    //   Effect: When you gain every Melody, receive 25% less attack damage until your next turn.
+
+    // TODO: Exercise Mat (Common)
+    //   Effect: Start each combat with 6 Stretch.
+
+    // TODO: Fertilizer (Rare)
+    //   Effect: Whenever you create a Sadness, gain 1 Strength.
+
+    // TODO: Ocarina (Uncommon)
+    //   Effect: At the start of each combat, add a random "Wah", "Cho", or "Ki" card into your Hand.
+
+    // TODO: Song Bow (Starter)
+    //   Effect: Start each combat with 6 Aim.
+
+    // TODO: Storyteller (Starter)
+    //   Effect: Start each combat with 12 Aim. At the end of your turn, gain 3 Aim.
+
+    // TODO: Twine (Rare)
+    //   Effect: Whenever you Dislodge an Arrow, gain 4 Block.
+
+    // TODO: Whittling Knife (Rare)
+    //   Effect: Whenever you shuffle your Draw Pile, gain 5 Aim.
+
 }

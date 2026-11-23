@@ -568,7 +568,7 @@ public class Potion2 {
     // **************************************************************************************************
 
     // Ambergris (Special)
-    //   Effect: Heal for 50% of your Max HP. Take an extra turn.
+    //   Effect: Heal for 50% of your max HP. If used in combat, take an extra turn.
     public static class Ambergris extends Potion {
         public Ambergris() {
             entityProperty.addPossibleBuff(PlayerBuff.TAKE_ANOTHER_TURN);
@@ -791,4 +791,18 @@ public class Potion2 {
             return GameActionCtx.PLAY_CARD;
         }
     }
+
+    // **************************************************************************************************
+    // ********************************************* Fool ***********************************************
+    // **************************************************************************************************
+
+    // TODO: Bottled Song (Uncommon)
+    //   Effect: Add a random "Wa", "Ki", and "Cho" card into your Hand. They're free to play this turn.
+
+    // TODO: Crystalline Euphoria (Rare)
+    //   Effect: Add 3 Joy into your Hand. Fill your Hand with Sadness.
+
+    // TODO: Precision Potion (Common)
+    //   Effect: Gain 21 Aim.
+
 }

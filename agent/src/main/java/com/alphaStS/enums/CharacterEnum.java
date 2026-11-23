@@ -2,7 +2,7 @@ package com.alphaStS.enums;
 
 public enum CharacterEnum {
     IRONCLAD(false), SILENT(false), DEFECT(false), WATCHER(false),
-    IRONCLAD2(true), SILENT2(true), DEFECT2(true), REGENT(true), NECROBINDER(true);
+    IRONCLAD2(true), SILENT2(true), DEFECT2(true), REGENT(true), NECROBINDER(true), FOOL(true);
 
     public final boolean isSts2;
 

@@ -96,6 +96,7 @@ public class BattleBuilderJsonWriter {
             case DEFECT2   -> "Defect2";
             case REGENT    -> "Regent";
             case NECROBINDER -> "Necrobinder";
+            case FOOL -> "Fool";
         };
     }
 }
