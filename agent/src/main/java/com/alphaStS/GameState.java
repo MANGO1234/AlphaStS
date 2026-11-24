@@ -1866,7 +1866,9 @@ public final class GameState implements State {
 
     public void handleCardFinishPlayingLocation(Class cloneSource, int cloneParentLocation, int cardIdx, int energyCost, int prevCardIdx) {
         if ((cloneSource == null || cloneSource == CardDefect2.Uproar.class) && cloneSource != CardIronclad.Havoc.class) {
-            if (properties.cardDict[cardIdx].exhaustWhenPlayed) {
+            if (prevCardIdx != cardIdx && properties.cardDict[prevCardIdx].returnToHandWhenPlay) {
+                addCardToHand(cardIdx);
+            } else if (properties.cardDict[cardIdx].exhaustWhenPlayed) {
                 exhaustedCardHandle(cardIdx, true);
             } else if (hasBuff(PlayerBuff.CORRUPTION) && properties.cardDict[cardIdx].cardType == Card.SKILL) {
                 exhaustedCardHandle(cardIdx, true);
@@ -4571,21 +4573,25 @@ public final class GameState implements State {
     }
 
     public boolean tryShootArrow(Enemy enemy, int damage, Card source) {
+        return shootArrowForDamage(enemy, damage, source, 1) >= 0;
+    }
+
+    public int shootArrowForDamage(Enemy enemy, int damage, Card source, int aimMultiplier) {
         if (properties.arrowCounterIdx < 0 || getCounterForRead()[properties.arrowCounterIdx] <= 0 || !enemy.isAlive()) {
-            return false;
+            return -1;
         }
         getCounterForWrite()[properties.arrowCounterIdx]--;
         int aim = properties.aimCounterIdx >= 0 ? getCounterForRead()[properties.aimCounterIdx] : 0;
         if (properties.aimCounterIdx >= 0) {
             getCounterForWrite()[properties.aimCounterIdx] = 0;
         }
-        playerDoDamageToEnemy(enemy, damage + aim, source);
+        int damageDealt = playerDoDamageToEnemy(enemy, damage + aim * aimMultiplier, source);
         if (enemy.isAlive()) {
             enemy.impale();
         } else {
             getCounterForWrite()[properties.arrowCounterIdx]++;
         }
-        return true;
+        return damageDealt;
     }
 
     public int playerDoDamageToEnemy(Enemy enemy, int dmgInt, Card damageSource, boolean returnUnblockedDamage) {
@@ -5056,6 +5062,10 @@ public final class GameState implements State {
 
     private int applyCardBlockModification(int n_int) {
         double n = n_int;
+        if (properties.stretchCounterIdx >= 0 && currentlyPlayedCardIdx >= 0 && getCounterForRead()[properties.stretchCounterIdx] > 0) {
+            n += getCounterForRead()[properties.stretchCounterIdx];
+            getCounterForWrite()[properties.stretchCounterIdx + 1] = 1;
+        }
         n += getPlayerForRead().getDexterity();
         if (currentlyPlayedCardIdx >= 0 && properties.cardDict[currentlyPlayedCardIdx] instanceof Card.CardWrapper cw && cw.mod.nimble > 0) {
             n += cw.mod.nimble;

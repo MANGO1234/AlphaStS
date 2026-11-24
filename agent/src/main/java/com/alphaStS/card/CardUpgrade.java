@@ -936,6 +936,26 @@ public class CardUpgrade {
         map_sts2.put(new CardFool.ChoBarbs(), new CardFool.ChoBarbsP());
         map_sts2.put(new CardFool.ChoFirm(), new CardFool.ChoFirmP());
         map_sts2.put(new CardFool.ChoReady(), new CardFool.ChoReadyP());
+        map_sts2.put(new CardFool.DeepStretch(), new CardFool.DeepStretchP());
+        map_sts2.put(new CardFool.HeavyShot(), new CardFool.HeavyShotP());
+        map_sts2.put(new CardFool.Jest(), new CardFool.JestP());
+        map_sts2.put(new CardFool.KiHop(), new CardFool.KiHopP());
+        map_sts2.put(new CardFool.KiWhip(), new CardFool.KiWhipP());
+        map_sts2.put(new CardFool.MourningBlow(), new CardFool.MourningBlowP());
+        map_sts2.put(new CardFool.Nock(), new CardFool.NockP());
+        map_sts2.put(new CardFool.QuickShot(), new CardFool.QuickShotP());
+        map_sts2.put(new CardFool.RainShot(), new CardFool.RainShotP());
+        map_sts2.put(new CardFool.Recall(), new CardFool.RecallP());
+        map_sts2.put(new CardFool.SorrowfulStrike(), new CardFool.SorrowfulStrikeP());
+        map_sts2.put(new CardFool.WahHammer(), new CardFool.WahHammerP());
+        map_sts2.put(new CardFool.WahSweep(), new CardFool.WahSweepP());
+        map_sts2.put(new CardFool.WahTouch(), new CardFool.WahTouchP());
+        map_sts2.put(new CardFool.AllIsWell(), new CardFool.AllIsWellP());
+        map_sts2.put(new CardFool.Anguish(), new CardFool.AnguishP());
+        map_sts2.put(new CardFool.Archery(), new CardFool.ArcheryP());
+        map_sts2.put(new CardFool.BlossomShot(), new CardFool.BlossomShotP());
+        map_sts2.put(new CardFool.BlotOutTheSky(), new CardFool.BlotOutTheSkyP());
+        map_sts2.put(new CardFool.Brace(), new CardFool.BraceP());
 
         // map_sts2.put(new CardOther2.Wither(), new CardOther2.WitherP()); // TODO
         downgrade_map_sts2 = new HashMap<>();

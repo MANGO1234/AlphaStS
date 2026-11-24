@@ -1241,7 +1241,33 @@ public class CardManager {
     }
 
     private static List<Card> getFoolCards(int cardType, boolean generateHealingCard) {
-        return new ArrayList<>();
+        return new ArrayList<>(List.<Card>of(
+                new CardFool.ArrowStab(),
+                new CardFool.BowSmack(),
+                new CardFool.ChoBarbs(),
+                new CardFool.ChoFirm(),
+                new CardFool.ChoReady(),
+                new CardFool.DeepStretch(),
+                new CardFool.HeavyShot(),
+                new CardFool.Jest(),
+                new CardFool.KiHop(),
+                new CardFool.KiWhip(),
+                new CardFool.MourningBlow(),
+                new CardFool.Nock(),
+                new CardFool.QuickShot(),
+                new CardFool.RainShot(),
+                new CardFool.Recall(),
+                new CardFool.SorrowfulStrike(),
+                new CardFool.WahHammer(),
+                new CardFool.WahSweep(),
+                new CardFool.WahTouch(),
+                new CardFool.AllIsWell(),
+                new CardFool.Anguish(),
+                new CardFool.Archery(),
+                new CardFool.BlossomShot(),
+                new CardFool.BlotOutTheSky(),
+                new CardFool.Brace()
+        ).stream().filter(card -> card.cardType == cardType).toList());
     }
 
     public static List<Card> getCharacterRareCards(CharacterEnum character, boolean generateHealingCard) {

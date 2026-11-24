@@ -65,6 +65,8 @@ public class GameProperties implements Cloneable {
     public EntityProperty anyEntityProperty = new EntityProperty();
     public int arrowCounterIdx = -1;
     public int aimCounterIdx = -1;
+    public int stretchCounterIdx = -1;
+    public int sadnessCreatedCounterIdx = -1;
     public EnemyList originalEnemies;
     public int maxNumOfActions;
     public int policyLen;
@@ -1394,6 +1396,31 @@ public class GameProperties implements Cloneable {
             @Override public void handle(GameState state, int cardIdx, int lastIdx, int energyUsed, int starUsed, Class cloneSource, int cloneParentLocation) {
                 if (state.getCounterForRead()[state.properties.vigorCounterIdx] > 0 && state.properties.cardDict[cardIdx].cardType == Card.ATTACK) {
                     state.getCounterForWrite()[state.properties.vigorCounterIdx] = 0;
+                }
+            }
+        });
+    }
+
+    public void registerStretchCounter(CounterRegistrant registrant) {
+        registerCounter("Stretch", registrant, 2, new NetworkInputHandler() {
+            @Override public int addToInput(GameState state, float[] input, int idx) {
+                input[idx] = state.getCounterForRead()[stretchCounterIdx] / 20.0f;
+                return idx + 1;
+            }
+
+            @Override public int getInputLenDelta() {
+                return 1;
+            }
+
+            @Override public void onRegister(int counterIdx) {
+                stretchCounterIdx = counterIdx;
+            }
+        });
+        addOnCardPlayedHandler("Stretch", new GameEventCardHandler() {
+            @Override public void handle(GameState state, int cardIdx, int lastIdx, int energyUsed, int starUsed, Class cloneSource, int cloneParentLocation) {
+                if (state.getCounterForRead()[stretchCounterIdx + 1] != 0) {
+                    state.getCounterForWrite()[stretchCounterIdx] = 0;
+                    state.getCounterForWrite()[stretchCounterIdx + 1] = 0;
                 }
             }
         });
