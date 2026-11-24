@@ -1,6 +1,7 @@
 package com.alphaStS;
 
 import com.alphaStS.card.Card;
+import com.alphaStS.card.CardFool;
 import com.alphaStS.enemy.EnemyEncounter;
 import com.alphaStS.enemy.EnemyList;
 import com.alphaStS.enemy.EnemyReadOnly;
@@ -12,6 +13,7 @@ import com.alphaStS.eventHandler.GameEventCardHandler;
 import com.alphaStS.eventHandler.GameEventEnemyDebuffHandler;
 import com.alphaStS.eventHandler.GameEventEnemyHandler;
 import com.alphaStS.eventHandler.GameEventHandler;
+import com.alphaStS.eventHandler.GameEventMelodyGainHandler;
 import com.alphaStS.eventHandler.OnCardCreationHandler;
 import com.alphaStS.eventHandler.OnDamageHandler;
 import com.alphaStS.eventHandler.OnEnergySpendHandler;
@@ -783,6 +785,7 @@ public class GameProperties implements Cloneable {
     public List<GameEventHandler> endOfTurnHandlers = new ArrayList<>();
     public List<GameEventHandler> onExhaustHandlers = new ArrayList<>();
     public List<GameEventHandler> onBlockHandlers = new ArrayList<>();
+    public List<GameEventMelodyGainHandler> onMelodyGainHandlers = new ArrayList<>();
     public List<GameEventHandler> onShuffleHandlers = new ArrayList<>();
     public List<GameEventHandler> onStanceChangeHandlers = new ArrayList<>();
     public List<GameEventHandler> onScryHandlers = new ArrayList<>();
@@ -871,6 +874,10 @@ public class GameProperties implements Cloneable {
 
     public void addOnBlockHandler(String handlerName, GameEventHandler handler) {
         addHandler(handlerName + "OnBlock", handler, onBlockHandlers);
+    }
+
+    public void addOnMelodyGainHandler(String handlerName, GameEventMelodyGainHandler handler) {
+        addHandler(handlerName + "OnMelodyGain", handler, onMelodyGainHandlers);
     }
 
     public void addOnStanceChangeHandler(GameEventHandler handler) {
@@ -1419,7 +1426,9 @@ public class GameProperties implements Cloneable {
         addOnCardPlayedHandler("Stretch", new GameEventCardHandler() {
             @Override public void handle(GameState state, int cardIdx, int lastIdx, int energyUsed, int starUsed, Class cloneSource, int cloneParentLocation) {
                 if (state.getCounterForRead()[stretchCounterIdx + 1] != 0) {
-                    state.getCounterForWrite()[stretchCounterIdx] = 0;
+                    if (!CardFool.isChoKi(state.properties.cardDict[cardIdx])) {
+                        state.getCounterForWrite()[stretchCounterIdx] = 0;
+                    }
                     state.getCounterForWrite()[stretchCounterIdx + 1] = 0;
                 }
             }

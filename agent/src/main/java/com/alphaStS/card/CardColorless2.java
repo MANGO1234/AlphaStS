@@ -389,7 +389,7 @@ public class CardColorless2 {
                     }
                     var other = state.getEnemiesForWrite().getForWrite(i);
                     if (other.isAlive() && other.getHealth() > 0) {
-                        state.playerDoDamageToEnemy(other, dmgDone, this);
+                        state.playerDoDamageToEnemy(other, dmgDone, this, false, true);
                     }
                 }
             }

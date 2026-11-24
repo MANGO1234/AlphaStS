@@ -1,0 +1,150 @@
+package com.alphaStS;
+
+import com.alphaStS.card.Card;
+import com.alphaStS.card.CardColorless2;
+import com.alphaStS.card.CardFool;
+import com.alphaStS.enemy.EnemyExordium;
+import com.alphaStS.enums.CharacterEnum;
+import com.alphaStS.eventHandler.GameEventMelodyGainHandler;
+import com.alphaStS.player.Player;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+
+public class FoolCardTest {
+    private GameState state(Card... cards) {
+        var builder = new GameStateBuilder();
+        builder.setCharacter(CharacterEnum.FOOL);
+        builder.setPlayer(new Player(60, 60));
+        for (Card card : cards) {
+            builder.addCard(card, 1);
+        }
+        builder.addEnemyEncounter(new EnemyExordium.Cultist(100));
+        return new GameState(builder);
+    }
+
+    @Test
+    public void choKiPreservesStretchUntilAnotherBlockCard() {
+        var state = state(new CardFool.ChoKi(), new CardFool.ChoLimbs());
+        int choKiIdx = state.properties.findCardIndex(new CardFool.ChoKi());
+        int choLimbsIdx = state.properties.findCardIndex(new CardFool.ChoLimbs());
+        int stretchIdx = state.properties.stretchCounterIdx;
+        state.getCounterForWrite()[stretchIdx] = 7;
+
+        state.currentlyPlayedCardIdx = choKiIdx;
+        state.properties.cardDict[choKiIdx].play(state, -1, 1, 0);
+        finishCard(state, choKiIdx);
+        assertEquals(15, state.getPlayerForRead().getBlock());
+        assertEquals(7, state.getCounterForRead()[stretchIdx]);
+        assertEquals(0, state.getCounterForRead()[stretchIdx + 1]);
+
+        state.currentlyPlayedCardIdx = choLimbsIdx;
+        state.properties.cardDict[choLimbsIdx].play(state, -1, 2, 0);
+        finishCard(state, choLimbsIdx);
+        assertEquals(39, state.getPlayerForRead().getBlock());
+        assertEquals(0, state.getCounterForRead()[stretchIdx]);
+    }
+
+    @Test
+    public void dislikeYouBoostsShotDamageOnItsTarget() {
+        var state = state(new CardFool.DislikeYou(), new CardFool.QuickShot());
+        var enemy = state.getEnemiesForWrite().getForWrite(0);
+        int dislikeIdx = state.properties.findCardIndex(new CardFool.DislikeYou());
+        int shotIdx = state.properties.findCardIndex(new CardFool.QuickShot());
+        state.properties.cardDict[dislikeIdx].play(state, 0, 1, 0);
+        int healthBeforeShot = enemy.getHealth();
+
+        state.properties.cardDict[shotIdx].play(state, 0, 0, 0);
+
+        assertEquals(50, enemy.getDislikeYou());
+        assertEquals(15, healthBeforeShot - enemy.getHealth());
+        assertEquals(1, enemy.getImpaled());
+    }
+
+    @Test
+    public void dislikeYouDoesNotBoostRainShotsSecondaryDamage() {
+        var builder = new GameStateBuilder();
+        builder.setCharacter(CharacterEnum.FOOL);
+        builder.setPlayer(new Player(60, 60));
+        builder.addCard(new CardFool.DislikeYou(), 1);
+        builder.addCard(new CardFool.RainShot(), 1);
+        builder.addEnemyEncounter(new EnemyExordium.Cultist(100), new EnemyExordium.Cultist(100));
+        var state = new GameState(builder);
+        int dislikeIdx = state.properties.findCardIndex(new CardFool.DislikeYou());
+        int rainIdx = state.properties.findCardIndex(new CardFool.RainShot());
+        state.properties.cardDict[dislikeIdx].play(state, 1, 1, 0);
+        int healthBeforeRain = state.getEnemiesForRead().get(1).getHealth();
+
+        state.properties.cardDict[rainIdx].play(state, 0, 1, 0);
+
+        assertEquals(12, healthBeforeRain - state.getEnemiesForRead().get(1).getHealth());
+    }
+
+    @Test
+    public void omnisliceCopiesDamageWithoutApplyingStrengthAgain() {
+        var builder = new GameStateBuilder();
+        builder.setCharacter(CharacterEnum.FOOL);
+        builder.setPlayer(new Player(60, 60));
+        builder.addCard(new CardColorless2.Omnislice(), 1);
+        builder.addEnemyEncounter(new EnemyExordium.Cultist(100), new EnemyExordium.Cultist(100));
+        var state = new GameState(builder);
+        int omnisliceIdx = state.properties.findCardIndex(new CardColorless2.Omnislice());
+        state.getPlayerForWrite().gainStrength(2);
+        int primaryHealth = state.getEnemiesForRead().get(0).getHealth();
+        int secondaryHealth = state.getEnemiesForRead().get(1).getHealth();
+
+        state.properties.cardDict[omnisliceIdx].play(state, 0, 0, 0);
+
+        assertEquals(10, primaryHealth - state.getEnemiesForRead().get(0).getHealth());
+        assertEquals(10, secondaryHealth - state.getEnemiesForRead().get(1).getHealth());
+    }
+
+    @Test
+    public void rapidShotUsesOneArrowForAllHits() {
+        var state = state(new CardFool.RapidShot());
+        int rapidIdx = state.properties.findCardIndex(new CardFool.RapidShot());
+        var enemy = state.getEnemiesForWrite().getForWrite(0);
+        int healthBefore = enemy.getHealth();
+
+        state.properties.cardDict[rapidIdx].play(state, 0, 1, 0);
+
+        assertEquals(9, healthBefore - enemy.getHealth());
+        assertEquals(1, enemy.getImpaled());
+        assertEquals(0, state.getCounterForRead()[state.properties.arrowCounterIdx]);
+    }
+
+    @Test
+    public void motifDrawsOnlyForNewMelodies() {
+        var state = state(new CardFool.Motif(), new Card.Strike());
+        var gainedMelodies = new ArrayList<PlayerBuff>();
+        state.properties.addOnMelodyGainHandler("FoolCardTest", new GameEventMelodyGainHandler() {
+            @Override public void handle(GameState state, PlayerBuff melody) {
+                gainedMelodies.add(melody);
+            }
+        });
+        int motifIdx = state.properties.findCardIndex(new CardFool.Motif());
+        int strikeIdx = state.properties.findCardIndex(new Card.Strike());
+        state.properties.cardDict[motifIdx].play(state, -1, 2, 0);
+        state.addCardToDeckNonRandom(strikeIdx);
+        state.addCardToDeckNonRandom(strikeIdx);
+        int handBefore = state.getNumCardsInHand();
+
+        state.addBuff(PlayerBuff.KI_MELODY);
+        assertEquals(handBefore + 1, state.getNumCardsInHand());
+        state.addBuff(PlayerBuff.KI_MELODY);
+        assertEquals(handBefore + 1, state.getNumCardsInHand());
+        state.addBuff(PlayerBuff.CHO_MELODY);
+        assertEquals(handBefore + 2, state.getNumCardsInHand());
+        assertEquals(List.of(PlayerBuff.KI_MELODY, PlayerBuff.CHO_MELODY), gainedMelodies);
+    }
+
+    private void finishCard(GameState state, int cardIdx) {
+        for (var handler : state.properties.onCardPlayedHandlers) {
+            handler.handle(state, cardIdx, -1, 0, 0, null, 0);
+        }
+        state.currentlyPlayedCardIdx = -1;
+    }
+}

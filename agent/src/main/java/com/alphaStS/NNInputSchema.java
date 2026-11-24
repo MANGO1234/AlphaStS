@@ -1425,6 +1425,21 @@ public class NNInputSchema {
             });
         }
 
+        if (props.anyEntityProperty.dislikeYouEnemy) {
+            allEnemyModules.add(new EnemyInputModule() {
+                @Override public int getLength(GameProperties p, EnemyReadOnly enemy) { return 1; }
+                @Override public String getDescription(GameProperties p, EnemyReadOnly enemy) { return "        1 input to keep track of Dislike You\n"; }
+                @Override public int fill(GameState s, EnemyReadOnly enemy, float[] x, int idx) {
+                    x[idx] = enemy.getDislikeYou() / 100.0f;
+                    return 1;
+                }
+                @Override public int print(GameState s, EnemyReadOnly enemy, float[] input, int idx) {
+                    System.out.println("  Dislike You: " + input[idx]);
+                    return 1;
+                }
+            });
+        }
+
         // Corpse Explosion
         if (props.anyEntityProperty.corpseExplosionEnemy) {
             allEnemyModules.add(new EnemyInputModule() {

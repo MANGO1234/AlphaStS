@@ -406,7 +406,14 @@ public final class GameState implements State {
     }
 
     public void addBuff(PlayerBuff buff) {
+        boolean gainedMelody = (buff == PlayerBuff.WAH_MELODY || buff == PlayerBuff.CHO_MELODY || buff == PlayerBuff.KI_MELODY)
+                && !hasBuff(buff);
         buffs |= buff.mask();
+        if (gainedMelody) {
+            for (var handler : properties.onMelodyGainHandlers) {
+                handler.handle(this, buff);
+            }
+        }
     }
 
     public void removeBuff(PlayerBuff buff) {
@@ -773,6 +780,7 @@ public final class GameState implements State {
         Collections.sort(properties.preEndTurnHandlers);
         Collections.sort(properties.endOfTurnHandlers);
         Collections.sort(properties.onBlockHandlers);
+        Collections.sort(properties.onMelodyGainHandlers);
         Collections.sort(properties.onShuffleHandlers);
         Collections.sort(properties.onExhaustHandlers);
         Collections.sort(properties.onStanceChangeHandlers);
@@ -4577,6 +4585,10 @@ public final class GameState implements State {
     }
 
     public int shootArrowForDamage(Enemy enemy, int damage, Card source, int aimMultiplier) {
+        return shootArrowForDamage(enemy, damage, source, aimMultiplier, 1);
+    }
+
+    public int shootArrowForDamage(Enemy enemy, int damage, Card source, int aimMultiplier, int hits) {
         if (properties.arrowCounterIdx < 0 || getCounterForRead()[properties.arrowCounterIdx] <= 0 || !enemy.isAlive()) {
             return -1;
         }
@@ -4585,7 +4597,10 @@ public final class GameState implements State {
         if (properties.aimCounterIdx >= 0) {
             getCounterForWrite()[properties.aimCounterIdx] = 0;
         }
-        int damageDealt = playerDoDamageToEnemy(enemy, damage + aim * aimMultiplier, source);
+        int damageDealt = 0;
+        for (int i = 0; i < hits && enemy.isAlive(); i++) {
+            damageDealt += playerDoDamageToEnemy(enemy, damage + aim * aimMultiplier, source);
+        }
         if (enemy.isAlive()) {
             enemy.impale();
         } else {
@@ -4595,90 +4610,99 @@ public final class GameState implements State {
     }
 
     public int playerDoDamageToEnemy(Enemy enemy, int dmgInt, Card damageSource, boolean returnUnblockedDamage) {
-        var player = getPlayerForRead();
+        return playerDoDamageToEnemy(enemy, dmgInt, damageSource, returnUnblockedDamage, false);
+    }
+
+    public int playerDoDamageToEnemy(Enemy enemy, int dmgInt, Card damageSource, boolean returnUnblockedDamage, boolean doNotApplyDamageModifier) {
         double dmg = dmgInt;
-        // TODO: what is the ordering...
-        if (hasBuff(PlayerBuff.WRIST_BLADE)) {
-            dmg += 4;
-        }
-        if (currentlyPlayedCardIdx >= 0 && properties.mysticLighter != null
-                && properties.mysticLighter.isRelicEnabledInScenario(this)
-                && properties.cardDict[currentlyPlayedCardIdx].cardType == Card.ATTACK
-                && properties.cardDict[currentlyPlayedCardIdx].isEnchanted()) {
-            dmg += 9;
-        }
-        if (properties.strikeDummy != null && properties.strikeDummy.isRelicEnabledInScenario(this) && CardManager.isStrike(damageSource)) {
-            dmg += 3;
-        }
-        if (currentlyPlayedCardIdx >= 0 && properties.cardDict[currentlyPlayedCardIdx] instanceof Card.CardWrapper cw) {
-            if (cw.mod.sharp > 0) dmg += cw.mod.sharp;
-            if (cw.mod.momentumGained > 0) dmg += cw.mod.momentumGained;
-            if (cw.mod.inky) dmg += 2;
-            if (cw.mod.vigorous > 0) dmg += cw.mod.vigorous;
-            if (cw.mod.instinct) dmg *= 2;
-            if (cw.mod.corrupted) dmg *= 1.5;
-        }
-        dmg += player.getStrength();
-        if (hasBuff(PlayerBuff.AKABEKO)) {
-            dmg += 8;
-        }
-        if (properties.miniatureCannon != null && properties.miniatureCannon.isRelicEnabledInScenario(this) && CardManager.isUpgraded(damageSource)) {
-            dmg += 3;
-        }
-        if (properties.strikeDummyQQQ != null && properties.strikeDummyQQQ.isRelicEnabledInScenario(this) && CardManager.isStrike(damageSource)) {
-            dmg += 1;
-        }
-        if (properties.accuracyCounterIdx >= 0 && (damageSource instanceof CardColorless.Shiv || damageSource instanceof CardColorless.ShivP)) {
-            dmg += getCounterForRead()[properties.accuracyCounterIdx];
-        }
-        if (properties.vigorCounterIdx >= 0 && counter[properties.vigorCounterIdx] > 0) {
-            dmg += counter[properties.vigorCounterIdx];
-        }
-        if (enemy.getConqueror() > 0 && (damageSource instanceof CardColorless2.SovereignBlade || damageSource instanceof CardColorless2.SovereignBladeP)) {
-            dmg *= 2;
-        }
-        if (properties.penNibCounterIdx >= 0 && counter[properties.penNibCounterIdx] == 9) {
-            dmg *= 2;
-        }
-        if (properties.phantasmalKillerCounterIdx >= 0 && (counter[properties.phantasmalKillerCounterIdx] & ((1 << 8) - 1)) > 0) {
-            dmg *= 2;
-        }
-        if (properties.shadowStepCounterIdx >= 0 && (counter[properties.shadowStepCounterIdx] & 0xFF) > 0) {
-            dmg *= 2;
-        }
-        if (properties.gigantificationCounterIdx >= 0 && counter[properties.gigantificationCounterIdx] > 0) {
-            dmg *= 3;
-            getCounterForWrite()[properties.gigantificationCounterIdx]--;
-        }
-        if (properties.lethalityCounterIdx >= 0 && counter[properties.lethalityCounterIdx] > 0 &&
-                counter[properties.attacksPlayedThisTurnCounterIdx] == 0) {
-            dmg = dmg * (1 + counter[properties.lethalityCounterIdx] / 100.0);
-        }
-        if (properties.vitruvianMinion != null && properties.vitruvianMinion.isRelicEnabledInScenario(this) && damageSource.cardName.contains("Minion")) {
-            dmg *= 2;
-        }
-        if (enemy.getVulnerable() > 0) {
-            double vulnMult = properties.paperPhrog != null && properties.paperPhrog.isRelicEnabledInScenario(this) ? 1.75 : 1.5;
-            if (properties.crueltyCounterIdx >= 0 && counter[properties.crueltyCounterIdx] > 0) {
-                vulnMult += counter[properties.crueltyCounterIdx] / 100.0;
+        if (!doNotApplyDamageModifier) {
+            var player = getPlayerForRead();
+            // TODO: what is the ordering...
+            if (hasBuff(PlayerBuff.WRIST_BLADE)) {
+                dmg += 4;
             }
-            if (enemy.getDebilitate() > 0) {
-                vulnMult = (vulnMult - 1.0) * 2 + 1.0;
+            if (currentlyPlayedCardIdx >= 0 && properties.mysticLighter != null
+                    && properties.mysticLighter.isRelicEnabledInScenario(this)
+                    && properties.cardDict[currentlyPlayedCardIdx].cardType == Card.ATTACK
+                    && properties.cardDict[currentlyPlayedCardIdx].isEnchanted()) {
+                dmg += 9;
             }
-            dmg = dmg * vulnMult;
-        }
-        if (properties.trackingCounterIdx >= 0 && counter[properties.trackingCounterIdx] > 0 && enemy.getWeak() > 0) {
-            dmg *= 1.5;
-        }
-        if (player.getWeak() > 0) {
-            dmg = dmg * 0.75;
-        }
-        // Watcher stance damage modifiers
-        if (properties.character == CharacterEnum.WATCHER) {
-            if (stance == Stance.WRATH) {
+            if (properties.strikeDummy != null && properties.strikeDummy.isRelicEnabledInScenario(this) && CardManager.isStrike(damageSource)) {
+                dmg += 3;
+            }
+            if (currentlyPlayedCardIdx >= 0 && properties.cardDict[currentlyPlayedCardIdx] instanceof Card.CardWrapper cw) {
+                if (cw.mod.sharp > 0) dmg += cw.mod.sharp;
+                if (cw.mod.momentumGained > 0) dmg += cw.mod.momentumGained;
+                if (cw.mod.inky) dmg += 2;
+                if (cw.mod.vigorous > 0) dmg += cw.mod.vigorous;
+                if (cw.mod.instinct) dmg *= 2;
+                if (cw.mod.corrupted) dmg *= 1.5;
+            }
+            dmg += player.getStrength();
+            if (hasBuff(PlayerBuff.AKABEKO)) {
+                dmg += 8;
+            }
+            if (properties.miniatureCannon != null && properties.miniatureCannon.isRelicEnabledInScenario(this) && CardManager.isUpgraded(damageSource)) {
+                dmg += 3;
+            }
+            if (properties.strikeDummyQQQ != null && properties.strikeDummyQQQ.isRelicEnabledInScenario(this) && CardManager.isStrike(damageSource)) {
+                dmg += 1;
+            }
+            if (properties.accuracyCounterIdx >= 0 && (damageSource instanceof CardColorless.Shiv || damageSource instanceof CardColorless.ShivP)) {
+                dmg += getCounterForRead()[properties.accuracyCounterIdx];
+            }
+            if (properties.vigorCounterIdx >= 0 && counter[properties.vigorCounterIdx] > 0) {
+                dmg += counter[properties.vigorCounterIdx];
+            }
+            if (enemy.getConqueror() > 0 && (damageSource instanceof CardColorless2.SovereignBlade || damageSource instanceof CardColorless2.SovereignBladeP)) {
                 dmg *= 2;
-            } else if (stance == Stance.DIVINITY) {
+            }
+            if (properties.penNibCounterIdx >= 0 && counter[properties.penNibCounterIdx] == 9) {
+                dmg *= 2;
+            }
+            if (properties.phantasmalKillerCounterIdx >= 0 && (counter[properties.phantasmalKillerCounterIdx] & ((1 << 8) - 1)) > 0) {
+                dmg *= 2;
+            }
+            if (properties.shadowStepCounterIdx >= 0 && (counter[properties.shadowStepCounterIdx] & 0xFF) > 0) {
+                dmg *= 2;
+            }
+            if (properties.gigantificationCounterIdx >= 0 && counter[properties.gigantificationCounterIdx] > 0) {
                 dmg *= 3;
+                getCounterForWrite()[properties.gigantificationCounterIdx]--;
+            }
+            if (properties.lethalityCounterIdx >= 0 && counter[properties.lethalityCounterIdx] > 0 &&
+                    counter[properties.attacksPlayedThisTurnCounterIdx] == 0) {
+                dmg = dmg * (1 + counter[properties.lethalityCounterIdx] / 100.0);
+            }
+            if (properties.vitruvianMinion != null && properties.vitruvianMinion.isRelicEnabledInScenario(this) && damageSource.cardName.contains("Minion")) {
+                dmg *= 2;
+            }
+            if (enemy.getDislikeYou() > 0 && damageSource.getBaseCard().entityProperty.canShootArrow) {
+                dmg *= 1 + enemy.getDislikeYou() / 100.0;
+            }
+            if (enemy.getVulnerable() > 0) {
+                double vulnMult = properties.paperPhrog != null && properties.paperPhrog.isRelicEnabledInScenario(this) ? 1.75 : 1.5;
+                if (properties.crueltyCounterIdx >= 0 && counter[properties.crueltyCounterIdx] > 0) {
+                    vulnMult += counter[properties.crueltyCounterIdx] / 100.0;
+                }
+                if (enemy.getDebilitate() > 0) {
+                    vulnMult = (vulnMult - 1.0) * 2 + 1.0;
+                }
+                dmg = dmg * vulnMult;
+            }
+            if (properties.trackingCounterIdx >= 0 && counter[properties.trackingCounterIdx] > 0 && enemy.getWeak() > 0) {
+                dmg *= 1.5;
+            }
+            if (player.getWeak() > 0) {
+                dmg = dmg * 0.75;
+            }
+            // Watcher stance damage modifiers
+            if (properties.character == CharacterEnum.WATCHER) {
+                if (stance == Stance.WRATH) {
+                    dmg *= 2;
+                } else if (stance == Stance.DIVINITY) {
+                    dmg *= 3;
+                }
             }
         }
         if (enemy.isAlive() && enemy.getHealth() > 0) {

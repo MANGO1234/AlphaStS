@@ -93,6 +93,7 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
     protected int powderedDemise;
     protected int beetleJuice;
     protected int conqueror;
+    protected int dislikeYou;
     protected int hitByAttack;
     protected int impaled;
     protected int impaledProgress;
@@ -188,6 +189,7 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         powderedDemise = other.powderedDemise;
         beetleJuice = other.beetleJuice;
         conqueror = other.conqueror;
+        dislikeYou = other.dislikeYou;
         hitByAttack = other.hitByAttack;
         move = other.move;
         lastMove = other.lastMove;
@@ -309,6 +311,10 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         return conqueror;
     }
 
+    public int getDislikeYou() {
+        return dislikeYou;
+    }
+
     public int getDebuffsCount() {
         int count = 0;
         if (strength != 0) count++;
@@ -333,6 +339,7 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         if (powderedDemise > 0) count++;
         if (beetleJuice > 0) count++;
         if (conqueror > 0) count++;
+        if (dislikeYou > 0) count++;
         return count;
     }
 
@@ -430,6 +437,9 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         if (conqueror > 0) {
             str += ", conqueror=" + conqueror;
         }
+        if (dislikeYou > 0) {
+            str += ", dislikeYou=" + dislikeYou;
+        }
         return str + '}';
     }
 
@@ -507,6 +517,9 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         if (conqueror > 0) {
             str += ", conqueror=" + conqueror;
         }
+        if (dislikeYou > 0) {
+            str += ", dislikeYou=" + dislikeYou;
+        }
         return str + '}';
     }
 
@@ -523,10 +536,10 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
                 strength == enemy.strength && vulnerable == enemy.vulnerable && weak == enemy.weak && artifact == enemy.artifact &&
                 poison == enemy.poison && impaled == enemy.impaled && impaledProgress == enemy.impaledProgress && loseStrengthEot == enemy.loseStrengthEot && corpseExplosion == enemy.corpseExplosion &&
                 choke == enemy.choke && lockOn == enemy.lockOn && talkToTheHand == enemy.talkToTheHand && mark == enemy.mark && doom == enemy.doom &&
-                debilitate == enemy.debilitate && sicEm == enemy.sicEm && plating == enemy.plating && conqueror == enemy.conqueror;
+                debilitate == enemy.debilitate && sicEm == enemy.sicEm && plating == enemy.plating && conqueror == enemy.conqueror && dislikeYou == enemy.dislikeYou;
     }
 
     @Override public int hashCode() {
-        return Objects.hash(health, block, strength, vulnerable, weak, artifact, poison, impaled, impaledProgress, doom, debilitate, plating, conqueror, move, lastMove);
+        return Objects.hash(health, block, strength, vulnerable, weak, artifact, poison, impaled, impaledProgress, doom, debilitate, plating, conqueror, dislikeYou, move, lastMove);
     }
 }

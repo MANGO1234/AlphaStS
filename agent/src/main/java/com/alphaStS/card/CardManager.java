@@ -1266,7 +1266,22 @@ public class CardManager {
                 new CardFool.Archery(),
                 new CardFool.BlossomShot(),
                 new CardFool.BlotOutTheSky(),
-                new CardFool.Brace()
+                new CardFool.Brace(),
+                new CardFool.ChoKi(),
+                new CardFool.ChoLimbs(),
+                new CardFool.DislikeYou(),
+                new CardFool.EpicRetrieval(),
+                new CardFool.Growth(),
+                new CardFool.HarmonicShield(),
+                new CardFool.HiddenRoots(),
+                new CardFool.HobblingShot(),
+                new CardFool.KiRest(),
+                new CardFool.LockedIn(),
+                new CardFool.Motif(),
+                new CardFool.PunchOfJoy(),
+                new CardFool.RapidShot(),
+                new CardFool.RhythmStrike(),
+                new CardFool.Rummage()
         ).stream().filter(card -> card.cardType == cardType).toList());
     }
 

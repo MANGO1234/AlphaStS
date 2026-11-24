@@ -159,6 +159,7 @@ public abstract class Enemy extends EnemyReadOnly {
         powderedDemise = 0;
         beetleJuice = 0;
         conqueror = 0;
+        dislikeYou = 0;
     }
 
     public void setMove(int move) {
@@ -188,6 +189,7 @@ public abstract class Enemy extends EnemyReadOnly {
     }
 
     public void endTurn(int turnNum) {
+        dislikeYou = 0;
         if (turnNum > 0 && vulnerable > 0) {
             vulnerable -= 1;
         }
@@ -247,6 +249,7 @@ public abstract class Enemy extends EnemyReadOnly {
         powderedDemise = 0;
         beetleJuice = 0;
         conqueror = 0;
+        dislikeYou = 0;
         move = -1;
         lastMove = -1;
     }
@@ -297,6 +300,7 @@ public abstract class Enemy extends EnemyReadOnly {
         case POWDERED_DEMISE -> this.powderedDemise += n;
         case BEETLE_JUICE -> this.beetleJuice += n;
         case CONQUEROR -> this.conqueror += n;
+        case DISLIKE_YOU -> this.dislikeYou += n;
         }
 
         if (state.properties.sadisticNatureCounterIdx >= 0 && state.getCounterForRead()[state.properties.sadisticNatureCounterIdx] > 0) {
@@ -327,6 +331,7 @@ public abstract class Enemy extends EnemyReadOnly {
         if (source.getPowderedDemise() > 0) applyDebuff(state, DebuffType.POWDERED_DEMISE, source.getPowderedDemise());
         if (source.getBeetleJuice() > 0) applyDebuff(state, DebuffType.BEETLE_JUICE, source.getBeetleJuice());
         if (source.getConqueror() > 0) applyDebuff(state, DebuffType.CONQUEROR, source.getConqueror());
+        if (source.getDislikeYou() > 0) applyDebuff(state, DebuffType.DISLIKE_YOU, source.getDislikeYou());
     }
 
     public void setBlock(int n) {
@@ -601,6 +606,10 @@ public abstract class Enemy extends EnemyReadOnly {
 
         @Override public int getImpaledProgress() {
             return currentEnemy.getImpaledProgress();
+        }
+
+        @Override public int getDislikeYou() {
+            return currentEnemy.getDislikeYou();
         }
 
         @Override public void impale() {

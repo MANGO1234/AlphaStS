@@ -38,4 +38,5 @@ public enum DebuffType {
     POWDERED_DEMISE,
     BEETLE_JUICE,
     CONQUEROR,
+    DISLIKE_YOU,
 }
