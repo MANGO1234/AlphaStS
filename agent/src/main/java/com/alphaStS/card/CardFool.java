@@ -41,17 +41,20 @@ public class CardFool {
         }
     }
 
-    public static class FoolishShot extends _FoolishShotT {
-        public FoolishShot() { super("Foolish Shot", 15); }
-    }
-
-    public static class FoolishShotP extends _FoolishShotT {
-        public FoolishShotP() { super("Foolish Shot+", 20); }
-    }
-
     // Foolish Shot (Basic) - 1 energy, Attack
     //   Effect: Shoot an Arrow to deal 15 damage.
     //   Upgraded Effect: Shoot an Arrow to deal 20 damage.
+    public static class FoolishShot extends _FoolishShotT {
+        public FoolishShot() {
+            super("Foolish Shot", 15);
+        }
+    }
+
+    public static class FoolishShotP extends _FoolishShotT {
+        public FoolishShotP() {
+            super("Foolish Shot+", 20);
+        }
+    }
 
     // **************************************************************************************************
     // ********************************************* Common *********************************************
@@ -88,17 +91,20 @@ public class CardFool {
         }
     }
 
-    public static class ArrowStab extends _ArrowStabT {
-        public ArrowStab() { super("Arrow Stab", 9); }
-    }
-
-    public static class ArrowStabP extends _ArrowStabT {
-        public ArrowStabP() { super("Arrow Stab+", 12); }
-    }
-
     // Arrow Stab (Common) - 1 energy, Attack
     //   Effect: Deal 9 damage. If you have an Arrow, put a card that can Shoot from your Discard Pile into your Hand.
     //   Upgraded Effect: Deal 12 damage. If you have an Arrow, put a card that can Shoot from your Discard Pile into your Hand.
+    public static class ArrowStab extends _ArrowStabT {
+        public ArrowStab() {
+            super("Arrow Stab", 9);
+        }
+    }
+
+    public static class ArrowStabP extends _ArrowStabT {
+        public ArrowStabP() {
+            super("Arrow Stab+", 12);
+        }
+    }
 
     private static abstract class _BowSmackT extends Card {
         _BowSmackT(String name, int damage) {
@@ -118,17 +124,20 @@ public class CardFool {
         }
     }
 
-    public static class BowSmack extends _BowSmackT {
-        public BowSmack() { super("Bow Smack", 8); }
-    }
-
-    public static class BowSmackP extends _BowSmackT {
-        public BowSmackP() { super("Bow Smack+", 11); }
-    }
-
     // Bow Smack (Common) - 1 energy, Attack
     //   Effect: Deal 8 damage. If the enemy is Impaled, gain energy.
     //   Upgraded Effect: Deal 11 damage. If the enemy is Impaled, gain energy.
+    public static class BowSmack extends _BowSmackT {
+        public BowSmack() {
+            super("Bow Smack", 8);
+        }
+    }
+
+    public static class BowSmackP extends _BowSmackT {
+        public BowSmackP() {
+            super("Bow Smack+", 11);
+        }
+    }
 
     private static abstract class _ChoBarbsT extends Card {
         private final int block;
@@ -154,17 +163,20 @@ public class CardFool {
         }
     }
 
-    public static class ChoBarbs extends _ChoBarbsT {
-        public ChoBarbs() { super("Cho Barbs", 7, 3); }
-    }
-
-    public static class ChoBarbsP extends _ChoBarbsT {
-        public ChoBarbsP() { super("Cho Barbs+", 9, 4); }
-    }
-
     // Cho Barbs (Common) - 1 energy, Skill
     //   Effect: Gain 7 Block. Gain 3 Thorns this turn.
     //   Upgraded Effect: Gain 9 Block. Gain 4 Thorns this turn.
+    public static class ChoBarbs extends _ChoBarbsT {
+        public ChoBarbs() {
+            super("Cho Barbs", 7, 3);
+        }
+    }
+
+    public static class ChoBarbsP extends _ChoBarbsT {
+        public ChoBarbsP() {
+            super("Cho Barbs+", 9, 4);
+        }
+    }
 
     private static abstract class _ChoFirmT extends Card {
         private final int block;
@@ -184,17 +196,20 @@ public class CardFool {
         }
     }
 
-    public static class ChoFirm extends _ChoFirmT {
-        public ChoFirm() { super("Cho Firm", 6); }
-    }
-
-    public static class ChoFirmP extends _ChoFirmT {
-        public ChoFirmP() { super("Cho Firm+", 8); }
-    }
-
     // Cho Firm (Common) - 1 energy, Skill
     //   Effect: Gain 6 Block. If you have an Arrow, gain Block an additional time.
     //   Upgraded Effect: Gain 8 Block. If you have an Arrow, gain Block an additional time.
+    public static class ChoFirm extends _ChoFirmT {
+        public ChoFirm() {
+            super("Cho Firm", 6);
+        }
+    }
+
+    public static class ChoFirmP extends _ChoFirmT {
+        public ChoFirmP() {
+            super("Cho Firm+", 8);
+        }
+    }
 
     private static abstract class _ChoReadyT extends Card {
         private final int block;
@@ -215,17 +230,20 @@ public class CardFool {
         }
     }
 
-    public static class ChoReady extends _ChoReadyT {
-        public ChoReady() { super("Cho Ready", 8, 3); }
-    }
-
-    public static class ChoReadyP extends _ChoReadyT {
-        public ChoReadyP() { super("Cho Ready+", 11, 5); }
-    }
-
     // Cho Ready (Common) - 1 energy, Skill
     //   Effect: Gain 8 Block. Gain 3 Aim.
     //   Upgraded Effect: Gain 11 Block. Gain 5 Aim.
+    public static class ChoReady extends _ChoReadyT {
+        public ChoReady() {
+            super("Cho Ready", 8, 3);
+        }
+    }
+
+    public static class ChoReadyP extends _ChoReadyT {
+        public ChoReadyP() {
+            super("Cho Ready+", 11, 5);
+        }
+    }
 
     private static abstract class _DeepStretchT extends Card {
         private final int stretch;
@@ -246,6 +264,9 @@ public class CardFool {
         }
     }
 
+    // Deep Stretch (Common) - 1 energy, Skill
+    //   Effect: Gain 7 Stretch. Draw 1 card.
+    //   Upgraded Effect: Gain 10 Stretch. Draw 1 card.
     public static class DeepStretch extends _DeepStretchT {
         public DeepStretch() {
             super("Deep Stretch", 7);
@@ -257,10 +278,6 @@ public class CardFool {
             super("Deep Stretch+", 10);
         }
     }
-
-    // Deep Stretch (Common) - 1 energy, Skill
-    //   Effect: Gain 7 Stretch. Draw 1 card.
-    //   Upgraded Effect: Gain 10 Stretch. Draw 1 card.
 
     private static abstract class _HeavyShotT extends Card {
         _HeavyShotT(String name, int damage) {
@@ -276,6 +293,9 @@ public class CardFool {
         }
     }
 
+    // Heavy Shot (Common) - 2 energy, Attack
+    //   Effect: Shoot an Arrow to deal 20 damage. Aim affects this card 2 times.
+    //   Upgraded Effect: Shoot an Arrow to deal 25 damage. Aim affects this card 2 times.
     public static class HeavyShot extends _HeavyShotT {
         public HeavyShot() {
             super("Heavy Shot", 20);
@@ -287,10 +307,6 @@ public class CardFool {
             super("Heavy Shot+", 25);
         }
     }
-
-    // Heavy Shot (Common) - 2 energy, Attack
-    //   Effect: Shoot an Arrow to deal 20 damage. Aim affects this card 2 times.
-    //   Upgraded Effect: Shoot an Arrow to deal 25 damage. Aim affects this card 2 times.
 
     private static abstract class _JestT extends Card {
         private final int block;
@@ -311,6 +327,9 @@ public class CardFool {
         }
     }
 
+    // Jest (Common) - 2 energy, Skill
+    //   Effect: Gain 14 Block. Add 1 Sadness into your Hand.
+    //   Upgraded Effect: Gain 18 Block. Add 1 Sadness into your Hand.
     public static class Jest extends _JestT {
         public Jest() {
             super("Jest", 14);
@@ -322,14 +341,6 @@ public class CardFool {
             super("Jest+", 18);
         }
     }
-
-    // Jest (Common) - 2 energy, Skill
-    //   Effect: Gain 14 Block. Add 1 Sadness into your Hand.
-    //   Upgraded Effect: Gain 18 Block. Add 1 Sadness into your Hand.
-
-    // TODO: Ki Chant (Common) - 1 energy, Skill
-    //   Effect: Look at the top 3 cards of your Draw Pile. Choose 1 to add to your Hand and discard the rest.
-    //   Upgraded Effect: Look at the top 4 cards of your Draw Pile. Choose 1 to add to your Hand and discard the rest.
 
     private static abstract class _KiHopT extends Card {
         private final int draw;
@@ -353,6 +364,9 @@ public class CardFool {
         }
     }
 
+    // Ki Hop (Common) - 1 energy, Attack
+    //   Effect: Deal 7 damage. If the enemy is Impaled, draw 2 cards.
+    //   Upgraded Effect: Deal 8 damage. If the enemy is Impaled, draw 3 cards.
     public static class KiHop extends _KiHopT {
         public KiHop() {
             super("Ki Hop", 7, 2);
@@ -364,10 +378,6 @@ public class CardFool {
             super("Ki Hop+", 8, 3);
         }
     }
-
-    // Ki Hop (Common) - 1 energy, Attack
-    //   Effect: Deal 7 damage. If the enemy is Impaled, draw 2 cards.
-    //   Upgraded Effect: Deal 8 damage. If the enemy is Impaled, draw 3 cards.
 
     private static abstract class _KiWhipT extends Card {
         private final int energyNextTurn;
@@ -391,6 +401,9 @@ public class CardFool {
         }
     }
 
+    // Ki Whip (Common) - 1 energy, Attack
+    //   Effect: Deal 5 damage. Next turn, gain 2 energy.
+    //   Upgraded Effect: Deal 6 damage. Next turn, gain 3 energy.
     public static class KiWhip extends _KiWhipT {
         public KiWhip() {
             super("Ki Whip", 5, 2);
@@ -402,10 +415,6 @@ public class CardFool {
             super("Ki Whip+", 6, 3);
         }
     }
-
-    // Ki Whip (Common) - 1 energy, Attack
-    //   Effect: Deal 5 damage. Next turn, gain 2 energy.
-    //   Upgraded Effect: Deal 6 damage. Next turn, gain 3 energy.
 
     private static abstract class _MourningBlowT extends Card {
         _MourningBlowT(String name, int damage) {
@@ -429,6 +438,9 @@ public class CardFool {
         }
     }
 
+    // Mourning Blow (Common) - 0 energy, Attack
+    //   Effect: Deal 10 damage. Transform this into Sadness and return it to your Hand.
+    //   Upgraded Effect: Deal 15 damage. Transform this into Sadness and return it to your Hand.
     public static class MourningBlow extends _MourningBlowT {
         public MourningBlow() {
             super("Mourning Blow", 10);
@@ -440,10 +452,6 @@ public class CardFool {
             super("Mourning Blow+", 15);
         }
     }
-
-    // Mourning Blow (Common) - 0 energy, Attack
-    //   Effect: Deal 10 damage. Transform this into Sadness and return it to your Hand.
-    //   Upgraded Effect: Deal 15 damage. Transform this into Sadness and return it to your Hand.
 
     private static abstract class _NockT extends Card {
         private final int aim;
@@ -460,6 +468,9 @@ public class CardFool {
         }
     }
 
+    // Nock (Common) - 0 energy, Skill
+    //   Effect: Gain 5 Aim.
+    //   Upgraded Effect: Gain 7 Aim.
     public static class Nock extends _NockT {
         public Nock() {
             super("Nock", 5);
@@ -471,10 +482,6 @@ public class CardFool {
             super("Nock+", 7);
         }
     }
-
-    // Nock (Common) - 0 energy, Skill
-    //   Effect: Gain 5 Aim.
-    //   Upgraded Effect: Gain 7 Aim.
 
     private static abstract class _QuickShotT extends Card {
         _QuickShotT(String name, int damage) {
@@ -490,6 +497,9 @@ public class CardFool {
         }
     }
 
+    // Quick Shot (Common) - 0 energy, Attack
+    //   Effect: Shoot an Arrow to deal 10 damage.
+    //   Upgraded Effect: Shoot an Arrow to deal 13 damage.
     public static class QuickShot extends _QuickShotT {
         public QuickShot() {
             super("Quick Shot", 10);
@@ -501,10 +511,6 @@ public class CardFool {
             super("Quick Shot+", 13);
         }
     }
-
-    // Quick Shot (Common) - 0 energy, Attack
-    //   Effect: Shoot an Arrow to deal 10 damage.
-    //   Upgraded Effect: Shoot an Arrow to deal 13 damage.
 
     private static abstract class _RainShotT extends Card {
         _RainShotT(String name, int damage) {
@@ -527,6 +533,9 @@ public class CardFool {
         }
     }
 
+    // Rain Shot (Common) - 1 energy, Attack
+    //   Effect: Shoot an Arrow to deal 12 damage. Damage ALL other enemies equal to the damage dealt.
+    //   Upgraded Effect: Shoot an Arrow to deal 15 damage. Damage ALL other enemies equal to the damage dealt.
     public static class RainShot extends _RainShotT {
         public RainShot() {
             super("Rain Shot", 12);
@@ -538,10 +547,6 @@ public class CardFool {
             super("Rain Shot+", 15);
         }
     }
-
-    // Rain Shot (Common) - 1 energy, Attack
-    //   Effect: Shoot an Arrow to deal 12 damage. Damage ALL other enemies equal to the damage dealt.
-    //   Upgraded Effect: Shoot an Arrow to deal 15 damage. Damage ALL other enemies equal to the damage dealt.
 
     private static abstract class _RecallT extends Card {
         _RecallT(String name, int cost) {
@@ -569,6 +574,9 @@ public class CardFool {
         }
     }
 
+    // Recall (Common) - 1 energy, Skill
+    //   Effect: If the enemy is Impaled, Dislodge and put a card from your Discard Pile on top of your Draw Pile.
+    //   Upgraded Effect (0 energy): If the enemy is Impaled, Dislodge and put a card from your Discard Pile on top of your Draw Pile.
     public static class Recall extends _RecallT {
         public Recall() {
             super("Recall", 1);
@@ -580,10 +588,6 @@ public class CardFool {
             super("Recall+", 0);
         }
     }
-
-    // Recall (Common) - 1 energy, Skill
-    //   Effect: If the enemy is Impaled, Dislodge and put a card from your Discard Pile on top of your Draw Pile.
-    //   Upgraded Effect (0 energy): If the enemy is Impaled, Dislodge and put a card from your Discard Pile on top of your Draw Pile.
 
     private static abstract class _SorrowfulStrikeT extends Card {
         _SorrowfulStrikeT(String name, int damage) {
@@ -605,6 +609,9 @@ public class CardFool {
         }
     }
 
+    // Sorrowful Strike (Common) - 1 energy, Attack
+    //   Effect: Deal 13 damage. Add 2 Sadness into your Hand.
+    //   Upgraded Effect: Deal 17 damage. Add 2 Sadness into your Hand.
     public static class SorrowfulStrike extends _SorrowfulStrikeT {
         public SorrowfulStrike() {
             super("Sorrowful Strike", 13);
@@ -616,10 +623,6 @@ public class CardFool {
             super("Sorrowful Strike+", 17);
         }
     }
-
-    // Sorrowful Strike (Common) - 1 energy, Attack
-    //   Effect: Deal 13 damage. Add 2 Sadness into your Hand.
-    //   Upgraded Effect: Deal 17 damage. Add 2 Sadness into your Hand.
 
     private static abstract class _WahHammerT extends Card {
         _WahHammerT(String name, int damage) {
@@ -637,6 +640,9 @@ public class CardFool {
         }
     }
 
+    // Wah Hammer (Common) - 1 energy, Attack
+    //   Effect: Deal 9 damage. Deals double damage to Impaled enemies.
+    //   Upgraded Effect: Deal 12 damage. Deals double damage to Impaled enemies.
     public static class WahHammer extends _WahHammerT {
         public WahHammer() {
             super("Wah Hammer", 9);
@@ -648,10 +654,6 @@ public class CardFool {
             super("Wah Hammer+", 12);
         }
     }
-
-    // Wah Hammer (Common) - 1 energy, Attack
-    //   Effect: Deal 9 damage. Deals double damage to Impaled enemies.
-    //   Upgraded Effect: Deal 12 damage. Deals double damage to Impaled enemies.
 
     private static abstract class _WahSweepT extends Card {
         _WahSweepT(String name, int damage) {
@@ -668,6 +670,9 @@ public class CardFool {
         }
     }
 
+    // Wah Sweep (Common) - 1 energy, Attack
+    //   Effect: Deal 8 damage to ALL enemies.
+    //   Upgraded Effect: Deal 11 damage to ALL enemies.
     public static class WahSweep extends _WahSweepT {
         public WahSweep() {
             super("Wah Sweep", 8);
@@ -679,10 +684,6 @@ public class CardFool {
             super("Wah Sweep+", 11);
         }
     }
-
-    // Wah Sweep (Common) - 1 energy, Attack
-    //   Effect: Deal 8 damage to ALL enemies.
-    //   Upgraded Effect: Deal 11 damage to ALL enemies.
 
     private static abstract class _WahTouchT extends Card {
         private final int vulnerable;
@@ -703,6 +704,9 @@ public class CardFool {
         }
     }
 
+    // Wah Touch (Common) - 1 energy, Attack
+    //   Effect: Deal 6 damage. Apply 1 Vulnerable.
+    //   Upgraded Effect: Deal 8 damage. Apply 2 Vulnerable.
     public static class WahTouch extends _WahTouchT {
         public WahTouch() {
             super("Wah Touch", 6, 1);
@@ -714,10 +718,6 @@ public class CardFool {
             super("Wah Touch+", 8, 2);
         }
     }
-
-    // Wah Touch (Common) - 1 energy, Attack
-    //   Effect: Deal 6 damage. Apply 1 Vulnerable.
-    //   Upgraded Effect: Deal 8 damage. Apply 2 Vulnerable.
 
     // **************************************************************************************************
     // ********************************************* Uncommon *******************************************
@@ -757,6 +757,9 @@ public class CardFool {
         }
     }
 
+    // All Is Well (Uncommon) - 1 energy, Power
+    //   Effect: Whenever you create a Sadness, gain 4 Block.
+    //   Upgraded Effect: Whenever you create a Sadness, gain 5 Block.
     public static class AllIsWell extends _AllIsWellT {
         public AllIsWell() {
             super("All Is Well", 4);
@@ -768,10 +771,6 @@ public class CardFool {
             super("All Is Well+", 5);
         }
     }
-
-    // All Is Well (Uncommon) - 1 energy, Power
-    //   Effect: Whenever you create a Sadness, gain 4 Block.
-    //   Upgraded Effect: Whenever you create a Sadness, gain 5 Block.
 
     private static abstract class _AnguishT extends Card {
         _AnguishT(String name, int damage) {
@@ -811,6 +810,9 @@ public class CardFool {
         }
     }
 
+    // Anguish (Uncommon) - 1 energy, Attack
+    //   Effect: Deal 6 damage. Deals 6 additional damage for each Sadness you have created this combat.
+    //   Upgraded Effect: Deal 7 damage. Deals 7 additional damage for each Sadness you have created this combat.
     public static class Anguish extends _AnguishT {
         public Anguish() {
             super("Anguish", 6);
@@ -822,10 +824,6 @@ public class CardFool {
             super("Anguish+", 7);
         }
     }
-
-    // Anguish (Uncommon) - 1 energy, Attack
-    //   Effect: Deal 6 damage. Deals 6 additional damage for each Sadness you have created this combat.
-    //   Upgraded Effect: Deal 7 damage. Deals 7 additional damage for each Sadness you have created this combat.
 
     private static abstract class _ArcheryT extends Card {
         private final int aim;
@@ -860,6 +858,9 @@ public class CardFool {
         }
     }
 
+    // Archery (Uncommon) - 1 energy, Power
+    //   Effect: At the start of your turn, gain 4 Aim.
+    //   Upgraded Effect: At the start of your turn, gain 5 Aim.
     public static class Archery extends _ArcheryT {
         public Archery() {
             super("Archery", 4);
@@ -871,10 +872,6 @@ public class CardFool {
             super("Archery+", 5);
         }
     }
-
-    // Archery (Uncommon) - 1 energy, Power
-    //   Effect: At the start of your turn, gain 4 Aim.
-    //   Upgraded Effect: At the start of your turn, gain 5 Aim.
 
     private static abstract class _BlossomShotT extends Card {
         _BlossomShotT(String name, int damage) {
@@ -897,6 +894,9 @@ public class CardFool {
         }
     }
 
+    // Blossom Shot (Uncommon) - 2 energy, Attack
+    //   Effect: Shoot an Arrow to deal 11 damage and gain Stretch equal to the damage dealt.
+    //   Upgraded Effect: Shoot an Arrow to deal 14 damage and gain Stretch equal to the damage dealt.
     public static class BlossomShot extends _BlossomShotT {
         public BlossomShot() {
             super("Blossom Shot", 11);
@@ -908,10 +908,6 @@ public class CardFool {
             super("Blossom Shot+", 14);
         }
     }
-
-    // Blossom Shot (Uncommon) - 2 energy, Attack
-    //   Effect: Shoot an Arrow to deal 11 damage and gain Stretch equal to the damage dealt.
-    //   Upgraded Effect: Shoot an Arrow to deal 14 damage and gain Stretch equal to the damage dealt.
 
     private static abstract class _BlotOutTheSkyT extends Card {
         _BlotOutTheSkyT(String name, int cost) {
@@ -937,6 +933,9 @@ public class CardFool {
         }
     }
 
+    // Blot out the Sky (Uncommon) - 1 energy, Skill
+    //   Effect: Add a random card that can Shoot into your Hand. It's free to play this turn. Exhaust.
+    //   Upgraded Effect (0 energy): Add a random card that can Shoot into your Hand. It's free to play this turn. Exhaust.
     public static class BlotOutTheSky extends _BlotOutTheSkyT {
         public BlotOutTheSky() {
             super("Blot out the Sky", 1);
@@ -948,10 +947,6 @@ public class CardFool {
             super("Blot out the Sky+", 0);
         }
     }
-
-    // Blot out the Sky (Uncommon) - 1 energy, Skill
-    //   Effect: Add a random card that can Shoot into your Hand. It's free to play this turn. Exhaust.
-    //   Upgraded Effect (0 energy): Add a random card that can Shoot into your Hand. It's free to play this turn. Exhaust.
 
     private static abstract class _BraceT extends Card {
         private final int aim;
@@ -973,6 +968,9 @@ public class CardFool {
         }
     }
 
+    // Brace (Uncommon) - X energy, Skill
+    //   Effect: Gain 8 Aim X times.
+    //   Upgraded Effect: Gain 11 Aim X times.
     public static class Brace extends _BraceT {
         public Brace() {
             super("Brace", 8);
@@ -984,10 +982,6 @@ public class CardFool {
             super("Brace+", 11);
         }
     }
-
-    // Brace (Uncommon) - X energy, Skill
-    //   Effect: Gain 8 Aim X times.
-    //   Upgraded Effect: Gain 11 Aim X times.
 
     private static abstract class _ChoKiT extends Card {
         private final int block;
@@ -1009,6 +1003,9 @@ public class CardFool {
         }
     }
 
+    // Cho Ki (Uncommon) - 1 energy, Skill
+    //   Effect: Gain 8 Block. Regain any spent Stretch.
+    //   Upgraded Effect: Gain 11 Block. Regain any spent Stretch.
     public static class ChoKi extends _ChoKiT {
         public ChoKi() {
             super("Cho Ki", 8);
@@ -1020,10 +1017,6 @@ public class CardFool {
             super("Cho Ki+", 11);
         }
     }
-
-    // Cho Ki (Uncommon) - 1 energy, Skill
-    //   Effect: Gain 8 Block. Regain any spent Stretch.
-    //   Upgraded Effect: Gain 11 Block. Regain any spent Stretch.
 
     private static abstract class _ChoLimbsT extends Card {
         private final int block;
@@ -1045,6 +1038,9 @@ public class CardFool {
         }
     }
 
+    // Cho Limbs (Uncommon) - 2 energy, Skill
+    //   Effect: Gain 5 Block twice. Costs 2 less energy if you have a Wah Melody or Ki Melody.
+    //   Upgraded Effect: Gain 7 Block twice. Costs 2 less energy if you have a Wah Melody or Ki Melody.
     public static class ChoLimbs extends _ChoLimbsT {
         public ChoLimbs() {
             super("Cho Limbs", 5);
@@ -1056,10 +1052,6 @@ public class CardFool {
             super("Cho Limbs+", 7);
         }
     }
-
-    // Cho Limbs (Uncommon) - 2 energy, Skill
-    //   Effect: Gain 5 Block twice. Costs 2 less energy if you have a Wah Melody or Ki Melody.
-    //   Upgraded Effect: Gain 7 Block twice. Costs 2 less energy if you have a Wah Melody or Ki Melody.
 
     // No need to implement Compost: Multiplayer
 
@@ -1084,6 +1076,9 @@ public class CardFool {
         }
     }
 
+    // Dislike You (Uncommon) - 1 energy, Attack
+    //   Effect: Deal 8 damage. The enemy takes 50% additional damage from Shots this turn.
+    //   Upgraded Effect: Deal 9 damage. The enemy takes 75% additional damage from Shots this turn.
     public static class DislikeYou extends _DislikeYouT {
         public DislikeYou() {
             super("Dislike You", 8, 50);
@@ -1095,10 +1090,6 @@ public class CardFool {
             super("Dislike You+", 9, 75);
         }
     }
-
-    // Dislike You (Uncommon) - 1 energy, Attack
-    //   Effect: Deal 8 damage. The enemy takes 50% additional damage from Shots this turn.
-    //   Upgraded Effect: Deal 9 damage. The enemy takes 75% additional damage from Shots this turn.
 
     // No need to implement Enrapture: Multiplayer
 
@@ -1123,6 +1114,9 @@ public class CardFool {
         }
     }
 
+    // Epic Retrieval (Uncommon) - 2 energy, Attack
+    //   Effect: Deal 15 damage. If this Dislodges an Arrow, gain 3 energy.
+    //   Upgraded Effect: Deal 20 damage. If this Dislodges an Arrow, gain 4 energy.
     public static class EpicRetrieval extends _EpicRetrievalT {
         public EpicRetrieval() {
             super("Epic Retrieval", 15, 3);
@@ -1134,10 +1128,6 @@ public class CardFool {
             super("Epic Retrieval+", 20, 4);
         }
     }
-
-    // Epic Retrieval (Uncommon) - 2 energy, Attack
-    //   Effect: Deal 15 damage. If this Dislodges an Arrow, gain 3 energy.
-    //   Upgraded Effect: Deal 20 damage. If this Dislodges an Arrow, gain 4 energy.
 
     private static abstract class _GrowthT extends Card {
         private final int stretchPerCard;
@@ -1166,6 +1156,9 @@ public class CardFool {
         }
     }
 
+    // Growth (Uncommon) - 1 energy, Skill
+    //   Effect: Exhaust ALL Sadness in your Hand. Gain 4 Stretch for each card Exhausted.
+    //   Upgraded Effect: Exhaust ALL Sadness in your Hand. Gain 6 Stretch for each card Exhausted.
     public static class Growth extends _GrowthT {
         public Growth() {
             super("Growth", 4);
@@ -1177,10 +1170,6 @@ public class CardFool {
             super("Growth+", 6);
         }
     }
-
-    // Growth (Uncommon) - 1 energy, Skill
-    //   Effect: Exhaust ALL Sadness in your Hand. Gain 4 Stretch for each card Exhausted.
-    //   Upgraded Effect: Exhaust ALL Sadness in your Hand. Gain 6 Stretch for each card Exhausted.
 
     private static abstract class _HarmonicShieldT extends Card {
         private final int blockPerMelody;
@@ -1200,6 +1189,9 @@ public class CardFool {
         }
     }
 
+    // Harmonic Shield (Uncommon) - 1 energy, Skill
+    //   Effect: Gain 5 Block for each Melody you have.
+    //   Upgraded Effect: Gain 7 Block for each Melody you have.
     public static class HarmonicShield extends _HarmonicShieldT {
         public HarmonicShield() {
             super("Harmonic Shield", 5);
@@ -1211,10 +1203,6 @@ public class CardFool {
             super("Harmonic Shield+", 7);
         }
     }
-
-    // Harmonic Shield (Uncommon) - 1 energy, Skill
-    //   Effect: Gain 5 Block for each Melody you have.
-    //   Upgraded Effect: Gain 7 Block for each Melody you have.
 
     private static abstract class _HiddenRootsT extends Card {
         private final int stretch;
@@ -1250,6 +1238,9 @@ public class CardFool {
         }
     }
 
+    // Hidden Roots (Uncommon) - 1 energy, Power
+    //   Effect: At the start of your turn, gain 3 Stretch.
+    //   Upgraded Effect: At the start of your turn, gain 4 Stretch.
     public static class HiddenRoots extends _HiddenRootsT {
         public HiddenRoots() {
             super("Hidden Roots", 3);
@@ -1261,10 +1252,6 @@ public class CardFool {
             super("Hidden Roots+", 4);
         }
     }
-
-    // Hidden Roots (Uncommon) - 1 energy, Power
-    //   Effect: At the start of your turn, gain 3 Stretch.
-    //   Upgraded Effect: At the start of your turn, gain 4 Stretch.
 
     private static abstract class _HobblingShotT extends Card {
         private final int debuff;
@@ -1287,6 +1274,9 @@ public class CardFool {
         }
     }
 
+    // Hobbling Shot (Uncommon) - 1 energy, Attack
+    //   Effect: Shoot an Arrow to deal 13 damage and apply 1 Weak and Vulnerable.
+    //   Upgraded Effect: Shoot an Arrow to deal 14 damage and apply 2 Weak and Vulnerable.
     public static class HobblingShot extends _HobblingShotT {
         public HobblingShot() {
             super("Hobbling Shot", 13, 1);
@@ -1298,10 +1288,6 @@ public class CardFool {
             super("Hobbling Shot+", 14, 2);
         }
     }
-
-    // Hobbling Shot (Uncommon) - 1 energy, Attack
-    //   Effect: Shoot an Arrow to deal 13 damage and apply 1 Weak and Vulnerable.
-    //   Upgraded Effect: Shoot an Arrow to deal 14 damage and apply 2 Weak and Vulnerable.
 
     private static abstract class _KiRestT extends Card {
         private final int energyNextTurn;
@@ -1327,6 +1313,9 @@ public class CardFool {
         }
     }
 
+    // Ki Rest (Uncommon) - 2 energy, Skill
+    //   Effect: Next turn, gain 5 energy. If you have a Wah Melody or Cho Melody, Retain your Hand this turn.
+    //   Upgraded Effect: Next turn, gain 6 energy. If you have a Wah Melody or Cho Melody, Retain your Hand this turn.
     public static class KiRest extends _KiRestT {
         public KiRest() {
             super("Ki Rest", 5);
@@ -1338,10 +1327,6 @@ public class CardFool {
             super("Ki Rest+", 6);
         }
     }
-
-    // Ki Rest (Uncommon) - 2 energy, Skill
-    //   Effect: Next turn, gain 5 energy. If you have a Wah Melody or Cho Melody, Retain your Hand this turn.
-    //   Upgraded Effect: Next turn, gain 6 energy. If you have a Wah Melody or Cho Melody, Retain your Hand this turn.
 
     private static abstract class _LockedInT extends Card {
         _LockedInT(String name, int cost) {
@@ -1360,6 +1345,9 @@ public class CardFool {
         }
     }
 
+    // Locked In (Uncommon) - 1 energy, Skill
+    //   Effect: Put a card that can Shoot from your Draw Pile into your Hand.
+    //   Upgraded Effect (0 energy): Put a card that can Shoot from your Draw Pile into your Hand.
     public static class LockedIn extends _LockedInT {
         public LockedIn() {
             super("Locked In", 1);
@@ -1371,10 +1359,6 @@ public class CardFool {
             super("Locked In+", 0);
         }
     }
-
-    // Locked In (Uncommon) - 1 energy, Skill
-    //   Effect: Put a card that can Shoot from your Draw Pile into your Hand.
-    //   Upgraded Effect (0 energy): Put a card that can Shoot from your Draw Pile into your Hand.
 
     private static abstract class _MotifT extends Card {
         _MotifT(String name, int cost) {
@@ -1405,6 +1389,9 @@ public class CardFool {
         }
     }
 
+    // Motif (Uncommon) - 2 energy, Power
+    //   Effect: Whenever you gain a Melody, draw 1 card.
+    //   Upgraded Effect (1 energy): Whenever you gain a Melody, draw 1 card.
     public static class Motif extends _MotifT {
         public Motif() {
             super("Motif", 2);
@@ -1416,10 +1403,6 @@ public class CardFool {
             super("Motif+", 1);
         }
     }
-
-    // Motif (Uncommon) - 2 energy, Power
-    //   Effect: Whenever you gain a Melody, draw 1 card.
-    //   Upgraded Effect (1 energy): Whenever you gain a Melody, draw 1 card.
 
     private static abstract class _PunchOfJoyT extends Card {
         _PunchOfJoyT(String name, int damage) {
@@ -1452,6 +1435,9 @@ public class CardFool {
         }
     }
 
+    // Punch of Joy (Uncommon) - 2 energy, Attack
+    //   Effect: Deal 13 damage. Transform 1 random Sadness in your Hand into Joy.
+    //   Upgraded Effect: Deal 17 damage. Transform 1 random Sadness in your Hand into Joy.
     public static class PunchOfJoy extends _PunchOfJoyT {
         public PunchOfJoy() {
             super("Punch of Joy", 13);
@@ -1463,10 +1449,6 @@ public class CardFool {
             super("Punch of Joy+", 17);
         }
     }
-
-    // Punch of Joy (Uncommon) - 2 energy, Attack
-    //   Effect: Deal 13 damage. Transform 1 random Sadness in your Hand into Joy.
-    //   Upgraded Effect: Deal 17 damage. Transform 1 random Sadness in your Hand into Joy.
 
     private static abstract class _RapidShotT extends Card {
         private final int hits;
@@ -1485,6 +1467,9 @@ public class CardFool {
         }
     }
 
+    // Rapid Shot (Uncommon) - 1 energy, Attack
+    //   Effect: Shoot an Arrow to deal 3 damage 3 times.
+    //   Upgraded Effect: Shoot an Arrow to deal 3 damage 4 times.
     public static class RapidShot extends _RapidShotT {
         public RapidShot() {
             super("Rapid Shot", 3);
@@ -1496,10 +1481,6 @@ public class CardFool {
             super("Rapid Shot+", 4);
         }
     }
-
-    // Rapid Shot (Uncommon) - 1 energy, Attack
-    //   Effect: Shoot an Arrow to deal 3 damage 3 times.
-    //   Upgraded Effect: Shoot an Arrow to deal 3 damage 4 times.
 
     private static abstract class _RhythmStrikeT extends Card {
         _RhythmStrikeT(String name, int damage) {
@@ -1521,6 +1502,9 @@ public class CardFool {
         }
     }
 
+    // Rhythm Strike (Uncommon) - 0 energy, Attack
+    //   Effect: Deal 4 damage. Hits an additional time for each Melody you have.
+    //   Upgraded Effect: Deal 5 damage. Hits an additional time for each Melody you have.
     public static class RhythmStrike extends _RhythmStrikeT {
         public RhythmStrike() {
             super("Rhythm Strike", 4);
@@ -1532,10 +1516,6 @@ public class CardFool {
             super("Rhythm Strike+", 5);
         }
     }
-
-    // Rhythm Strike (Uncommon) - 0 energy, Attack
-    //   Effect: Deal 4 damage. Hits an additional time for each Melody you have.
-    //   Upgraded Effect: Deal 5 damage. Hits an additional time for each Melody you have.
 
     private static abstract class _RummageT extends Card {
         private final int draw;
@@ -1556,6 +1536,9 @@ public class CardFool {
         }
     }
 
+    // Rummage (Uncommon) - 1 energy, Skill
+    //   Effect: Draw 3 cards. Add a Sadness into your Hand.
+    //   Upgraded Effect: Draw 4 cards. Add a Sadness into your Hand.
     public static class Rummage extends _RummageT {
         public Rummage() {
             super("Rummage", 3);
@@ -1567,10 +1550,6 @@ public class CardFool {
             super("Rummage+", 4);
         }
     }
-
-    // Rummage (Uncommon) - 1 energy, Skill
-    //   Effect: Draw 3 cards. Add a Sadness into your Hand.
-    //   Upgraded Effect: Draw 4 cards. Add a Sadness into your Hand.
 
     // TODO: Serrated Arrows (Uncommon) - 1 energy, Power
     //   Effect: Impaled enemies take 25% more damage from your Attacks.
