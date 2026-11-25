@@ -264,6 +264,12 @@ public class GameProperties implements Cloneable {
     public int constrictedCounterIdx = -1;
     public int corrosiveWaveCounterIdx = -1;
     public int crueltyCounterIdx = -1;
+    public int encoreCounterIdx = -1;
+    public int explosiveArrowsCounterIdx = -1;
+    public int florescenceCounterIdx = -1;
+    public int honingCounterIdx = -1;
+    public int choChorusCounterIdx = -1;
+    public int kiVerseCounterIdx = -1;
     public int serratedArrowsCounterIdx = -1;
     public int tuneCounterIdx = -1;
     public int tuneZeroCostCounterIdx = -1;

@@ -987,6 +987,22 @@ public class CardUpgrade {
         map_sts2.put(new CardFool.Wrest(), new CardFool.WrestP());
         map_sts2.put(new CardFool.Bounce(), new CardFool.BounceP());
         map_sts2.put(new CardFool.BrightenUp(), new CardFool.BrightenUpP());
+        map_sts2.put(new CardFool.ChoChorus(), new CardFool.ChoChorusP());
+        map_sts2.put(new CardFool.Coda(), new CardFool.CodaP());
+        map_sts2.put(new CardFool.Ecstasy(), new CardFool.EcstasyP());
+        map_sts2.put(new CardFool.Encore(), new CardFool.EncoreP());
+        map_sts2.put(new CardFool.Ennui(), new CardFool.EnnuiP());
+        map_sts2.put(new CardFool.ExplosiveArrows(), new CardFool.ExplosiveArrowsP());
+        map_sts2.put(new CardFool.Florescence(), new CardFool.FlorescenceP());
+        map_sts2.put(new CardFool.Honing(), new CardFool.HoningP());
+        map_sts2.put(new CardFool.KiVerse(), new CardFool.KiVerseP());
+        map_sts2.put(new CardFool.Lullaby(), new CardFool.LullabyP());
+        map_sts2.put(new CardFool.MelodicShot(), new CardFool.MelodicShotP());
+        map_sts2.put(new CardFool.MythicForm(), new CardFool.MythicFormP());
+        map_sts2.put(new CardFool.Nail(), new CardFool.NailP());
+        map_sts2.put(new CardColorless2.Strength(), new CardColorless2.StrengthP());
+        map_sts2.put(new CardColorless2.TheShot(), new CardColorless2.TheShotP());
+        map_sts2.put(new CardColorless2.TheStar(), new CardColorless2.TheStarP());
 
         // map_sts2.put(new CardOther2.Wither(), new CardOther2.WitherP()); // TODO
         downgrade_map_sts2 = new HashMap<>();

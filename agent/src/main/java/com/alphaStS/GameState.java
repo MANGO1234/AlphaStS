@@ -1492,6 +1492,7 @@ public final class GameState implements State {
 
     private boolean isCardPlayBlocked() {
         return (properties.timeEaterCounterIdx >= 0 && counter[properties.timeEaterCounterIdx] >= 12) ||
+            (properties.encoreCounterIdx >= 0 && counter[properties.encoreCounterIdx] >= 2) ||
             (properties.normalityCounterIdx >= 0 && counter[properties.normalityCounterIdx] >= 3 && GameStateUtils.getCardCount(getHandArrForRead(), handArrLen, properties.normalityCardIdx) > 0) ||
             (properties.slothCounterIdx >= 0 && counter[properties.slothCounterIdx] > 0 && properties.cardsPlayedThisTurnCounterIdx >= 0 && counter[properties.cardsPlayedThisTurnCounterIdx] >= 3) ||
             (properties.velvetChokerCounterIdx >= 0 && counter[properties.velvetChokerCounterIdx] >= 6);
@@ -1604,6 +1605,8 @@ public final class GameState implements State {
             return false;
         }
         if (properties.normalityCounterIdx >= 0 && counter[properties.normalityCounterIdx] >= 3 && GameStateUtils.getCardCount(getHandArrForRead(), handArrLen, properties.normalityCardIdx) > 0) {
+            return false;
+        } else if (properties.encoreCounterIdx >= 0 && counter[properties.encoreCounterIdx] >= 2 && actionCtx == GameActionCtx.PLAY_CARD) {
             return false;
         } else if (properties.velvetChokerCounterIdx >= 0 && getCounterForRead()[properties.velvetChokerCounterIdx] >= 6 && actionCtx == GameActionCtx.PLAY_CARD) {
             return false;
@@ -4614,13 +4617,22 @@ public final class GameState implements State {
         }
         getCounterForWrite()[properties.arrowCounterIdx]--;
         enemy.impale();
+        if (properties.explosiveArrowsCounterIdx >= 0 && counter[properties.explosiveArrowsCounterIdx] > 0) {
+            for (Enemy other : getEnemiesForWrite().iterateOverAlive()) {
+                playerDoDamageToEnemy(other, counter[properties.explosiveArrowsCounterIdx], new CardFool.ExplosiveArrows());
+            }
+        }
         int aim = properties.aimCounterIdx >= 0 ? getCounterForRead()[properties.aimCounterIdx] : 0;
         if (properties.aimCounterIdx >= 0) {
             getCounterForWrite()[properties.aimCounterIdx] = 0;
         }
         int damageDealt = 0;
         for (int i = 0; i < hits && enemy.isAlive(); i++) {
-            damageDealt += playerDoDamageToEnemy(enemy, damage + aim * aimMultiplier, source);
+            int shotDamage = damage + aim * aimMultiplier;
+            if (properties.honingCounterIdx >= 0) {
+                shotDamage = (int) (shotDamage * (1 + counter[properties.honingCounterIdx] / 100.0));
+            }
+            damageDealt += playerDoDamageToEnemy(enemy, shotDamage, source);
         }
         for (GameEventHandler handler : properties.onArrowShotHandlers) {
             handler.handle(this);

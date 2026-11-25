@@ -3,6 +3,7 @@ package com.alphaStS.card;
 import com.alphaStS.GameProperties;
 import com.alphaStS.GameState;
 import com.alphaStS.PlayerBuff;
+import com.alphaStS.action.ChoChorusContinueAction;
 import com.alphaStS.enemy.Enemy;
 import com.alphaStS.enums.DebuffType;
 import com.alphaStS.eventHandler.GameEventHandler;
@@ -17,12 +18,32 @@ import java.util.Arrays;
 import java.util.List;
 
 public class CardFool {
+    private static boolean transformRandomSadnessToJoy(GameState state, int joyCardIdx) {
+        int[] sadnessPositions = new int[state.handArrLen];
+        int count = 0;
+        for (int i = 0; i < state.handArrLen; i++) {
+            if (state.properties.cardDict[state.getHandArrForRead()[i]].getBaseCard() instanceof CardOther2.Sadness) {
+                sadnessPositions[count++] = i;
+            }
+        }
+        if (count == 0) return false;
+        state.setIsStochastic();
+        int selected = state.getSearchRandomGen().nextInt(count, RandomGenCtx.RandomCardGen, new Tuple<>(state, sadnessPositions));
+        state.transformCard(state.getHandArrForWrite(), sadnessPositions[selected], state.createCard(joyCardIdx));
+        return true;
+    }
+
     public static boolean hasArrow(GameState state) {
         return state.properties.arrowCounterIdx >= 0 && state.getCounterForRead()[state.properties.arrowCounterIdx] > 0;
     }
 
     public static boolean isChoKi(Card card) {
         return card.getBaseCard() instanceof _ChoKiT;
+    }
+
+    public static boolean isWahOrKi(Card card) {
+        var property = card.getBaseCard().entityProperty;
+        return property.hasPossibleBuff(PlayerBuff.WAH_MELODY) || property.hasPossibleBuff(PlayerBuff.KI_MELODY);
     }
 
     // **************************************************************************************************
@@ -1419,20 +1440,7 @@ public class CardFool {
 
         @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
             state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
-            int[] sadnessPositions = new int[state.handArrLen];
-            int count = 0;
-            for (int i = 0; i < state.handArrLen; i++) {
-                Card card = state.properties.cardDict[state.getHandArrForRead()[i]].getBaseCard();
-                if (card instanceof CardOther2.Sadness) {
-                    sadnessPositions[count++] = i;
-                }
-            }
-            if (count > 0) {
-                state.setIsStochastic();
-                int selected = state.getSearchRandomGen().nextInt(
-                        count, RandomGenCtx.RandomCardGen, new Tuple<>(state, sadnessPositions));
-                state.transformCard(state.getHandArrForWrite(), sadnessPositions[selected], state.createCard(generatedCardIdx));
-            }
+            transformRandomSadnessToJoy(state, generatedCardIdx);
             return GameActionCtx.PLAY_CARD;
         }
     }
@@ -2193,61 +2201,613 @@ public class CardFool {
         public BrightenUpP() { super("Brighten Up+", 3); }
     }
 
-    // TODO: Cho Chorus (Rare) - 3 energy, Skill
+    private static abstract class _ChoChorusT extends Card {
+        private final int block;
+
+        _ChoChorusT(String name, int block) {
+            super(name, Card.SKILL, 3, Card.RARE);
+            this.block = block;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("ChoChorus", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx];
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+
+                @Override public void onRegister(int idx) { state.properties.choChorusCounterIdx = idx; }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainBlock(block);
+            state.getCounterForWrite()[counterIdx] = 1;
+            state.addGameActionToStartOfDeque(new ChoChorusContinueAction());
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Cho Chorus (Rare) - 3 energy, Skill
     //   Effect: Gain 12 Block. Play ALL “Wah” and “Ki” cards in your Hand.
     //   Upgraded Effect: Gain 15 Block. Play ALL “Wah” and “Ki” cards in your Hand.
+    public static class ChoChorus extends _ChoChorusT {
+        public ChoChorus() { super("Cho Chorus", 12); }
+    }
 
-    // TODO: Coda (Rare) - 6 energy, Attack
+    public static class ChoChorusP extends _ChoChorusT {
+        public ChoChorusP() { super("Cho Chorus+", 15); }
+    }
+
+    private static abstract class _CodaT extends Card {
+        _CodaT(String name, int damage) {
+            super(name, Card.ATTACK, 6, Card.RARE);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+        }
+
+        @Override public int energyCost(GameState state) {
+            int melodies = 0;
+            if (state.hasBuff(PlayerBuff.WAH_MELODY)) melodies++;
+            if (state.hasBuff(PlayerBuff.CHO_MELODY)) melodies++;
+            if (state.hasBuff(PlayerBuff.KI_MELODY)) melodies++;
+            return Math.max(0, super.energyCost(state) - 2 * melodies);
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Coda (Rare) - 6 energy, Attack
     //   Effect: Deal 40 damage. Costs 2 less energy for each Melody you have.
     //   Upgraded Effect: Deal 55 damage. Costs 2 less energy for each Melody you have.
+    public static class Coda extends _CodaT {
+        public Coda() { super("Coda", 40); }
+    }
+
+    public static class CodaP extends _CodaT {
+        public CodaP() { super("Coda+", 55); }
+    }
 
     // No need to implement Covering Fire: Multiplayer
 
-    // TODO: Ecstasy (Rare) - 2 energy, Power
+    private static abstract class _EcstasyT extends Card {
+        _EcstasyT(String name, int cost) {
+            super(name, Card.POWER, cost, Card.RARE);
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardColorless2.Joy());
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Ecstasy", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 3.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+            });
+            state.properties.addStartOfTurnHandler("Ecstasy", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    for (int i = 0; i < state.getCounterForRead()[counterIdx]; i++) {
+                        if (!transformRandomSadnessToJoy(state, generatedCardIdx)) break;
+                    }
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx]++;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Ecstasy (Rare) - 2 energy, Power
     //   Effect: At the start of your turn, Transform 1 random Sadness in your Hand into Joy.
     //   Upgraded Effect (1 energy): At the start of your turn, Transform 1 random Sadness in your Hand into Joy.
+    public static class Ecstasy extends _EcstasyT {
+        public Ecstasy() { super("Ecstasy", 2); }
+    }
 
-    // TODO: Encore (Rare) - 0 energy, Skill
+    public static class EcstasyP extends _EcstasyT {
+        public EcstasyP() { super("Ecstasy+", 1); }
+    }
+
+    private static abstract class _EncoreT extends Card {
+        private final int draw;
+
+        _EncoreT(String name, int draw) {
+            super(name, Card.SKILL, 0, Card.RARE);
+            this.draw = draw;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Encore", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 2.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+
+                @Override public void onRegister(int idx) { state.properties.encoreCounterIdx = idx; }
+            });
+            state.properties.addOnCardPlayedHandler("Encore", new GameEventCardHandler() {
+                @Override public void handle(GameState state, int cardIdx, int lastIdx, int energyUsed, int starUsed, Class cloneSource, int cloneParentLocation) {
+                    if (state.getCounterForRead()[counterIdx] == 1
+                            && !(state.properties.cardDict[cardIdx].getBaseCard() instanceof _EncoreT)) {
+                        state.getCounterForWrite()[counterIdx] = 2;
+                    }
+                }
+            });
+            state.properties.addPreEndOfTurnHandler("Encore", new GameEventHandler() {
+                @Override public void handle(GameState state) { state.getCounterForWrite()[counterIdx] = 0; }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.gainEnergy(1);
+            state.draw(draw);
+            state.getCounterForWrite()[counterIdx] = 1;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Encore (Rare) - 0 energy, Skill
     //   Effect: Gain energy. Draw 2 cards. You can only play 1 more card this turn.
     //   Upgraded Effect: Gain energy. Draw 3 cards. You can only play 1 more card this turn.
+    public static class Encore extends _EncoreT {
+        public Encore() { super("Encore", 2); }
+    }
 
-    // TODO: Ennui (Rare) - 1 energy, Power
+    public static class EncoreP extends _EncoreT {
+        public EncoreP() { super("Encore+", 3); }
+    }
+
+    private static abstract class _EnnuiT extends Card {
+        private final int draw;
+
+        _EnnuiT(String name, int draw) {
+            super(name, Card.POWER, 1, Card.RARE);
+            this.draw = draw;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther2.Sadness());
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Ennui", this, 2, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 3.0f;
+                    input[idx + 1] = state.getCounterForRead()[counterIdx + 1] / 6.0f;
+                    return idx + 2;
+                }
+
+                @Override public int getInputLenDelta() { return 2; }
+            });
+            state.properties.addStartOfTurnHandler("Ennui", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    for (int i = 0; i < state.getCounterForRead()[counterIdx]; i++) {
+                        state.addCardToHand(state.createCard(generatedCardIdx));
+                    }
+                    state.draw(state.getCounterForRead()[counterIdx + 1]);
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx]++;
+            state.getCounterForWrite()[counterIdx + 1] += draw;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Ennui (Rare) - 1 energy, Power
     //   Effect: At the start of your turn, add 1 Sadness to your Hand and draw 2 additional cards.
     //   Upgraded Effect: At the start of your turn, add 1 Sadness to your Hand and draw 3 additional cards.
+    public static class Ennui extends _EnnuiT {
+        public Ennui() { super("Ennui", 2); }
+    }
+
+    public static class EnnuiP extends _EnnuiT {
+        public EnnuiP() { super("Ennui+", 3); }
+    }
 
     // No need to implement Ensemble: Multiplayer
 
-    // TODO: Explosive Arrows (Rare) - 1 energy, Power
+    private static abstract class _ExplosiveArrowsT extends Card {
+        private final int damage;
+
+        _ExplosiveArrowsT(String name, int damage) {
+            super(name, Card.POWER, 1, Card.RARE);
+            this.damage = damage;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("ExplosiveArrows", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 8.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+
+                @Override public void onRegister(int idx) { state.properties.explosiveArrowsCounterIdx = idx; }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += damage;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Explosive Arrows (Rare) - 1 energy, Power
     //   Effect: Whenever you Impale an enemy, deal 6 damage to ALL enemies.
     //   Upgraded Effect: Whenever you Impale an enemy, deal 8 damage to ALL enemies.
+    public static class ExplosiveArrows extends _ExplosiveArrowsT {
+        public ExplosiveArrows() { super("Explosive Arrows", 6); }
+    }
 
-    // TODO: Florescence (Rare) - 0 energy, Skill
+    public static class ExplosiveArrowsP extends _ExplosiveArrowsT {
+        public ExplosiveArrowsP() { super("Explosive Arrows+", 8); }
+    }
+
+    private static abstract class _FlorescenceT extends Card {
+        private final boolean upgraded;
+
+        _FlorescenceT(String name, boolean upgraded) {
+            super(name, Card.SKILL, 0, Card.RARE);
+            this.upgraded = upgraded;
+            exhaustWhenPlayed = true;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(upgraded ? new CardColorless2.TheShotP() : new CardColorless2.TheShot());
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Florescence", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 10.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+
+                @Override public void onRegister(int idx) { state.properties.florescenceCounterIdx = idx; }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int exhausted = 0;
+            for (int i = state.deckArrLen - 1; i >= 0; i--) {
+                int cardIdx = state.getDeckArrForRead()[i];
+                if (state.properties.cardDict[cardIdx].getBaseCard().entityProperty.canShootArrow) {
+                    state.removeCardFromDeckByPosition(i);
+                    state.exhaustedCardHandle(cardIdx, false);
+                    exhausted++;
+                }
+            }
+            for (int i = state.discardArrLen - 1; i >= 0; i--) {
+                int cardIdx = state.getDiscardArrForRead()[i];
+                if (state.properties.cardDict[cardIdx].getBaseCard().entityProperty.canShootArrow) {
+                    state.removeCardFromDiscardByPosition(i);
+                    state.exhaustedCardHandle(cardIdx, false);
+                    exhausted++;
+                }
+            }
+            for (int i = state.handArrLen - 1; i >= 0; i--) {
+                int cardIdx = state.getHandArrForRead()[i];
+                if (state.properties.cardDict[cardIdx].getBaseCard().entityProperty.canShootArrow) {
+                    state.exhaustCardFromHandByPosition(i, true);
+                    exhausted++;
+                }
+            }
+            state.getCounterForWrite()[counterIdx] += exhausted;
+            state.addCardToHand(state.createCard(generatedCardIdx));
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Florescence (Rare) - 0 energy, Skill
     //   Effect: Exhaust ALL of your cards that Shoot and create The Shot. Exhaust.
     //   Upgraded Effect: Exhaust ALL of your cards that Shoot and create The Shot+. Exhaust.
+    public static class Florescence extends _FlorescenceT {
+        public Florescence() { super("Florescence", false); }
+    }
 
-    // TODO: Honing (Rare) - 3 energy, Power
+    public static class FlorescenceP extends _FlorescenceT {
+        public FlorescenceP() { super("Florescence+", true); }
+    }
+
+    private static abstract class _HoningT extends Card {
+        _HoningT(String name, int cost) {
+            super(name, Card.POWER, cost, Card.RARE);
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Honing", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 100.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+
+                @Override public void onRegister(int idx) { state.properties.honingCounterIdx = idx; }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += 50;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Honing (Rare) - 3 energy, Power
     //   Effect: Arrows deal 50% additional damage.
     //   Upgraded Effect (2 energy): Arrows deal 50% additional damage.
+    public static class Honing extends _HoningT {
+        public Honing() { super("Honing", 3); }
+    }
 
-    // TODO: Ki Verse (Rare) - 1 energy, Skill
+    public static class HoningP extends _HoningT {
+        public HoningP() { super("Honing+", 2); }
+    }
+
+    private static abstract class _KiVerseT extends Card {
+        private final int copies;
+
+        _KiVerseT(String name, int copies) {
+            super(name, Card.SKILL, 1, Card.RARE);
+            this.copies = copies;
+            entityProperty.addPossibleBuff(PlayerBuff.KI_MELODY);
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("KiVerse", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = (state.getCounterForRead()[counterIdx] & 255) / 2.0f;
+                    input[idx + 1] = (state.getCounterForRead()[counterIdx] & (1 << 8)) != 0 ? 0.5f : 0;
+                    return idx + 2;
+                }
+
+                @Override public int getInputLenDelta() { return 2; }
+
+                @Override public void onRegister(int idx) { state.properties.kiVerseCounterIdx = idx; }
+            });
+            state.properties.addOnCardPlayedHandler("KiVerse", new GameEventCardHandler(GameEventCardHandler.CLONE_CARD_PRIORITY) {
+                @Override public void handle(GameState state, int cardIdx, int lastIdx, int energyUsed, int starUsed, Class cloneSource, int cloneParentLocation) {
+                    if ((state.getCounterForRead()[counterIdx] & 255) == 0
+                            || (!isWahOrKi(state.properties.cardDict[cardIdx])
+                            && !state.properties.cardDict[cardIdx].getBaseCard().entityProperty.hasPossibleBuff(PlayerBuff.CHO_MELODY))) return;
+                    if ((state.getCounterForRead()[counterIdx] & (1 << 9)) != 0) {
+                        state.getCounterForWrite()[counterIdx] ^= 1 << 9;
+                        return;
+                    }
+                    if (cloneSource != null && (state.getCounterForRead()[counterIdx] & (1 << 8)) != 0) {
+                        state.getCounterForWrite()[counterIdx] ^= 1 << 8;
+                        return;
+                    }
+                    state.getCounterForWrite()[counterIdx]--;
+                    state.getCounterForWrite()[counterIdx] |= 1 << 8;
+                    state.addGameActionToEndOfDeque(curState -> {
+                        var action = curState.properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][cardIdx];
+                        if (!curState.playCard(action, lastIdx, true, KiVerse.class, false, false, energyUsed, starUsed, cloneParentLocation)) {
+                            curState.getCounterForWrite()[counterIdx] ^= 1 << 8;
+                        }
+                    });
+                }
+            });
+            state.properties.addPreEndOfTurnHandler("KiVerse", new GameEventHandler() {
+                @Override public void handle(GameState state) { state.getCounterForWrite()[counterIdx] = 0; }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            if (state.getCounterForRead()[counterIdx] == 0) {
+                state.getCounterForWrite()[counterIdx] |= 1 << 9;
+            }
+            state.getCounterForWrite()[counterIdx] += copies;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Ki Verse (Rare) - 1 energy, Skill
     //   Effect: The next “Wah”, “Cho”, or “Ki” card you play this turn is played an additional time.
     //   Upgraded Effect: The next 2 “Wah”, “Cho”, or “Ki” card you play this turn is played an additional time.
+    public static class KiVerse extends _KiVerseT {
+        public KiVerse() { super("Ki Verse", 1); }
+    }
 
-    // TODO: Lullaby (Rare) - 0 energy, Power
+    public static class KiVerseP extends _KiVerseT {
+        public KiVerseP() { super("Ki Verse+", 2); }
+    }
+
+    private static abstract class _LullabyT extends Card {
+        _LullabyT(String name, boolean innate) {
+            super(name, Card.POWER, 0, Card.RARE);
+            this.innate = innate;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Lullaby", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 3.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+            });
+            state.properties.addOnMelodyGainHandler("Lullaby", new GameEventMelodyGainHandler() {
+                @Override public void handle(GameState state, PlayerBuff melody) {
+                    if (state.hasBuff(PlayerBuff.WAH_MELODY) && state.hasBuff(PlayerBuff.CHO_MELODY)
+                            && state.hasBuff(PlayerBuff.KI_MELODY)) {
+                        state.playerGainBlock(20 * state.getCounterForRead()[counterIdx]);
+                    }
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx]++;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Lullaby (Rare) - 0 energy, Power
     //   Effect: When you gain every Melody, gain 20 Block.
     //   Upgraded Effect: Innate. When you gain every Melody, gain 20 Block.
+    public static class Lullaby extends _LullabyT {
+        public Lullaby() { super("Lullaby", false); }
+    }
 
-    // TODO: Melodic Shot (Rare) - 1 energy, Attack
+    public static class LullabyP extends _LullabyT {
+        public LullabyP() { super("Lullaby+", true); }
+    }
+
+    private static abstract class _MelodicShotT extends Card {
+        _MelodicShotT(String name, int cost, int damage) {
+            super(name, Card.ATTACK, cost, Card.RARE);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            entityProperty.canShootArrow = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int hits = 1;
+            if (state.hasBuff(PlayerBuff.WAH_MELODY)) hits++;
+            if (state.hasBuff(PlayerBuff.CHO_MELODY)) hits++;
+            if (state.hasBuff(PlayerBuff.KI_MELODY)) hits++;
+            state.shootArrowForDamage(state.getEnemiesForWrite().getForWrite(idx), damage, this, 1, hits);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Melodic Shot (Rare) - 1 energy, Attack
     //   Effect: Shoot an Arrow to deal 12 damage. Hits an additional time for each Melody you have.
     //   Upgraded Effect (0 energy): Shoot an Arrow to deal 13 damage. Hits an additional time for each Melody you have.
+    public static class MelodicShot extends _MelodicShotT {
+        public MelodicShot() { super("Melodic Shot", 1, 12); }
+    }
 
-    // TODO: Mythic Form (Rare) - 3 energy, Power
+    public static class MelodicShotP extends _MelodicShotT {
+        public MelodicShotP() { super("Melodic Shot+", 0, 13); }
+    }
+
+    private static abstract class _MythicFormT extends Card {
+        private final boolean upgraded;
+
+        _MythicFormT(String name, boolean upgraded) {
+            super(name, Card.POWER, 3, Card.RARE);
+            this.upgraded = upgraded;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(
+                    new CardColorless2.TheFool(), new CardColorless2.TheMagician(), new CardColorless2.TheHighPriestess(),
+                    new CardColorless2.TheEmpress(), new CardColorless2.TheEmperor(), new CardColorless2.TheHierophant(),
+                    new CardColorless2.TheLovers(), new CardColorless2.TheChariot(), new CardColorless2.Justice(),
+                    new CardColorless2.TheHermit(), new CardColorless2.WheelOfFortune(), new CardColorless2.Strength(),
+                    new CardColorless2.TheHangedMan(), new CardColorless2.Death(), new CardColorless2.Temperance(),
+                    new CardColorless2.TheDevil(), new CardColorless2.TheTower(), new CardColorless2.TheStar(),
+                    new CardColorless2.TheMoon(), new CardColorless2.TheSun(), new CardColorless2.Judgement(),
+                    new CardColorless2.TheWorld(),
+                    new CardColorless2.TheFoolP(), new CardColorless2.TheMagicianP(), new CardColorless2.TheHighPriestessP(),
+                    new CardColorless2.TheEmpressP(), new CardColorless2.TheEmperorP(), new CardColorless2.TheHierophantP(),
+                    new CardColorless2.TheLoversP(), new CardColorless2.TheChariotP(), new CardColorless2.JusticeP(),
+                    new CardColorless2.TheHermitP(), new CardColorless2.WheelOfFortuneP(), new CardColorless2.StrengthP(),
+                    new CardColorless2.TheHangedManP(), new CardColorless2.DeathP(), new CardColorless2.TemperanceP(),
+                    new CardColorless2.TheDevilP(), new CardColorless2.TheTowerP(), new CardColorless2.TheStarP(),
+                    new CardColorless2.TheMoonP(), new CardColorless2.TheSunP(), new CardColorless2.JudgementP(),
+                    new CardColorless2.TheWorldP());
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("MythicForm", this, 2, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 3.0f;
+                    input[idx + 1] = state.getCounterForRead()[counterIdx + 1] / 3.0f;
+                    return idx + 2;
+                }
+
+                @Override public int getInputLenDelta() { return 2; }
+            });
+            state.properties.addStartOfTurnHandler("MythicForm", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    for (int variant = 0; variant < 2; variant++) {
+                        int count = state.getCounterForRead()[counterIdx + variant];
+                        for (int i = 0; i < count; i++) {
+                            state.setIsStochastic();
+                            int selected = state.getSearchRandomGen().nextInt(22, RandomGenCtx.RandomCardGen,
+                                    new Tuple<>(state, generatedCardIdxes));
+                            state.addCardToHand(state.createCard(generatedCardIdxes[variant * 22 + selected]));
+                        }
+                    }
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx + (upgraded ? 1 : 0)]++;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Mythic Form (Rare) - 3 energy, Power
     //   Effect: At the start of your turn, add a random Tarot card into your Hand.
     //   Upgraded Effect: At the start of your turn, add a random Upgraded Tarot card into your Hand.
+    public static class MythicForm extends _MythicFormT {
+        public MythicForm() { super("Mythic Form", false); }
+    }
 
-    // TODO: Nail (Rare) - 2 energy, Attack
+    public static class MythicFormP extends _MythicFormT {
+        public MythicFormP() { super("Mythic Form+", true); }
+    }
+
+    private static abstract class _NailT extends Card {
+        private final int debuff;
+
+        _NailT(String name, int damage, int debuff) {
+            super(name, Card.ATTACK, 2, Card.RARE);
+            this.damage = damage;
+            this.debuff = debuff;
+            entityProperty.selectEnemy = true;
+            entityProperty.weakEnemy = true;
+            entityProperty.vulnEnemy = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            Enemy enemy = state.getEnemiesForWrite().getForWrite(idx);
+            if (enemy.getImpaled() > 0) {
+                state.playerDoDamageToEnemy(enemy, damage, this);
+                if (enemy.isAlive()) {
+                    enemy.applyDebuff(state, DebuffType.WEAK, debuff);
+                    enemy.applyDebuff(state, DebuffType.VULNERABLE, debuff);
+                }
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Nail (Rare) - 2 energy, Attack
     //   Effect: If the enemy is Impaled, Deal 20 damage and apply 2 Weak and Vulnerable.
     //   Upgraded Effect: If the enemy is Impaled, Deal 25 damage and apply 3 Weak and Vulnerable.
+    public static class Nail extends _NailT {
+        public Nail() { super("Nail", 20, 2); }
+    }
+
+    public static class NailP extends _NailT {
+        public NailP() { super("Nail+", 25, 3); }
+    }
 
     // TODO: Quietus (Rare) - 1 energy, Skill
     //   Effect: This turn, your next Shot deals double damage but the Arrow is destroyed. Exhaust.

@@ -176,6 +176,43 @@ public class FoolCardTest {
         assertEquals(List.of(PlayerBuff.KI_MELODY, PlayerBuff.CHO_MELODY), gainedMelodies);
     }
 
+    @Test
+    public void codaCostTracksCurrentMelodies() {
+        var state = state(new CardFool.Coda());
+        int cardIdx = state.properties.findCardIndex(new CardFool.Coda());
+        assertEquals(6, state.properties.cardDict[cardIdx].energyCost(state));
+
+        state.addBuff(PlayerBuff.WAH_MELODY);
+        state.addBuff(PlayerBuff.KI_MELODY);
+        assertEquals(2, state.properties.cardDict[cardIdx].energyCost(state));
+    }
+
+    @Test
+    public void honingBoostsShotWithoutBoostingRainShotsFollowUpDamage() {
+        var builder = new GameStateBuilder();
+        builder.setCharacter(CharacterEnum.FOOL);
+        builder.setPlayer(new Player(60, 60));
+        builder.addCard(new CardFool.Honing(), 1);
+        builder.addCard(new CardFool.RainShot(), 1);
+        builder.addEnemyEncounter(new EnemyExordium.Cultist(100), new EnemyExordium.Cultist(100));
+        var state = new GameState(builder);
+        int honingIdx = state.properties.findCardIndex(new CardFool.Honing());
+        int rainIdx = state.properties.findCardIndex(new CardFool.RainShot());
+        state.properties.cardDict[honingIdx].play(state, -1, 3, 0);
+
+        state.properties.cardDict[rainIdx].play(state, 0, 1, 0);
+
+        assertEquals(18, 100 - state.getEnemiesForRead().get(0).getHealth());
+        assertEquals(18, 100 - state.getEnemiesForRead().get(1).getHealth());
+    }
+
+    @Test
+    public void mythicFormRegistersBothTarotPools() {
+        var state = state(new CardFool.MythicForm());
+        int cardIdx = state.properties.findCardIndex(new CardFool.MythicForm());
+        assertEquals(44, state.properties.cardDict[cardIdx].generatedCardIdxes.length);
+    }
+
     private void finishCard(GameState state, int cardIdx) {
         for (var handler : state.properties.onCardPlayedHandlers) {
             handler.handle(state, cardIdx, -1, 0, 0, null, 0);

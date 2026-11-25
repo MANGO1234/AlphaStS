@@ -272,6 +272,7 @@ public class CardManager {
             cards.add(new CardColorless2.MinionSacrifice());
             cards.add(new CardColorless2.Soul());
             cards.add(new CardColorless2.Temperance());
+            cards.add(new CardColorless2.Strength());
             cards.add(new CardColorless2.TheChariot());
             cards.add(new CardColorless2.TheDevil());
             cards.add(new CardColorless2.TheEmperor());
@@ -284,6 +285,8 @@ public class CardManager {
             cards.add(new CardColorless2.TheLovers());
             cards.add(new CardColorless2.TheMagician());
             cards.add(new CardColorless2.TheMoon());
+            cards.add(new CardColorless2.TheShot());
+            cards.add(new CardColorless2.TheStar());
             cards.add(new CardColorless2.TheSun());
             cards.add(new CardColorless2.TheTower());
             cards.add(new CardColorless2.TheWorld());
@@ -1297,7 +1300,20 @@ public class CardManager {
                 new CardFool.WhistlingArrows(),
                 new CardFool.Wrest(),
                 new CardFool.Bounce(),
-                new CardFool.BrightenUp()
+                new CardFool.BrightenUp(),
+                new CardFool.ChoChorus(),
+                new CardFool.Coda(),
+                new CardFool.Ecstasy(),
+                new CardFool.Encore(),
+                new CardFool.Ennui(),
+                new CardFool.ExplosiveArrows(),
+                new CardFool.Florescence(),
+                new CardFool.Honing(),
+                new CardFool.KiVerse(),
+                new CardFool.Lullaby(),
+                new CardFool.MelodicShot(),
+                new CardFool.MythicForm(),
+                new CardFool.Nail()
         ).stream().filter(card -> card.cardType == cardType).toList());
     }
 

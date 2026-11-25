@@ -3433,6 +3433,33 @@ public class CardColorless2 {
         }
     }
 
+    private static abstract class _StrengthTarotT extends Card {
+        private final int strength;
+
+        _StrengthTarotT(String name, int strength) {
+            super(name, Card.SKILL, 0, Card.COMMON);
+            this.strength = strength;
+            exhaustWhenPlayed = true;
+            entityProperty.changePlayerStrength = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainStrength(strength);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Strength (Token) - 0 energy, Skill
+    //   Effect: Gain 4 Strength. Exhaust.
+    //   Upgraded Effect: Gain 5 Strength. Exhaust.
+    public static class Strength extends _StrengthTarotT {
+        public Strength() { super("Strength", 4); }
+    }
+
+    public static class StrengthP extends _StrengthTarotT {
+        public StrengthP() { super("Strength+", 5); }
+    }
+
     // Temperance (Token) - 0 energy, Skill
     //   Effect: Gain 30 Block. Exhaust.
     //   Upgraded Effect: Gain 35 Block. Exhaust.
@@ -3911,9 +3938,65 @@ public class CardColorless2 {
         }
     }
 
-    // TODO: The Shot (Token) - 1 energy, Attack
+    private static abstract class _TheShotT extends Card {
+        _TheShotT(String name, int damage) {
+            super(name, Card.ATTACK, 1, Card.COMMON);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            entityProperty.canShootArrow = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int exhausted = state.properties.florescenceCounterIdx >= 0
+                    ? state.getCounterForRead()[state.properties.florescenceCounterIdx] : 0;
+            state.tryShootArrow(state.getEnemiesForWrite().getForWrite(idx), damage * exhausted, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // The Shot (Token) - 1 energy, Attack
     //   Effect: Shoot an Arrow to deal 10 damage for each card Exhausted by Florescence.
     //   Upgraded Effect: Shoot an Arrow to deal 13 damage for each card Exhausted by Florescence.
+    public static class TheShot extends _TheShotT {
+        public TheShot() { super("The Shot", 10); }
+    }
+
+    public static class TheShotP extends _TheShotT {
+        public TheShotP() { super("The Shot+", 13); }
+    }
+
+    private static abstract class _TheStarT extends Card {
+        private final int amount;
+        private final GameProperties.LocalCounterRegistrant drawRegistrant = new GameProperties.LocalCounterRegistrant();
+
+        _TheStarT(String name, int amount) {
+            super(name, Card.SKILL, 0, Card.COMMON);
+            this.amount = amount;
+            exhaustWhenPlayed = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerEnergyNextTurnCounter(state, this);
+            state.properties.registerDrawNextTurnCounter(drawRegistrant);
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += amount;
+            state.getCounterForWrite()[drawRegistrant.getCounterIdx(state.properties)] += amount;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // The Star (Token) - 0 energy, Skill
+    //   Effect: Next turn, gain 3 Energy and draw 3 cards. Exhaust.
+    //   Upgraded Effect: Next turn, gain 4 Energy and draw 4 cards. Exhaust.
+    public static class TheStar extends _TheStarT {
+        public TheStar() { super("The Star", 3); }
+    }
+
+    public static class TheStarP extends _TheStarT {
+        public TheStarP() { super("The Star+", 4); }
+    }
 
     // The Sun (Token) - 0 energy, Skill
     //   Effect: Draw 2 cards. Gain 2 energy. Add a Soot into your Discard Pile. Exhaust.
