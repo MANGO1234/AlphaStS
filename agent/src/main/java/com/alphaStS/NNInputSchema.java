@@ -1603,7 +1603,7 @@ public class NNInputSchema {
         // Enemy Plating (per-enemy)
         allEnemyModules.add(new EnemyInputModule() {
             @Override public int getLength(GameProperties p, EnemyReadOnly enemy) {
-                return enemy.properties.canGainPlating ? 1 : 0;
+                return (enemy.properties.canGainPlating || p.anyEntityProperty.affectEnemyPlating) ? 1 : 0;
             }
             @Override public String getDescription(GameProperties p, EnemyReadOnly enemy) {
                 return "        1 input to keep track of plating\n";

@@ -34,6 +34,7 @@ public class EntityProperty {
     public boolean dislikeYouEnemy;
     public boolean enemySlipperyCanChange;
     public boolean affectEnemyStrength;
+    public boolean affectEnemyPlating;
     public boolean affectEnemyStrengthEot;
     public boolean changeEnergyRefill;
     public boolean selectEnemy;
@@ -93,6 +94,7 @@ public class EntityProperty {
         dislikeYouEnemy |= other.dislikeYouEnemy;
         enemySlipperyCanChange |= other.enemySlipperyCanChange;
         affectEnemyStrength |= other.affectEnemyStrength;
+        affectEnemyPlating |= other.affectEnemyPlating;
         affectEnemyStrengthEot |= other.affectEnemyStrengthEot;
         changeEnergyRefill |= other.changeEnergyRefill;
         selectEnemy |= other.selectEnemy;

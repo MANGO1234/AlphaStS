@@ -188,6 +188,8 @@ public class GameProperties implements Cloneable {
     public int foregoneConclusionCardIdx = -1;
     public int gamblingChipsCardIdx = -1;
     public int knowledgeDemonChoiceCardIdx = -1;
+    public int knowledgeDemonDominionChoiceCardIdx = -1;
+    public Relic2.DreadKnowledgeDemonDominionRelic knowledgeDemonDominion = null;
     public int nilroysCodexHelperCardIdx = -1;
     public int normalityCardIdx = -1;
     public int sovereignBladeCardIdx = -1;

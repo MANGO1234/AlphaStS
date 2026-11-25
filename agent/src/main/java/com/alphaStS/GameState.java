@@ -38,15 +38,16 @@ public final class GameState implements State {
     public static final int V_HEALTH_IDX = 2;
     public static final int V_EXTRA_IDX_START = 3;
 
-    private static final int BEGIN_TURN_STAGE_TOOLBOX_DONE = 1;
     private static final int BEGIN_TURN_STAGE_HEFTY_TABLET_DONE = 2;
-    private static final int BEGIN_TURN_STAGE_FOREGONE_CONCLUSION_DONE = 3;
-    private static final int BEGIN_TURN_STAGE_GAMBLING_CHIPS_DONE = 4;
-    private static final int BEGIN_TURN_STAGE_TOOLS_OF_THE_TRADE_DONE = 5;
-    private static final int BEGIN_TURN_STAGE_FORESIGHT_DONE = 6;
-    private static final int BEGIN_TURN_STAGE_TYRANNY_DONE = 7;
-    private static final int BEGIN_TURN_STAGE_ENTROPY_DONE = 8;
-    private static final int BEGIN_TURN_STAGE_TOASTY_MITTENS_DONE = 9;
+    private static final int BEGIN_TURN_STAGE_KNOWLEDGE_DEMON_DOMINION_DONE = 3;
+    private static final int BEGIN_TURN_STAGE_TOOLBOX_DONE = 4;
+    private static final int BEGIN_TURN_STAGE_FOREGONE_CONCLUSION_DONE = 5;
+    private static final int BEGIN_TURN_STAGE_GAMBLING_CHIPS_DONE = 6;
+    private static final int BEGIN_TURN_STAGE_TOOLS_OF_THE_TRADE_DONE = 7;
+    private static final int BEGIN_TURN_STAGE_FORESIGHT_DONE = 8;
+    private static final int BEGIN_TURN_STAGE_TYRANNY_DONE = 9;
+    private static final int BEGIN_TURN_STAGE_ENTROPY_DONE = 10;
+    private static final int BEGIN_TURN_STAGE_TOASTY_MITTENS_DONE = 11;
 
     private static final int END_TURN_STAGE_WELL_LAID_PLANS_DONE = 1;
     private static final int END_TURN_STAGE_DISCARD_DONE = 2;
@@ -2172,12 +2173,16 @@ public final class GameState implements State {
             triggerOrbsPassiveStartOfTurn();
             removeBuff(PlayerBuff.TAKE_ANOTHER_TURN);
         }
-        if (stage < BEGIN_TURN_STAGE_TOOLBOX_DONE && properties.toolbox != null && turnNum == 0 && properties.toolbox.isRelicEnabledInScenario(this)) {
-            Relic.Toolbox.changeToSelectionCtx(this);
-            return;
-        }
         if (stage < BEGIN_TURN_STAGE_HEFTY_TABLET_DONE && properties.heftyTablet != null && turnNum == 0 && isFirstEncounter() && properties.heftyTablet.isRelicEnabledInScenario(this)) {
             properties.heftyTablet.changeToSelectionCtx(this);
+            return;
+        }
+        if (stage < BEGIN_TURN_STAGE_KNOWLEDGE_DEMON_DOMINION_DONE && properties.knowledgeDemonDominion != null && turnNum == 0 && properties.knowledgeDemonDominion.isRelicEnabledInScenario(this)) {
+            properties.knowledgeDemonDominion.changeToSelectionCtx(this);
+            return;
+        }
+        if (stage < BEGIN_TURN_STAGE_TOOLBOX_DONE && properties.toolbox != null && turnNum == 0 && properties.toolbox.isRelicEnabledInScenario(this)) {
+            Relic.Toolbox.changeToSelectionCtx(this);
             return;
         }
         if (stage < BEGIN_TURN_STAGE_FOREGONE_CONCLUSION_DONE && properties.foregoneConclusionCounterIdx >= 0 && getCounterForRead()[properties.foregoneConclusionCounterIdx] > 0) {
@@ -2305,7 +2310,7 @@ public final class GameState implements State {
 
     private int getBeginTurnStage(GameAction previousAction) {
         if (turnNum == 0 && actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_3 && previousAction == null && currentAction == null) {
-            return 1;
+            return BEGIN_TURN_STAGE_TOOLBOX_DONE;
         }
         GameAction action = previousAction != null ? previousAction : currentAction;
         if (action == null || action.type() != GameActionType.PLAY_CARD) {
@@ -2332,6 +2337,9 @@ public final class GameState implements State {
         }
         if (properties.heftyTablet != null && cardIdx == properties.heftyTablet.selectionCardIdx) {
             return BEGIN_TURN_STAGE_HEFTY_TABLET_DONE;
+        }
+        if (cardIdx == properties.knowledgeDemonDominionChoiceCardIdx) {
+            return BEGIN_TURN_STAGE_KNOWLEDGE_DEMON_DOMINION_DONE;
         }
         if (cardIdx == properties.gamblingChipsCardIdx) {
             return BEGIN_TURN_STAGE_GAMBLING_CHIPS_DONE;
@@ -2759,6 +2767,13 @@ public final class GameState implements State {
                 addCardToDeckNonRandom(action.idx());
                 addCardToDeckNonRandom(properties.heftyTablet.injuryCardIdx);
                 beginTurn(previousAction);
+            } else if (currentAction != null && currentAction.idx() == properties.knowledgeDemonDominionChoiceCardIdx) {
+                var previousAction = currentAction;
+                properties.cardDict[action.idx()].play(this, 0, 0, 0);
+                if (properties.cardDict[action.idx()] instanceof CardOther2.Amnesia) {
+                    gainEnergy(-1);
+                }
+                beginTurn(previousAction);
             } else if (currentAction != null && properties.nilroysCodexHelperCardIdx >= 0 && currentAction.idx() == properties.nilroysCodexHelperCardIdx) {
                 var previousAction = currentAction;
                 addCardToDeckRandom(createCard(action.idx()));
@@ -2935,6 +2950,7 @@ public final class GameState implements State {
             }
             if (a[action].type() != GameActionType.SELECT_CARD_1_OUT_OF_3) {
                 if (currentAction != null && (currentAction.idx() == properties.knowledgeDemonChoiceCardIdx ||
+                        currentAction.idx() == properties.knowledgeDemonDominionChoiceCardIdx ||
                         properties.heftyTablet != null && currentAction.idx() == properties.heftyTablet.selectionCardIdx)) {
                     return false;
                 }

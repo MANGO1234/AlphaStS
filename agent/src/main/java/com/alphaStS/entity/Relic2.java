@@ -2894,6 +2894,120 @@ public class Relic2 {
         }
     }
 
+    // DreadKnowledgeDemonDominionRelic (Special)
+    //   Effect: At the start of combat, choose Sloth or Amnesia as a Dominion Bane.
+    public static class DreadKnowledgeDemonDominionRelic extends Relic {
+        public void changeToSelectionCtx(GameState state) {
+            int slothIdx = state.properties.findCardIndex(new CardOther2.Sloth());
+            int amnesiaIdx = state.properties.findCardIndex(new CardOther2.Amnesia());
+            state.setSelect1OutOf3Idxes(slothIdx, amnesiaIdx, -1);
+            var action = state.properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][state.properties.knowledgeDemonDominionChoiceCardIdx];
+            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_3, action, null);
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.knowledgeDemonDominion = this;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther2.KnowledgeDemonDominionChoice(), new CardOther2.Sloth(), new CardOther2.Amnesia());
+        }
+    }
+
+    // DreadTheInsatiableDominionRelic (Special)
+    //   Effect: At the end of each turn, take 3 damage, increasing by 1 each turn.
+    public static class DreadTheInsatiableDominionRelic extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addEndOfTurnHandler("DreadTheInsatiableDominionRelic", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.doNonAttackDamageToPlayer(state.turnNum + 2, true, DreadTheInsatiableDominionRelic.this);
+                    }
+                }
+            });
+        }
+    }
+
+    // DreadKaiserCrabDominionRelic (Special)
+    //   Effect: All enemies gain 7 Plating.
+    public static class DreadKaiserCrabDominionRelic extends Relic {
+        public DreadKaiserCrabDominionRelic() {
+            entityProperty.affectEnemyPlating = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("DreadKaiserCrabDominionRelic", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                            enemy.gainPlating(7);
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // DreadQueenDominionRelic (Special)
+    //   Effect: At the start of turn 2, gain 3 Weak, Frail, and Vulnerable.
+    public static class DreadQueenDominionRelic extends Relic {
+        public DreadQueenDominionRelic() {
+            entityProperty.changePlayerWeakened = true;
+            entityProperty.changePlayerFrailed = true;
+            entityProperty.changePlayerVulnerable = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfTurnHandler("DreadQueenDominionRelic", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state) && state.turnNum == 2) {
+                        state.getPlayerForWrite().applyDebuff(state, DebuffType.WEAK, 3);
+                        state.getPlayerForWrite().applyDebuff(state, DebuffType.FRAIL, 3);
+                        state.getPlayerForWrite().applyDebuff(state, DebuffType.VULNERABLE, 3);
+                    }
+                }
+            });
+        }
+    }
+
+    // DreadTestSubjectDominionRelic (Special)
+    //   Effect: All enemies gain 3 Strength.
+    public static class DreadTestSubjectDominionRelic extends Relic {
+        public DreadTestSubjectDominionRelic() {
+            entityProperty.affectEnemyStrength = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("DreadTestSubjectDominionRelic", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                            enemy.gainStrength(3);
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // DreadAeonglassDominionRelic (Special)
+    //   Effect: At the start of each turn, add a Wither to the top of your Draw Pile.
+    public static class DreadAeonglassDominionRelic extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfTurnHandler("DreadAeonglassDominionRelic", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.addCardOnTopOfDeck(generatedCardIdx);
+                    }
+                }
+            });
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther2.Wither());
+        }
+    }
+
     // **************************************************************************************************
     // ********************************************* Ironclad *********************************************
     // **************************************************************************************************

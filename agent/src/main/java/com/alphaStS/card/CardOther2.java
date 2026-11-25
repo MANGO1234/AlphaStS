@@ -311,6 +311,20 @@ public class CardOther2 {
         }
     }
 
+    public static class KnowledgeDemonDominionChoice extends Card {
+        public KnowledgeDemonDominionChoice() {
+            super("Knowledge Demon Dominion Choice", Card.STATUS, -1, Card.COMMON);
+        }
+
+        @Override public List<Card> getPossibleSelect1OutOf3Cards(GameProperties gameProperties) {
+            return List.of(new Sloth(), new Amnesia());
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.knowledgeDemonDominionChoiceCardIdx = state.properties.findCardIndex(this);
+        }
+    }
+
     // Wither (Status) - Unplayable, Status
     //   Effect: Unplayable. At the end of your turn, if this is in your Hand, take 3 damage.
     //   Upgraded Effect: Unplayable. At the end of your turn, if this is in your Hand, take 6 damage.
