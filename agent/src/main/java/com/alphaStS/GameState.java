@@ -781,6 +781,7 @@ public final class GameState implements State {
         Collections.sort(properties.endOfTurnHandlers);
         Collections.sort(properties.onBlockHandlers);
         Collections.sort(properties.onMelodyGainHandlers);
+        Collections.sort(properties.onArrowDislodgeHandlers);
         Collections.sort(properties.onShuffleHandlers);
         Collections.sort(properties.onExhaustHandlers);
         Collections.sort(properties.onStanceChangeHandlers);
@@ -4593,6 +4594,7 @@ public final class GameState implements State {
             return -1;
         }
         getCounterForWrite()[properties.arrowCounterIdx]--;
+        enemy.impale();
         int aim = properties.aimCounterIdx >= 0 ? getCounterForRead()[properties.aimCounterIdx] : 0;
         if (properties.aimCounterIdx >= 0) {
             getCounterForWrite()[properties.aimCounterIdx] = 0;
@@ -4601,12 +4603,18 @@ public final class GameState implements State {
         for (int i = 0; i < hits && enemy.isAlive(); i++) {
             damageDealt += playerDoDamageToEnemy(enemy, damage + aim * aimMultiplier, source);
         }
-        if (enemy.isAlive()) {
-            enemy.impale();
-        } else {
-            getCounterForWrite()[properties.arrowCounterIdx]++;
-        }
         return damageDealt;
+    }
+
+    public int dislodgeArrows(Enemy enemy) {
+        int arrows = enemy.dislodgeArrows();
+        for (int i = 0; i < arrows; i++) {
+            getCounterForWrite()[properties.arrowCounterIdx]++;
+            for (GameEventHandler handler : properties.onArrowDislodgeHandlers) {
+                handler.handle(this);
+            }
+        }
+        return arrows;
     }
 
     public int playerDoDamageToEnemy(Enemy enemy, int dmgInt, Card damageSource, boolean returnUnblockedDamage) {
@@ -4712,10 +4720,14 @@ public final class GameState implements State {
             int enemyBlockBefore = enemy.getBlock();
             int dmgDone = enemy.damage(dmg, this);
             if (properties.arrowCounterIdx >= 0) {
-                if (enemy.getHealth() == 0) {
-                    getCounterForWrite()[properties.arrowCounterIdx] += enemy.dislodgeArrows();
-                } else if (enemy.hitImpaled()) {
+                if (enemy.hitImpaled()) {
                     getCounterForWrite()[properties.arrowCounterIdx]++;
+                    for (GameEventHandler handler : properties.onArrowDislodgeHandlers) {
+                        handler.handle(this);
+                    }
+                }
+                if (enemy.getHealth() == 0) {
+                    dislodgeArrows(enemy);
                 }
             }
             if (dmgDone >= 30 && properties.mightyWings != null
@@ -4801,7 +4813,7 @@ public final class GameState implements State {
             }
             if (enemy.getHealth() == 0) {
                 if (properties.arrowCounterIdx >= 0) {
-                    getCounterForWrite()[properties.arrowCounterIdx] += enemy.dislodgeArrows();
+                    dislodgeArrows(enemy);
                 }
                 for (var handler : properties.onEnemyDeathHandlers) {
                     handler.handle(this, enemy, EnemyDeathCause.NORMAL);
@@ -4839,7 +4851,7 @@ public final class GameState implements State {
             enemy.nonAttackDamage(dmg, blockable, this);
             if (enemy.getHealth() == 0) {
                 if (properties.arrowCounterIdx >= 0) {
-                    getCounterForWrite()[properties.arrowCounterIdx] += enemy.dislodgeArrows();
+                    dislodgeArrows(enemy);
                 }
                 for (var handler : properties.onEnemyDeathHandlers) {
                     handler.handle(this, enemy, EnemyDeathCause.NORMAL);
@@ -4898,6 +4910,10 @@ public final class GameState implements State {
         int totalDmgDealt = 0;
         var player = getPlayerForWrite();
         double dmg = calcEnemyDamageModifiers(enemy, dmgInt);
+        if (properties.conductorsBaton != null && properties.conductorsBaton.isRelicEnabledInScenario(this)
+                && hasBuff(PlayerBuff.WAH_MELODY) && hasBuff(PlayerBuff.CHO_MELODY) && hasBuff(PlayerBuff.KI_MELODY)) {
+            dmg *= 0.75;
+        }
         for (int i = 0; i < times; i++) {
             if (!enemy.isAlive() || enemy.getMove() != move) { // dead or interrupted
                 return totalDmgDealt;
@@ -5241,7 +5257,7 @@ public final class GameState implements State {
             var enemy = getEnemiesForWrite().getForWrite(i);
             enemy.setHealth(0);
             if (properties.arrowCounterIdx >= 0) {
-                getCounterForWrite()[properties.arrowCounterIdx] += enemy.dislodgeArrows();
+                dislodgeArrows(enemy);
             }
             adjustEnemiesAlive(-1);
             if (triggerOnDeathHandler) {

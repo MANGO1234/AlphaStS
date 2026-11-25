@@ -4,6 +4,7 @@ import com.alphaStS.card.Card;
 import com.alphaStS.card.CardColorless2;
 import com.alphaStS.card.CardFool;
 import com.alphaStS.enemy.EnemyExordium;
+import com.alphaStS.entity.Relic2;
 import com.alphaStS.enums.CharacterEnum;
 import com.alphaStS.eventHandler.GameEventMelodyGainHandler;
 import com.alphaStS.player.Player;
@@ -112,8 +113,42 @@ public class FoolCardTest {
         state.properties.cardDict[rapidIdx].play(state, 0, 1, 0);
 
         assertEquals(9, healthBefore - enemy.getHealth());
-        assertEquals(1, enemy.getImpaled());
-        assertEquals(0, state.getCounterForRead()[state.properties.arrowCounterIdx]);
+        assertEquals(0, enemy.getImpaled());
+        assertEquals(1, state.getCounterForRead()[state.properties.arrowCounterIdx]);
+    }
+
+    @Test
+    public void twineTriggersWhenRapidShotDislodgesArrow() {
+        var builder = new GameStateBuilder();
+        builder.setCharacter(CharacterEnum.FOOL);
+        builder.setPlayer(new Player(60, 60));
+        builder.addCard(new CardFool.RapidShot(), 1);
+        builder.addRelic(new Relic2.Twine());
+        builder.addEnemyEncounter(new EnemyExordium.Cultist(100));
+        var state = new GameState(builder);
+        int rapidIdx = state.properties.findCardIndex(new CardFool.RapidShot());
+
+        state.properties.cardDict[rapidIdx].play(state, 0, 1, 0);
+
+        assertEquals(4, state.getPlayerForRead().getBlock());
+        assertEquals(1, state.getCounterForRead()[state.properties.arrowCounterIdx]);
+    }
+
+    @Test
+    public void conductorsBatonReducesDamageWithAllMelodies() {
+        var builder = new GameStateBuilder();
+        builder.setCharacter(CharacterEnum.FOOL);
+        builder.setPlayer(new Player(60, 60));
+        builder.addRelic(new Relic2.ConductorsBaton());
+        builder.addEnemyEncounter(new EnemyExordium.Cultist(100));
+        var state = new GameState(builder);
+        state.addBuff(PlayerBuff.WAH_MELODY);
+        state.addBuff(PlayerBuff.CHO_MELODY);
+        state.addBuff(PlayerBuff.KI_MELODY);
+
+        state.enemyDoDamageToPlayer(state.getEnemiesForRead().get(0), 20, 1);
+
+        assertEquals(45, state.getPlayerForRead().getHealth());
     }
 
     @Test

@@ -561,7 +561,7 @@ public class CardFool {
             if (state.actionCtx == GameActionCtx.SELECT_ENEMY) {
                 Enemy enemy = state.getEnemiesForWrite().getForWrite(idx);
                 if (enemy.getImpaled() > 0) {
-                    state.getCounterForWrite()[state.properties.arrowCounterIdx] += enemy.dislodgeArrows();
+                    state.dislodgeArrows(enemy);
                     if (state.discardArrLen > 0) {
                         return GameActionCtx.SELECT_CARD_DISCARD;
                     }

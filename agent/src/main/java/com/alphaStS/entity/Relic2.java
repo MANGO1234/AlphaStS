@@ -3505,31 +3505,158 @@ public class Relic2 {
     // ********************************************* Fool ***********************************************
     // **************************************************************************************************
 
-    // TODO: Bizarre Lamp (Shop)
+    // Bizarre Lamp (Shop)
     //   Effect: At the start of each combat, add a Joy and a Sadness into your Hand.
+    public static class BizarreLamp extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("BizarreLamp", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.addCardToHand(state.createCard(generatedCardIdxes[0]));
+                        state.addCardToHand(state.createCard(generatedCardIdxes[1]));
+                    }
+                }
+            });
+        }
 
-    // TODO: Conductor's Baton (Rare)
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardColorless2.Joy(), new CardOther2.Sadness());
+        }
+    }
+
+    // Conductor's Baton (Rare)
     //   Effect: When you gain every Melody, receive 25% less attack damage until your next turn.
+    public static class ConductorsBaton extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.conductorsBaton = this;
+        }
+    }
 
-    // TODO: Exercise Mat (Common)
+    // Exercise Mat (Common)
     //   Effect: Start each combat with 6 Stretch.
+    public static class ExerciseMat extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerStretchCounter(this);
+            state.properties.addStartOfBattleHandler("ExerciseMat", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.getCounterForWrite()[state.properties.stretchCounterIdx] += 6;
+                    }
+                }
+            });
+        }
+    }
 
-    // TODO: Fertilizer (Rare)
+    // Fertilizer (Rare)
     //   Effect: Whenever you create a Sadness, gain 1 Strength.
+    public static class Fertilizer extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addOnCardCreationHandler("Fertilizer", new OnCardCreationHandler() {
+                @Override public void handle(GameState state, int cardIdx) {
+                    if (isRelicEnabledInScenario(state) && state.properties.cardDict[cardIdx].getBaseCard() instanceof CardOther2.Sadness) {
+                        state.playerGainStrength(1);
+                    }
+                }
+            });
+        }
+    }
 
-    // TODO: Ocarina (Uncommon)
+    // Ocarina (Uncommon)
     //   Effect: At the start of each combat, add a random "Wah", "Cho", or "Ki" card into your Hand.
+    public static class Ocarina extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("Ocarina", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.setIsStochastic();
+                        int r = state.getSearchRandomGen().nextInt(generatedCardIdxes.length, RandomGenCtx.RandomCardGen, new Tuple<>(state, generatedCardIdxes));
+                        state.addCardToHand(state.createCard(generatedCardIdxes[r]));
+                    }
+                }
+            });
+        }
 
-    // TODO: Song Bow (Starter)
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return CardManager.getCharacterCards(properties.character, false).stream()
+                    .filter(card -> card.entityProperty.hasPossibleBuff(PlayerBuff.WAH_MELODY)
+                            || card.entityProperty.hasPossibleBuff(PlayerBuff.CHO_MELODY)
+                            || card.entityProperty.hasPossibleBuff(PlayerBuff.KI_MELODY)).toList();
+        }
+    }
+
+    // Song Bow (Starter)
     //   Effect: Start each combat with 6 Aim.
+    public static class SongBow extends Relic {
+        public SongBow() {
+            entityProperty.canModifyAim = true;
+        }
 
-    // TODO: Storyteller (Starter)
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("SongBow", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.getCounterForWrite()[state.properties.aimCounterIdx] += 6;
+                    }
+                }
+            });
+        }
+    }
+
+    // Storyteller (Starter)
     //   Effect: Start each combat with 12 Aim. At the end of your turn, gain 3 Aim.
+    public static class Storyteller extends Relic {
+        public Storyteller() {
+            entityProperty.canModifyAim = true;
+        }
 
-    // TODO: Twine (Rare)
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("Storyteller", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.getCounterForWrite()[state.properties.aimCounterIdx] += 12;
+                    }
+                }
+            });
+            state.properties.addEndOfTurnHandler("Storyteller", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.getCounterForWrite()[state.properties.aimCounterIdx] += 3;
+                    }
+                }
+            });
+        }
+    }
+
+    // Twine (Rare)
     //   Effect: Whenever you Dislodge an Arrow, gain 4 Block.
+    public static class Twine extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addOnArrowDislodgeHandler("Twine", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.playerGainBlockNotFromCardPlay(4);
+                    }
+                }
+            });
+        }
+    }
 
-    // TODO: Whittling Knife (Rare)
+    // Whittling Knife (Rare)
     //   Effect: Whenever you shuffle your Draw Pile, gain 5 Aim.
+    public static class WhittlingKnife extends Relic {
+        public WhittlingKnife() {
+            entityProperty.canModifyAim = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addOnShuffleHandler("WhittlingKnife", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.getCounterForWrite()[state.properties.aimCounterIdx] += 5;
+                    }
+                }
+            });
+        }
+    }
 
 }

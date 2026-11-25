@@ -6,6 +6,7 @@ import com.alphaStS.PlayerBuff;
 import com.alphaStS.card.Card;
 import com.alphaStS.card.CardColorless2;
 import com.alphaStS.card.CardManager;
+import com.alphaStS.card.CardOther2;
 import com.alphaStS.enums.DebuffType;
 import com.alphaStS.eventHandler.GameEventHandler;
 import com.alphaStS.gameAction.GameActionCtx;
@@ -796,13 +797,71 @@ public class Potion2 {
     // ********************************************* Fool ***********************************************
     // **************************************************************************************************
 
-    // TODO: Bottled Song (Uncommon)
-    //   Effect: Add a random "Wa", "Ki", and "Cho" card into your Hand. They're free to play this turn.
+    // Bottled Song (Uncommon)
+    //   Effect: Add a random "Wah", "Ki", and "Cho" card into your Hand. They're free to play this turn.
+    public static class BottledSong extends Potion {
+        private int[][] melodyCardIdxes;
 
-    // TODO: Crystalline Euphoria (Rare)
+        @Override public GameActionCtx use(GameState state, int idx) {
+            state.setIsStochastic();
+            for (int[] choices : melodyCardIdxes) {
+                int r = state.getSearchRandomGen().nextInt(choices.length, RandomGenCtx.RandomCardGen, new Tuple<>(state, choices));
+                state.addCardToHand(state.createCard(choices[r]));
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties props, List<Card> cards) {
+            return CardManager.getCharacterCardsTmp0Cost(props.character, false).stream()
+                    .filter(card -> isMelodyCard(card)).toList();
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            melodyCardIdxes = new int[3][];
+            PlayerBuff[] melodies = {PlayerBuff.WAH_MELODY, PlayerBuff.KI_MELODY, PlayerBuff.CHO_MELODY};
+            for (int n = 0; n < melodies.length; n++) {
+                PlayerBuff melody = melodies[n];
+                melodyCardIdxes[n] = java.util.Arrays.stream(generatedCardIdxes)
+                        .filter(i -> state.properties.cardDict[i].getBaseCard().entityProperty.hasPossibleBuff(melody)).toArray();
+            }
+        }
+
+        private static boolean isMelodyCard(Card card) {
+            return card.getBaseCard().entityProperty.hasPossibleBuff(PlayerBuff.WAH_MELODY)
+                    || card.getBaseCard().entityProperty.hasPossibleBuff(PlayerBuff.KI_MELODY)
+                    || card.getBaseCard().entityProperty.hasPossibleBuff(PlayerBuff.CHO_MELODY);
+        }
+    }
+
+    // Crystalline Euphoria (Rare)
     //   Effect: Add 3 Joy into your Hand. Fill your Hand with Sadness.
+    public static class CrystallineEuphoria extends Potion {
+        @Override public GameActionCtx use(GameState state, int idx) {
+            for (int i = 0; i < 3; i++) {
+                state.addCardToHand(state.createCard(generatedCardIdxes[0]));
+            }
+            while (state.handArrLen < GameState.HAND_LIMIT) {
+                state.addCardToHand(state.createCard(generatedCardIdxes[1]));
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
 
-    // TODO: Precision Potion (Common)
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties props, List<Card> cards) {
+            return List.of(new CardColorless2.Joy(), new CardOther2.Sadness());
+        }
+    }
+
+    // Precision Potion (Common)
     //   Effect: Gain 21 Aim.
+    public static class PrecisionPotion extends Potion {
+        public PrecisionPotion() {
+            entityProperty.canModifyAim = true;
+        }
+
+        @Override public GameActionCtx use(GameState state, int idx) {
+            state.getCounterForWrite()[state.properties.aimCounterIdx] += 21;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
 
 }

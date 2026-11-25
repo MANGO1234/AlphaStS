@@ -375,6 +375,7 @@ public class GameProperties implements Cloneable {
     public Relic calipers = null;
     public Relic championBelt = null;
     public Relic chemicalX = null;
+    public Relic2.ConductorsBaton conductorsBaton = null;
     public Relic deadBranch = null;
     public Relic diamondDiadem = null;
     public Relic mightyWings = null;
@@ -787,6 +788,7 @@ public class GameProperties implements Cloneable {
     public List<GameEventHandler> onBlockHandlers = new ArrayList<>();
     public List<GameEventMelodyGainHandler> onMelodyGainHandlers = new ArrayList<>();
     public List<GameEventHandler> onShuffleHandlers = new ArrayList<>();
+    public List<GameEventHandler> onArrowDislodgeHandlers = new ArrayList<>();
     public List<GameEventHandler> onStanceChangeHandlers = new ArrayList<>();
     public List<GameEventHandler> onScryHandlers = new ArrayList<>();
     public List<GameEventEnemyHandler> onEnemyDeathHandlers = new ArrayList<>();
@@ -986,6 +988,10 @@ public class GameProperties implements Cloneable {
 
     public void addOnShuffleHandler(String handlerName, GameEventHandler handler) {
         addHandler(handlerName + "OnShuffle", handler, onShuffleHandlers);
+    }
+
+    public void addOnArrowDislodgeHandler(String handlerName, GameEventHandler handler) {
+        addHandler(handlerName + "OnArrowDislodge", handler, onArrowDislodgeHandlers);
     }
 
     public void addOnPotionUseHandler(GameEventHandler handler) {
