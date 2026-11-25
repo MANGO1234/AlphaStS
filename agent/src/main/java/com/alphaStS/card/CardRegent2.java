@@ -1003,8 +1003,8 @@ public class CardRegent2 {
     }
 
     // CHARGE!! (Uncommon) - 1 energy, Skill
-    //   Effect: Choose 2 cards in your Draw Pile to Transform into Minion Dive Bombs.
-    //   Upgraded Effect: Choose 2 cards in your Draw Pile to Transform into Minion Dive Bombs+.
+    //   Effect: Choose 2 cards in your Draw Pile to Transform into Minion Dive Bomb.
+    //   Upgraded Effect: Choose 2 cards in your Draw Pile to Transform into Minion Dive Bomb+.
     public static class Charge extends _ChargeT {
         public Charge() {
             super("CHARGE!!");

@@ -486,7 +486,8 @@ public class CardOther2 {
     }
 
     // Dowsing (Quest) - Unplayable, Quest
-    //   Effect: Unplayable. After entering 4 ? rooms, transforms into Abundance.
+    //   Effect: Unplayable. After entering 4 more? rooms, transforms into Abundance.
+    //   No upgrade.
     public static class Dowsing extends Card {
         public Dowsing() {
             super("Dowsing", Card.CURSE, -1, Card.COMMON);

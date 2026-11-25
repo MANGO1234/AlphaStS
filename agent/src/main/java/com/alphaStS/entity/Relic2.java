@@ -1530,7 +1530,7 @@ public class Relic2 {
     }
 
     // Obsidian Vice (Event)
-    //   Effect: At the end of your turn, deal 1 damage to a random enemy for each card in your Hand
+    //   Effect: At the end of your turn, deal 1 damage to a random enemy for each card in your Hand.
     public static class ObsidianVice extends Relic {
         @Override public void gamePropertiesSetup(GameState state) {
             state.properties.addPreEndOfTurnHandler("ObsidianVice", new GameEventHandler() {

@@ -123,6 +123,9 @@ public class CardFool {
     // Arrow Stab (Common) - 1 energy, Attack
     //   Effect: Deal 9 damage. If you have an Arrow, put a card that can Shoot from your Discard Pile into your Hand.
     //   Upgraded Effect: Deal 12 damage. If you have an Arrow, put a card that can Shoot from your Discard Pile into your Hand.
+    // TODO CHANGED: Arrow Stab (Common) - 2 energy, Attack
+    //   Effect: Deal 13 damage. Gain 6 Aim.
+    //   Upgraded Effect: Deal 15 damage. Gain 8 Aim.
     public static class ArrowStab extends _ArrowStabT {
         public ArrowStab() {
             super("Arrow Stab", 9);
@@ -195,6 +198,9 @@ public class CardFool {
     // Cho Barbs (Common) - 1 energy, Skill
     //   Effect: Gain 7 Block. Gain 3 Thorns this turn.
     //   Upgraded Effect: Gain 9 Block. Gain 4 Thorns this turn.
+    // TODO CHANGED: Cho Barbs (Common) - 1 energy, Skill
+    //   Effect: Gain 8 Block. Gain 2 Thorns this turn.
+    //   Upgraded Effect: Gain 10 Block. Gain 3 Thorns this turn.
     public static class ChoBarbs extends _ChoBarbsT {
         public ChoBarbs() {
             super("Cho Barbs", 7, 3);
@@ -228,6 +234,9 @@ public class CardFool {
     // Cho Firm (Common) - 1 energy, Skill
     //   Effect: Gain 6 Block. If you have an Arrow, gain Block an additional time.
     //   Upgraded Effect: Gain 8 Block. If you have an Arrow, gain Block an additional time.
+    // TODO CHANGED: Cho Firm (Common) - 1 energy, Skill
+    //   Effect: Gain 5 Block. If you have an Arrow, gain Block an additional time.
+    //   Upgraded Effect: Gain 7 Block. If you have an Arrow, gain Block an additional time.
     public static class ChoFirm extends _ChoFirmT {
         public ChoFirm() {
             super("Cho Firm", 6);
@@ -262,6 +271,9 @@ public class CardFool {
     // Cho Ready (Common) - 1 energy, Skill
     //   Effect: Gain 8 Block. Gain 3 Aim.
     //   Upgraded Effect: Gain 11 Block. Gain 5 Aim.
+    // TODO CHANGED: Cho Ready (Common) - 1 energy, Skill
+    //   Effect: Gain 7 Block. Gain 3 Aim.
+    //   Upgraded Effect: Gain 9 Block. Gain 4 Aim.
     public static class ChoReady extends _ChoReadyT {
         public ChoReady() {
             super("Cho Ready", 8, 3);
@@ -325,6 +337,9 @@ public class CardFool {
     // Heavy Shot (Common) - 2 energy, Attack
     //   Effect: Shoot an Arrow to deal 20 damage. Aim affects this card 2 times.
     //   Upgraded Effect: Shoot an Arrow to deal 25 damage. Aim affects this card 2 times.
+    // TODO CHANGED: Heavy Shot (Uncommon) - 2 energy, Attack
+    //   Effect: Shoot an Arrow to deal 16 damage. Aim affects this card 3 times.
+    //   Upgraded Effect: Shoot an Arrow to deal 17 damage. Aim affects this card 4 times.
     public static class HeavyShot extends _HeavyShotT {
         public HeavyShot() {
             super("Heavy Shot", 20);
@@ -359,6 +374,9 @@ public class CardFool {
     // Jest (Common) - 2 energy, Skill
     //   Effect: Gain 14 Block. Add 1 Sadness into your Hand.
     //   Upgraded Effect: Gain 18 Block. Add 1 Sadness into your Hand.
+    // TODO CHANGED: Jest (Common) - 2 energy, Skill
+    //   Effect: Gain 15 Block. Add 1 Sadness into your Hand.
+    //   Upgraded Effect: Gain 19 Block. Add 1 Sadness into your Hand.
     public static class Jest extends _JestT {
         public Jest() {
             super("Jest", 14);
@@ -392,6 +410,10 @@ public class CardFool {
             return GameActionCtx.PLAY_CARD;
         }
     }
+
+    // TODO: Ki Chant (Common) - 1 energy, Skill
+    //   Effect: Look at the top 3 cards of your Draw Pile. Choose 1 to add to your Hand and discard the rest.
+    //   Upgraded Effect: Look at the top 4 cards of your Draw Pile. Choose 1 to add to your Hand and discard the rest.
 
     // Ki Hop (Common) - 1 energy, Attack
     //   Effect: Deal 7 damage. If the enemy is Impaled, draw 2 cards.
@@ -606,6 +628,9 @@ public class CardFool {
     // Recall (Common) - 1 energy, Skill
     //   Effect: If the enemy is Impaled, Dislodge and put a card from your Discard Pile on top of your Draw Pile.
     //   Upgraded Effect (0 energy): If the enemy is Impaled, Dislodge and put a card from your Discard Pile on top of your Draw Pile.
+    // TODO CHANGED: Recall (Common) - 0 energy, Skill
+    //   Effect: Retain. If the enemy is Impaled, Dislodge. Exhaust.
+    //   Upgraded Effect: Retain. If the enemy is Impaled, Dislodge.
     public static class Recall extends _RecallT {
         public Recall() {
             super("Recall", 1);
@@ -641,6 +666,9 @@ public class CardFool {
     // Sorrowful Strike (Common) - 1 energy, Attack
     //   Effect: Deal 13 damage. Add 2 Sadness into your Hand.
     //   Upgraded Effect: Deal 17 damage. Add 2 Sadness into your Hand.
+    // TODO CHANGED: Sorrowful Strike (Common) - 1 energy, Attack
+    //   Effect: Deal 13 damage. Add 1 Sadness into your Hand.
+    //   Upgraded Effect: Deal 17 damage. Add 1 Sadness into your Hand.
     public static class SorrowfulStrike extends _SorrowfulStrikeT {
         public SorrowfulStrike() {
             super("Sorrowful Strike", 13);
@@ -669,9 +697,16 @@ public class CardFool {
         }
     }
 
+    // TODO: Twin Shot (Common) - 1 energy, Attack
+    //   Effect: Shoot an Arrow to deal 7 damage twice.
+    //   Upgraded Effect: Shoot an Arrow to deal 10 damage twice.
+
     // Wah Hammer (Common) - 1 energy, Attack
     //   Effect: Deal 9 damage. Deals double damage to Impaled enemies.
     //   Upgraded Effect: Deal 12 damage. Deals double damage to Impaled enemies.
+    // TODO CHANGED: Wah Hammer (Common) - 1 energy, Attack
+    //   Effect: Deal 9 damage. Deals double damage to Impaled enemies.
+    //   Upgraded Effect: Deal 11 damage. Deals double damage to Impaled enemies.
     public static class WahHammer extends _WahHammerT {
         public WahHammer() {
             super("Wah Hammer", 9);
@@ -789,6 +824,9 @@ public class CardFool {
     // All Is Well (Uncommon) - 1 energy, Power
     //   Effect: Whenever you create a Sadness, gain 4 Block.
     //   Upgraded Effect: Whenever you create a Sadness, gain 5 Block.
+    // TODO CHANGED: All Is Well (Uncommon) - 1 energy, Power
+    //   Effect: Whenever you create a Sadness, gain 4 Block.
+    //   Upgraded Effect: Whenever you create a Sadness, gain 6 Block.
     public static class AllIsWell extends _AllIsWellT {
         public AllIsWell() {
             super("All Is Well", 4);
@@ -890,6 +928,9 @@ public class CardFool {
     // Archery (Uncommon) - 1 energy, Power
     //   Effect: At the start of your turn, gain 4 Aim.
     //   Upgraded Effect: At the start of your turn, gain 5 Aim.
+    // TODO CHANGED: Archery (Rare) - 1 energy, Power
+    //   Effect: At the start of your turn, gain 6 Aim.
+    //   Upgraded Effect: At the start of your turn, gain 8 Aim.
     public static class Archery extends _ArcheryT {
         public Archery() {
             super("Archery", 4);
@@ -1188,6 +1229,9 @@ public class CardFool {
     // Growth (Uncommon) - 1 energy, Skill
     //   Effect: Exhaust ALL Sadness in your Hand. Gain 4 Stretch for each card Exhausted.
     //   Upgraded Effect: Exhaust ALL Sadness in your Hand. Gain 6 Stretch for each card Exhausted.
+    // TODO CHANGED: Growth (Uncommon) - 1 energy, Skill
+    //   Effect: Gain 8 Block. Transform 1 random Sadness in your hand into a copy of this card.
+    //   Upgraded Effect: Gain 11 Block. Transform 1 random Sadness in your hand into a copy of this card.
     public static class Growth extends _GrowthT {
         public Growth() {
             super("Growth", 4);
@@ -1221,6 +1265,9 @@ public class CardFool {
     // Harmonic Shield (Uncommon) - 1 energy, Skill
     //   Effect: Gain 5 Block for each Melody you have.
     //   Upgraded Effect: Gain 7 Block for each Melody you have.
+    // TODO CHANGED: Harmonic Shield (Uncommon) - 1 energy, Skill
+    //   Effect: Gain 4 Block. Gain 4 additional Block for each Melody you have
+    //   Upgraded Effect: Gain 6 Block. Gain 6 additional Block for each Melody you have
     public static class HarmonicShield extends _HarmonicShieldT {
         public HarmonicShield() {
             super("Harmonic Shield", 5);
@@ -1345,6 +1392,9 @@ public class CardFool {
     // Ki Rest (Uncommon) - 2 energy, Skill
     //   Effect: Next turn, gain 5 energy. If you have a Wah Melody or Cho Melody, Retain your Hand this turn.
     //   Upgraded Effect: Next turn, gain 6 energy. If you have a Wah Melody or Cho Melody, Retain your Hand this turn.
+    // TODO CHANGED: Ki Rest (Uncommon) - 2 energy, Skill
+    //   Effect: Next turn, gain 4 energy. If you have a Wah Melody or Cho Melody, Retain your Hand this turn.
+    //   Upgraded Effect: Next turn, gain 5energy. If you have a Wah Melody or Cho Melody, Retain your Hand this turn.
     public static class KiRest extends _KiRestT {
         public KiRest() {
             super("Ki Rest", 5);
@@ -1421,6 +1471,9 @@ public class CardFool {
     // Motif (Uncommon) - 2 energy, Power
     //   Effect: Whenever you gain a Melody, draw 1 card.
     //   Upgraded Effect (1 energy): Whenever you gain a Melody, draw 1 card.
+    // TODO CHANGED: Motif (Rare) - 2 energy, Power
+    //   Effect: Whenever you gain a Melody, draw 1 card.
+    //   Upgraded Effect (1 energy): Whenever you gain a Melody, draw 1 card.
     public static class Motif extends _MotifT {
         public Motif() {
             super("Motif", 2);
@@ -1454,6 +1507,9 @@ public class CardFool {
     // Punch of Joy (Uncommon) - 2 energy, Attack
     //   Effect: Deal 13 damage. Transform 1 random Sadness in your Hand into Joy.
     //   Upgraded Effect: Deal 17 damage. Transform 1 random Sadness in your Hand into Joy.
+    // TODO CHANGED: Punch of Joy (Uncommon) - 2 energy, Attack
+    //   Effect: Deal 14 damage. Transform 1 random Sadness in your Hand into Joy.
+    //   Upgraded Effect: Deal 16 damage. Transform 2 random Sadness in your Hand into Joy.
     public static class PunchOfJoy extends _PunchOfJoyT {
         public PunchOfJoy() {
             super("Punch of Joy", 13);
@@ -1601,6 +1657,9 @@ public class CardFool {
     // Serrated Arrows (Uncommon) - 1 energy, Power
     //   Effect: Impaled enemies take 25% more damage from your Attacks.
     //   Upgraded Effect: Impaled enemies take 50% more damage from your Attacks.
+    // TODO CHANGED: Serrated Arrows (Uncommon) - 1 energy, Power
+    //   Effect: Impaled enemies take 50% more damage from your Attacks.
+    //   Upgraded Effect: Impaled enemies take 75% more damage from your Attacks.
     public static class SerratedArrows extends _SerratedArrowsT {
         public SerratedArrows() { super("Serrated Arrows", 25); }
     }
@@ -1644,6 +1703,9 @@ public class CardFool {
     // Song Path (Uncommon) - 1 energy, Power
     //   Effect: Whenever you gain a Cho Melody, gain 5 Block.
     //   Upgraded Effect: Whenever you gain a Cho Melody, gain 7 Block.
+    // TODO CHANGED: Song Path (Uncommon) - 1 energy, Power
+    //   Effect: Whenever you gain a Cho Melody, gain 4 Block.
+    //   Upgraded Effect: Whenever you gain a Cho Melody, gain 6 Block.
     public static class SongPath extends _SongPathT {
         public SongPath() { super("Song Path", 5); }
     }
@@ -1732,6 +1794,9 @@ public class CardFool {
     // Trick Shot (Uncommon) - 1 energy, Attack
     //   Effect: Shoot an Arrow to deal 12 damage and return this card to your Hand.
     //   Upgraded Effect: Shoot an Arrow to deal 15 damage and return this card to your Hand.
+    // TODO CHANGED: Trick Shot (Uncommon) - 1 energy, Attack
+    //   Effect: Shoot an Arrow to deal 12 damage and draw 2 cards.
+    //   Upgraded Effect: Shoot an Arrow to deal 14 damage and draw 3 cards.
     public static class TrickShot extends _TrickShotT {
         public TrickShot() { super("Trick Shot", 12); }
     }
@@ -1793,6 +1858,9 @@ public class CardFool {
     // Tune (Uncommon) - 2 energy, Power
     //   Effect: At the end of your turn, if you have a Ki Melody, the next card you play costs 0 energy.
     //   Upgraded Effect (1 energy): At the end of your turn, if you have a Ki Melody, the next card you play costs 0 energy.
+    // TODO CHANGED: Tune (Uncommon) - 1 energy, Power
+    //   Effect: Whenever you gain a Ki Melody, Upgrade 1 random card in your Hand.
+    //   Upgraded Effect: Whenever you gain a Ki Melody, Upgrade 2 random cards in your Hand.
     public static class Tune extends _TuneT {
         public Tune() { super("Tune", 2); }
     }
@@ -1822,6 +1890,9 @@ public class CardFool {
     }
 
     // Uproot (Uncommon) - 1 energy, Skill
+    //   Effect: If the enemy is Impaled, Dislodge and apply 3 Vulnerable.
+    //   Upgraded Effect: If the enemy is Impaled, Dislodge and apply 4 Vulnerable.
+    // TODO CHANGED: Uproot (Uncommon) - 0 energy, Skill
     //   Effect: If the enemy is Impaled, Dislodge and apply 3 Vulnerable.
     //   Upgraded Effect: If the enemy is Impaled, Dislodge and apply 4 Vulnerable.
     public static class Uproot extends _UprootT {
@@ -1869,6 +1940,9 @@ public class CardFool {
     // Violent Chord (Uncommon) - 1 energy, Power
     //   Effect: Whenever you gain a Wah Melody, deal 9 damage to ALL enemies.
     //   Upgraded Effect: Whenever you gain a Wah Melody, deal 12 damage to ALL enemies.
+    // TODO CHANGED: Violent Chord (Uncommon) - 1 energy, Power
+    //   Effect: Whenever you gain a Wah Melody, deal 7 damage to ALL enemies.
+    //   Upgraded Effect: Whenever you gain a Wah Melody, deal 9 damage to ALL enemies.
     public static class ViolentChord extends _ViolentChordT {
         public ViolentChord() { super("Violent Chord", 9); }
     }
@@ -1901,6 +1975,9 @@ public class CardFool {
     // Vitriol (Uncommon) - 0 energy, Skill
     //   Effect: Apply 2 Weak. Add a Sadness into your Hand.
     //   Upgraded Effect: Apply 3 Weak. Add a Sadness into your Hand.
+    // TODO CHANGED: Vitriol (Uncommon) - 0 energy, Skill
+    //   Effect: Apply 2 Weak. Add 2 Sadness into your Hand.
+    //   Upgraded Effect: Apply 3 Weak. Add 2 Sadness into your Hand.
     public static class Vitriol extends _VitriolT {
         public Vitriol() { super("Vitriol", 2); }
     }
@@ -1998,6 +2075,9 @@ public class CardFool {
     // Wah Ki (Uncommon) - 1 energy, Attack
     //   Effect: Deal 2 damage 2 times. Next turn, gain energy and draw 1 card.
     //   Upgraded Effect: Deal 4 damage 2 times. Next turn, gain energy and draw 1 card.
+    // TODO CHANGED: Wah Ki (Uncommon) - 1 energy, Attack
+    //   Effect: Deal 3 damage 2 times. Put a card from your Discard Pile on top of your Draw Pile.
+    //   Upgraded Effect: Deal 4 damage 2 times. Put a card from your Discard Pile on top of your Draw Pile.
     public static class WahKi extends _WahKiT {
         public WahKi() { super("Wah Ki", 2); }
     }
@@ -2148,6 +2228,9 @@ public class CardFool {
     // Bounce (Rare) - 1 energy, Skill
     //   Effect: Gain 10 Stretch. At the start of your next turn, return this to your Hand.
     //   Upgraded Effect: Gain 13 Stretch. At the start of your next turn, return this to your Hand.
+    // TODO CHANGED: Bounce (Rare) - 1 energy, Skill
+    //   Effect: Gain 8 Stretch. At the start of your next turn, return this to your Hand.
+    //   Upgraded Effect: Gain 11 Stretch. At the start of your next turn, return this to your Hand.
     public static class Bounce extends _BounceT {
         public Bounce() { super("Bounce", 10); }
 
@@ -2239,6 +2322,9 @@ public class CardFool {
     // Cho Chorus (Rare) - 3 energy, Skill
     //   Effect: Gain 12 Block. Play ALL “Wah” and “Ki” cards in your Hand.
     //   Upgraded Effect: Gain 15 Block. Play ALL “Wah” and “Ki” cards in your Hand.
+    // TODO CHANGED: Cho Chorus (Rare) - 3 energy, Skill
+    //   Effect: Gain 14 Block. Play ALL “Wah” and “Ki” cards in your Hand.
+    //   Upgraded Effect: Gain 18 Block. Play ALL “Wah” and “Ki” cards in your Hand.
     public static class ChoChorus extends _ChoChorusT {
         public ChoChorus() { super("Cho Chorus", 12); }
     }
@@ -2458,6 +2544,9 @@ public class CardFool {
     // Explosive Arrows (Rare) - 1 energy, Power
     //   Effect: Whenever you Impale an enemy, deal 6 damage to ALL enemies.
     //   Upgraded Effect: Whenever you Impale an enemy, deal 8 damage to ALL enemies.
+    // TODO CHANGED: Explosive Arrows (Uncommon) - 1 energy, Power
+    //   Effect: Whenever you Impale an enemy, deal 8 damage to ALL enemies.
+    //   Upgraded Effect: Whenever you Impale an enemy, deal 11 damage to ALL enemies.
     public static class ExplosiveArrows extends _ExplosiveArrowsT {
         public ExplosiveArrows() { super("Explosive Arrows", 6); }
     }
@@ -2526,6 +2615,9 @@ public class CardFool {
     // Florescence (Rare) - 0 energy, Skill
     //   Effect: Exhaust ALL of your cards that Shoot and create The Shot. Exhaust.
     //   Upgraded Effect: Exhaust ALL of your cards that Shoot and create The Shot+. Exhaust.
+    // TODO CHANGED: Florescence (Rare) - 1 energy, Skill
+    //   Effect: Choose a card in your Hand to Transform into The Shot.
+    //   No upgrade.
     public static class Florescence extends _FlorescenceT {
         public Florescence() { super("Florescence", false); }
     }
@@ -2561,6 +2653,9 @@ public class CardFool {
     // Honing (Rare) - 3 energy, Power
     //   Effect: Arrows deal 50% additional damage.
     //   Upgraded Effect (2 energy): Arrows deal 50% additional damage.
+    // TODO CHANGED: Honing (Rare) - 3 energy, Power
+    //   Effect: Arrows deal double damage.
+    //   Upgraded Effect (2 energy): Arrows deal double damage.
     public static class Honing extends _HoningT {
         public Honing() { super("Honing", 3); }
     }
@@ -2630,6 +2725,9 @@ public class CardFool {
     // Ki Verse (Rare) - 1 energy, Skill
     //   Effect: The next “Wah”, “Cho”, or “Ki” card you play this turn is played an additional time.
     //   Upgraded Effect: The next 2 “Wah”, “Cho”, or “Ki” card you play this turn is played an additional time.
+    // TODO CHANGED: Ki Verse (Rare) - 1 energy, Skill
+    //   Effect: The next “Wah” or “Cho” card you play this turn is played an additional time.
+    //   Upgraded Effect: The next 2 “Wah” or “Cho” card you play this turn is played an additional time.
     public static class KiVerse extends _KiVerseT {
         public KiVerse() { super("Ki Verse", 1); }
     }
@@ -2672,6 +2770,9 @@ public class CardFool {
     // Lullaby (Rare) - 0 energy, Power
     //   Effect: When you gain every Melody, gain 20 Block.
     //   Upgraded Effect: Innate. When you gain every Melody, gain 20 Block.
+    // TODO CHANGED: Lullaby (Rare) - 1 energy, Power
+    //   Effect: When you gain every Melody, gain 12 Block.
+    //   Upgraded Effect: When you gain every Melody, gain 16 Block.
     public static class Lullaby extends _LullabyT {
         public Lullaby() { super("Lullaby", false); }
     }
@@ -2701,6 +2802,9 @@ public class CardFool {
     // Melodic Shot (Rare) - 1 energy, Attack
     //   Effect: Shoot an Arrow to deal 12 damage. Hits an additional time for each Melody you have.
     //   Upgraded Effect (0 energy): Shoot an Arrow to deal 13 damage. Hits an additional time for each Melody you have.
+    // TODO CHANGED: Melodic Shot (Rare) - 1 energy, Attack
+    //   Effect: Shoot an Arrow to deal 12 damage. Hits an additional time for each Melody you have.
+    //   Upgraded Effect: Shoot an Arrow to deal 14 damage. Hits an additional time for each Melody you have.
     public static class MelodicShot extends _MelodicShotT {
         public MelodicShot() { super("Melodic Shot", 1, 12); }
     }
@@ -2771,6 +2875,9 @@ public class CardFool {
     // Mythic Form (Rare) - 3 energy, Power
     //   Effect: At the start of your turn, add a random Tarot card into your Hand.
     //   Upgraded Effect: At the start of your turn, add a random Upgraded Tarot card into your Hand.
+    // TODO CHANGED: Mythic Form (Rare) - 3 energy, Power
+    //   Effect: Ethereal. At the start of your turn, add a random Tarot card into your Hand.
+    //   Upgraded Effect: At the start of your turn, add a random Tarot card into your Hand.
     public static class MythicForm extends _MythicFormT {
         public MythicForm() { super("Mythic Form", false); }
     }
@@ -2807,6 +2914,9 @@ public class CardFool {
     // Nail (Rare) - 2 energy, Attack
     //   Effect: If the enemy is Impaled, Deal 20 damage and apply 2 Weak and Vulnerable.
     //   Upgraded Effect: If the enemy is Impaled, Deal 25 damage and apply 3 Weak and Vulnerable.
+    // TODO CHANGED: Nail (Rare) - 2 energy, Attack
+    //   Effect: If the enemy is Impaled, deal 20 damage and apply 2 Weak and Vulnerable.
+    //   Upgraded Effect: If the enemy is Impaled, deal 25 damage and apply 3 Weak and Vulnerable.
     public static class Nail extends _NailT {
         public Nail() { super("Nail", 20, 2); }
     }
@@ -2846,9 +2956,16 @@ public class CardFool {
         }
     }
 
+    // TODO: Optimism (Rare) - 1 energy, Skill
+    //   Effect: Exhaust ALL Sadness in your Hand. Draw 1 card for each card Exhausted. Exhaust.
+    //   Upgraded Effect: Exhaust ALL Sadness in your Hand. Draw 1 card for each card Exhausted.
+
     // Quietus (Rare) - 1 energy, Skill
     //   Effect: This turn, your next Shot deals double damage but the Arrow is destroyed. Exhaust.
     //   Upgraded Effect: This turn, your next Shot deals triple damage but the Arrow is destroyed. Exhaust.
+    // TODO CHANGED: Quietus (Rare) - 1 energy, Skill
+    //   Effect: This turn, your next Shot deals double damage. Exhaust.
+    //   Upgraded Effect: This turn, your next Shot deals triple damage. Exhaust.
     public static class Quietus extends _QuietusT {
         public Quietus() { super("Quietus", 2); }
     }
@@ -2875,6 +2992,9 @@ public class CardFool {
     // Quiver (Rare) - 1 energy, Power
     //   Effect: Gain 1 additional Arrow.
     //   Upgraded Effect: Gain 2 additional Arrows.
+    // TODO CHANGED: Quiver (Uncommon) - 1 energy, Power
+    //   Effect: Gain 1 additional Arrow.
+    //   Upgraded Effect: Innate. Gain 1 additional Arrow.
     public static class Quiver extends _QuiverT {
         public Quiver() { super("Quiver", 1); }
     }
@@ -2906,6 +3026,9 @@ public class CardFool {
     // Repeat Shot (Rare) - X energy, Attack
     //   Effect: Shoot an Arrow to deal 15 damage X times.
     //   Upgraded Effect: Shoot an Arrow to deal 20 damage X times.
+    // TODO CHANGED: Repeat Shot (Rare) - X energy, Attack
+    //   Effect: Shoot an Arrow to deal 13 damage X times.
+    //   Upgraded Effect: Shoot an Arrow to deal 16 damage X times.
     public static class RepeatShot extends _RepeatShotT {
         public RepeatShot() { super("Repeat Shot", 15); }
     }
@@ -2989,6 +3112,9 @@ public class CardFool {
     // Show Off (Rare) - 1 energy, Skill
     //   Effect: Gain 5 Aim. If a non-minion enemy dies this turn, permanently increase this card's Aim by 2. Exhaust.
     //   Upgraded Effect: Gain 5 Aim. If a non-minion enemy dies this turn, permanently increase this card's Aim by 3. Exhaust.
+    // TODO CHANGED: Show Off (Rare) - 0 energy, Skill
+    //   Effect: Gain 5 Aim. If a non-minion enemy dies this turn, permanently increase this card's Aim by 2. Exhaust.
+    //   Upgraded Effect: Gain 5 Aim. If a non-minion enemy dies this turn, permanently increase this card's Aim by 3. Exhaust.
     public static class ShowOff extends _ShowOffT {
         public ShowOff() { this(5, 2); }
 
@@ -3066,6 +3192,9 @@ public class CardFool {
     // Simpleton (Rare) - 2 energy, Power
     //   Effect: At the end of your turn, play the least expensive card in your Hand.
     //   Upgraded Effect (1 energy): At the end of your turn, play the least expensive card in your Hand.
+    // TODO CHANGED: Simpleton (Rare) - 2 energy, Power
+    //   Effect: At the end of your turn, play the least expensive card in your Hand.
+    //   Upgraded Effect: At the end of your turn, play the least 2 expensive cards in your Hand.
     public static class Simpleton extends _SimpletonT {
         public Simpleton() { super("Simpleton", 2); }
     }
@@ -3127,6 +3256,9 @@ public class CardFool {
     // Wah Cho Ki (Rare) - 1 energy, Attack
     //   Effect: Gain 9 Block. Deal 9 damage. Draw 1 card.
     //   Upgraded Effect: Gain 12 Block. Deal 12 damage. Draw 2 cards.
+    // TODO CHANGED: Wah Cho Ki (Rare) - 2 energy, Attack
+    //   Effect: Gain 8 Block. Deal 8 damage. Draw 1 card.
+    //   Upgraded Effect: Gain 10 Block. Deal 10 damage. Draw 2 cards.
     public static class WahChoKi extends _WahChoKiT {
         public WahChoKi() { super("Wah Cho Ki", 9, 1); }
     }
@@ -3168,6 +3300,9 @@ public class CardFool {
     // Wah Symphony (Rare) - 2 energy, Attack
     //   Effect: Deal 6 damage to ALL enemies. Deals 4 additional damage for ALL your cards containing “Wah”, “Cho”, or “Ki”.
     //   Upgraded Effect: Deal 6 damage to ALL enemies. Deals 6 additional damage for ALL your cards containing “Wah”, “Cho”, or “Ki”.
+    // TODO CHANGED: Wah Symphony (Rare) - 2 energy, Attack
+    //   Effect: Deal 6 damage to ALL enemies. Deals 4 additional damage for ALL your cards containing “Cho” or “Ki”.
+    //   Upgraded Effect: Deal 6 damage to ALL enemies. Deals 6 additional damage for ALL your cards containing “Cho” or “Ki”.
     public static class WahSymphony extends _WahSymphonyT {
         public WahSymphony() { super("Wah Symphony", 4); }
     }
@@ -3248,6 +3383,9 @@ public class CardFool {
     // Divine Shot (Ancient) - 0 energy, Attack
     //   Effect: Retain. Shoot an Arrow to deal 40 damage.
     //   Upgraded Effect: Retain. Shoot an Arrow to deal 50 damage.
+    // TODO CHANGED: Divine Shot (Ancient) - 0 energy, Attack
+    //   Effect: Retain. Shoot an Arrow to deal 40 damage..
+    //   Upgraded Effect: Retain. Shoot an Arrow to deal 50 damage..
     public static class DivineShot extends _DivineShotT {
         public DivineShot() { super("Divine Shot", 40); }
     }

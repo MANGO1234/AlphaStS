@@ -1574,6 +1574,9 @@ public class CardColorless2 {
     // My Shinies (Rare) - 1 energy, Attack
     //   Effect: Deal 1 damage for every 20 Gold you have.
     //   Upgraded Effect: Deal 1 damage for every 10 Gold you have.
+    // TODO CHANGED: My Shinies (Rare) - 1 energy, Attack
+    //   Effect: Deal 2 damage. Hits an additional time for every 25 Gold you have.
+    //   Upgraded Effect: Deal 3 damage. Hits an additional time for every 25 Gold you have.
     private static abstract class _MyShiniesT extends Card {
         private final int goldPerDamage;
 
@@ -3026,6 +3029,9 @@ public class CardColorless2 {
     // Death (Token) - 0 energy, Skill
     //   Effect: Apply 75 Doom. Exhaust.
     //   Upgraded Effect: Apply 99 Doom. Exhaust.
+    // TODO CHANGED: Death (Token) - 0 energy, Skill
+    //   Effect: Apply 66 Doom. Exhaust.
+    //   Upgraded Effect: Apply 81 Doom. Exhaust.
     private static abstract class _DeathT extends Card {
         private final int doom;
 
@@ -3463,6 +3469,9 @@ public class CardColorless2 {
     // Temperance (Token) - 0 energy, Skill
     //   Effect: Gain 30 Block. Exhaust.
     //   Upgraded Effect: Gain 35 Block. Exhaust.
+    // TODO CHANGED: Temperance (Token) - 0 energy, Skill
+    //   Effect: Gain 20 Block. Exhaust.
+    //   Upgraded Effect: Gain 25 Block. Exhaust.
     private static abstract class _TemperanceT extends Card {
         private final int block;
 
@@ -3568,6 +3577,9 @@ public class CardColorless2 {
     // The Emperor (Token) - 0 energy, Skill
     //   Effect: Gain 7 energy. Exhaust.
     //   Upgraded Effect: Gain 9 energy. Exhaust.
+    // TODO CHANGED: The Emperor (Token) - 0 energy, Skill
+    //   Effect: Gain 3 energy. Exhaust.
+    //   Upgraded Effect: Gain 4 energy. Exhaust.
     private static abstract class _TheEmperorT extends Card {
         private final int energy;
 
@@ -3695,6 +3707,9 @@ public class CardColorless2 {
     // The Hermit (Token) - 0 energy, Skill
     //   Effect: Discard a card. Draw 2 cards. Discarded Curses are Exhausted. Exhaust.
     //   Upgraded Effect: Discard a card. Draw 3 cards. Discarded Curses are Exhausted. Exhaust.
+    // TODO CHANGED: The Hermit (Token) - 0 energy, Skill
+    //   Effect: Discard a card. Draw 3 cards. Discarded Curses are Exhausted. Exhaust.
+    //   Upgraded Effect: Discard a card. Draw 4 cards. Discarded Curses are Exhausted. Exhaust.
     private static abstract class _TheHermitT extends Card {
         private final int draws;
 
@@ -3737,6 +3752,9 @@ public class CardColorless2 {
     // The Hierophant (Token) - 0 energy, Skill
     //   Effect: Add 3 random Colorless cards into your Hand. They cost 1 less energy this turn. Exhaust.
     //   Upgraded Effect: Add 4 random Colorless cards into your Hand. They cost 1 less energy this turn. Exhaust.
+    // TODO CHANGED: The Hierophant (Token) - 0 energy, Skill
+    //   Effect: Add 3 random Colorless cards into your Hand. Exhaust.
+    //   Upgraded Effect: Add 4 random Colorless cards into your Hand. Exhaust.
     private static abstract class _TheHierophantT extends Card {
         private final int cardsToAdd;
 
@@ -3957,6 +3975,9 @@ public class CardColorless2 {
     // The Shot (Token) - 1 energy, Attack
     //   Effect: Shoot an Arrow to deal 10 damage for each card Exhausted by Florescence.
     //   Upgraded Effect: Shoot an Arrow to deal 13 damage for each card Exhausted by Florescence.
+    // TODO CHANGED: The Shot (Token) - 0 energy, Attack
+    //   Effect: Shoot an Arrow to deal 20 damage. Exhaust.
+    //   Upgraded Effect: Shoot an Arrow to deal 25 damage. Exhaust.
     public static class TheShot extends _TheShotT {
         public TheShot() { super("The Shot", 10); }
     }
@@ -3990,6 +4011,9 @@ public class CardColorless2 {
     // The Star (Token) - 0 energy, Skill
     //   Effect: Next turn, gain 3 Energy and draw 3 cards. Exhaust.
     //   Upgraded Effect: Next turn, gain 4 Energy and draw 4 cards. Exhaust.
+    // TODO CHANGED: The Star (Token) - 0 energy, Skill
+    //   Effect: Next turn, gain 3 energy and draw 3 cards. Exhaust.
+    //   Upgraded Effect: Next turn, gain 4 energy and draw 4 cards. Exhaust.
     public static class TheStar extends _TheStarT {
         public TheStar() { super("The Star", 3); }
     }
@@ -4001,6 +4025,9 @@ public class CardColorless2 {
     // The Sun (Token) - 0 energy, Skill
     //   Effect: Draw 2 cards. Gain 2 energy. Add a Soot into your Discard Pile. Exhaust.
     //   Upgraded Effect: Draw 3 cards. Gain 3 energy. Add a Soot into your Discard Pile. Exhaust.
+    // TODO CHANGED: The Sun (Token) - 0 energy, Skill
+    //   Effect: Draw 2 cards. Gain 2 energy. Add 2 Soot into your Draw Pile. Exhaust.
+    //   Upgraded Effect: Draw 3 cards. Gain 3 energy. Add 2 Soot into your Draw Pile. Exhaust.
     private static abstract class _TheSunT extends Card {
         private final int amount;
 
@@ -4037,6 +4064,9 @@ public class CardColorless2 {
     // The Tower (Token) - 0 energy, Attack
     //   Effect: Deal 2 damage for each floor traveled. Exhaust.
     //   Upgraded Effect: Deal 3 damage for each floor traveled. Exhaust.
+    // TODO CHANGED: The Tower (Token) - 0 energy, Attack
+    //   Effect: Deal 1 damage for each floor traveled. Exhaust.
+    //   Upgraded Effect: Deal 2 damage for each floor traveled. Exhaust.
     private static abstract class _TheTowerT extends Card {
         private final int damagePerFloor;
 
