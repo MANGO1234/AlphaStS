@@ -1528,6 +1528,9 @@ public final class GameState implements State {
             cost -= counter[properties.madScienceCuriousCounterIdx];
             cost = Math.max(0, cost);
         }
+        if (properties.tuneZeroCostCounterIdx >= 0 && counter[properties.tuneZeroCostCounterIdx] > 0 && cost > 0) {
+            cost = 0;
+        }
         return cost;
     }
 
@@ -4619,6 +4622,9 @@ public final class GameState implements State {
         for (int i = 0; i < hits && enemy.isAlive(); i++) {
             damageDealt += playerDoDamageToEnemy(enemy, damage + aim * aimMultiplier, source);
         }
+        for (GameEventHandler handler : properties.onArrowShotHandlers) {
+            handler.handle(this);
+        }
         return damageDealt;
     }
 
@@ -4703,6 +4709,9 @@ public final class GameState implements State {
             }
             if (enemy.getDislikeYou() > 0 && damageSource.getBaseCard().entityProperty.canShootArrow) {
                 dmg *= 1 + enemy.getDislikeYou() / 100.0;
+            }
+            if (enemy.getImpaled() > 0 && damageSource.cardType == Card.ATTACK && properties.serratedArrowsCounterIdx >= 0) {
+                dmg *= 1 + counter[properties.serratedArrowsCounterIdx] / 100.0;
             }
             if (enemy.getVulnerable() > 0) {
                 double vulnMult = properties.paperPhrog != null && properties.paperPhrog.isRelicEnabledInScenario(this) ? 1.75 : 1.5;

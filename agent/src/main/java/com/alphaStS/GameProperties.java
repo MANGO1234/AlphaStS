@@ -264,6 +264,9 @@ public class GameProperties implements Cloneable {
     public int constrictedCounterIdx = -1;
     public int corrosiveWaveCounterIdx = -1;
     public int crueltyCounterIdx = -1;
+    public int serratedArrowsCounterIdx = -1;
+    public int tuneCounterIdx = -1;
+    public int tuneZeroCostCounterIdx = -1;
     public int currentGoldCounterIdx = -1;
     public int currentFloorCounterIdx = -1;
     public int startOfCombatGoldCounterIdx = -1;
@@ -791,6 +794,7 @@ public class GameProperties implements Cloneable {
     public List<GameEventMelodyGainHandler> onMelodyGainHandlers = new ArrayList<>();
     public List<GameEventHandler> onShuffleHandlers = new ArrayList<>();
     public List<GameEventHandler> onArrowDislodgeHandlers = new ArrayList<>();
+    public List<GameEventHandler> onArrowShotHandlers = new ArrayList<>();
     public List<GameEventHandler> onStanceChangeHandlers = new ArrayList<>();
     public List<GameEventHandler> onScryHandlers = new ArrayList<>();
     public List<GameEventEnemyHandler> onEnemyDeathHandlers = new ArrayList<>();
@@ -994,6 +998,10 @@ public class GameProperties implements Cloneable {
 
     public void addOnArrowDislodgeHandler(String handlerName, GameEventHandler handler) {
         addHandler(handlerName + "OnArrowDislodge", handler, onArrowDislodgeHandlers);
+    }
+
+    public void addOnArrowShotHandler(String handlerName, GameEventHandler handler) {
+        addHandler(handlerName + "OnArrowShot", handler, onArrowShotHandlers);
     }
 
     public void addOnPotionUseHandler(GameEventHandler handler) {

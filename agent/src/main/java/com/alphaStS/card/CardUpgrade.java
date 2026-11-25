@@ -971,6 +971,22 @@ public class CardUpgrade {
         map_sts2.put(new CardFool.RapidShot(), new CardFool.RapidShotP());
         map_sts2.put(new CardFool.RhythmStrike(), new CardFool.RhythmStrikeP());
         map_sts2.put(new CardFool.Rummage(), new CardFool.RummageP());
+        map_sts2.put(new CardFool.SerratedArrows(), new CardFool.SerratedArrowsP());
+        map_sts2.put(new CardFool.SongPath(), new CardFool.SongPathP());
+        map_sts2.put(new CardFool.SteadyCadence(), new CardFool.SteadyCadenceP());
+        map_sts2.put(new CardFool.Timber(), new CardFool.TimberP());
+        map_sts2.put(new CardFool.TrickShot(), new CardFool.TrickShotP());
+        map_sts2.put(new CardFool.Tune(), new CardFool.TuneP());
+        map_sts2.put(new CardFool.Uproot(), new CardFool.UprootP());
+        map_sts2.put(new CardFool.ViolentChord(), new CardFool.ViolentChordP());
+        map_sts2.put(new CardFool.Vitriol(), new CardFool.VitriolP());
+        map_sts2.put(new CardFool.WahBlast(), new CardFool.WahBlastP());
+        map_sts2.put(new CardFool.WahCho(), new CardFool.WahChoP());
+        map_sts2.put(new CardFool.WahKi(), new CardFool.WahKiP());
+        map_sts2.put(new CardFool.WhistlingArrows(), new CardFool.WhistlingArrowsP());
+        map_sts2.put(new CardFool.Wrest(), new CardFool.WrestP());
+        map_sts2.put(new CardFool.Bounce(), new CardFool.BounceP());
+        map_sts2.put(new CardFool.BrightenUp(), new CardFool.BrightenUpP());
 
         // map_sts2.put(new CardOther2.Wither(), new CardOther2.WitherP()); // TODO
         downgrade_map_sts2 = new HashMap<>();

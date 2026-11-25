@@ -6,12 +6,14 @@ import com.alphaStS.PlayerBuff;
 import com.alphaStS.enemy.Enemy;
 import com.alphaStS.enums.DebuffType;
 import com.alphaStS.eventHandler.GameEventHandler;
+import com.alphaStS.eventHandler.GameEventCardHandler;
 import com.alphaStS.eventHandler.GameEventMelodyGainHandler;
 import com.alphaStS.eventHandler.OnCardCreationHandler;
 import com.alphaStS.gameAction.GameActionCtx;
 import com.alphaStS.random.RandomGenCtx;
 import com.alphaStS.utils.Tuple;
 
+import java.util.Arrays;
 import java.util.List;
 
 public class CardFool {
@@ -1551,61 +1553,513 @@ public class CardFool {
         }
     }
 
-    // TODO: Serrated Arrows (Uncommon) - 1 energy, Power
+    private static abstract class _SerratedArrowsT extends Card {
+        private final int bonus;
+
+        _SerratedArrowsT(String name, int bonus) {
+            super(name, Card.POWER, 1, Card.UNCOMMON);
+            this.bonus = bonus;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("SerratedArrows", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 100.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() {
+                    return 1;
+                }
+
+                @Override public void onRegister(int idx) {
+                    state.properties.serratedArrowsCounterIdx = idx;
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += bonus;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Serrated Arrows (Uncommon) - 1 energy, Power
     //   Effect: Impaled enemies take 25% more damage from your Attacks.
     //   Upgraded Effect: Impaled enemies take 50% more damage from your Attacks.
+    public static class SerratedArrows extends _SerratedArrowsT {
+        public SerratedArrows() { super("Serrated Arrows", 25); }
+    }
 
-    // TODO: Song Path (Uncommon) - 1 energy, Power
+    public static class SerratedArrowsP extends _SerratedArrowsT {
+        public SerratedArrowsP() { super("Serrated Arrows+", 50); }
+    }
+
+    private static abstract class _SongPathT extends Card {
+        private final int block;
+
+        _SongPathT(String name, int block) {
+            super(name, Card.POWER, 1, Card.UNCOMMON);
+            this.block = block;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("SongPath", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 10.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+            });
+            state.properties.addOnMelodyGainHandler("SongPath", new GameEventMelodyGainHandler() {
+                @Override public void handle(GameState state, PlayerBuff melody) {
+                    if (melody == PlayerBuff.CHO_MELODY) {
+                        state.playerGainBlock(state.getCounterForRead()[counterIdx]);
+                    }
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += block;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Song Path (Uncommon) - 1 energy, Power
     //   Effect: Whenever you gain a Cho Melody, gain 5 Block.
     //   Upgraded Effect: Whenever you gain a Cho Melody, gain 7 Block.
+    public static class SongPath extends _SongPathT {
+        public SongPath() { super("Song Path", 5); }
+    }
 
-    // TODO: Steady Cadence (Uncommon) - 1 energy, Attack
+    public static class SongPathP extends _SongPathT {
+        public SongPathP() { super("Song Path+", 7); }
+    }
+
+    private static abstract class _SteadyCadenceT extends Card {
+        _SteadyCadenceT(String name, int damage) {
+            super(name, Card.ATTACK, 1, Card.UNCOMMON);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            int melodies = 0;
+            if (state.hasBuff(PlayerBuff.WAH_MELODY)) melodies++;
+            if (state.hasBuff(PlayerBuff.CHO_MELODY)) melodies++;
+            if (state.hasBuff(PlayerBuff.KI_MELODY)) melodies++;
+            state.draw(melodies);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Steady Cadence (Uncommon) - 1 energy, Attack
     //   Effect: Deal 10 damage. Draw 1 card for each Melody you have.
     //   Upgraded Effect: Deal 13 damage. Draw 1 card for each Melody you have.
+    public static class SteadyCadence extends _SteadyCadenceT {
+        public SteadyCadence() { super("Steady Cadence", 10); }
+    }
 
-    // TODO: Timber (Uncommon) - 3 energy, Attack
+    public static class SteadyCadenceP extends _SteadyCadenceT {
+        public SteadyCadenceP() { super("Steady Cadence+", 13); }
+    }
+
+    private static abstract class _TimberT extends Card {
+        private final int sweepDamage;
+
+        _TimberT(String name, int damage, int sweepDamage) {
+            super(name, Card.ATTACK, 3, Card.UNCOMMON);
+            this.damage = damage;
+            this.sweepDamage = sweepDamage;
+            entityProperty.selectEnemy = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            Enemy target = state.getEnemiesForWrite().getForWrite(idx);
+            state.playerDoDamageToEnemy(target, damage, this);
+            if (target.getHealth() <= 0) {
+                for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                    state.playerDoDamageToEnemy(enemy, sweepDamage, this);
+                }
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Timber (Uncommon) - 3 energy, Attack
     //   Effect: Deal 20 damage. If this kills an enemy, deal 30 damage to ALL enemies.
     //   Upgraded Effect: Deal 25 damage. If this kills an enemy, deal 35 damage to ALL enemies.
+    public static class Timber extends _TimberT {
+        public Timber() { super("Timber", 20, 30); }
+    }
 
-    // TODO: Trick Shot (Uncommon) - 1 energy, Attack
+    public static class TimberP extends _TimberT {
+        public TimberP() { super("Timber+", 25, 35); }
+    }
+
+    private static abstract class _TrickShotT extends Card {
+        _TrickShotT(String name, int damage) {
+            super(name, Card.ATTACK, 1, Card.UNCOMMON);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            entityProperty.canShootArrow = true;
+            returnToHandWhenPlay = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.tryShootArrow(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Trick Shot (Uncommon) - 1 energy, Attack
     //   Effect: Shoot an Arrow to deal 12 damage and return this card to your Hand.
     //   Upgraded Effect: Shoot an Arrow to deal 15 damage and return this card to your Hand.
+    public static class TrickShot extends _TrickShotT {
+        public TrickShot() { super("Trick Shot", 12); }
+    }
 
-    // TODO: Tune (Uncommon) - 2 energy, Power
+    public static class TrickShotP extends _TrickShotT {
+        public TrickShotP() { super("Trick Shot+", 15); }
+    }
+
+    private static abstract class _TuneT extends Card {
+        private final GameProperties.LocalCounterRegistrant chargeRegistrant = new GameProperties.LocalCounterRegistrant();
+
+        _TuneT(String name, int cost) {
+            super(name, Card.POWER, cost, Card.UNCOMMON);
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Tune", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 5.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+
+                @Override public void onRegister(int idx) { state.properties.tuneCounterIdx = idx; }
+            });
+            state.properties.registerCounter("TuneZeroCost", chargeRegistrant, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[chargeRegistrant.getCounterIdx(state.properties)] / 5.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+
+                @Override public void onRegister(int idx) { state.properties.tuneZeroCostCounterIdx = idx; }
+            });
+            state.properties.addEndOfTurnHandler("Tune", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (state.hasBuff(PlayerBuff.KI_MELODY)) {
+                        state.getCounterForWrite()[state.properties.tuneZeroCostCounterIdx] += state.getCounterForRead()[counterIdx];
+                    }
+                }
+            });
+            state.properties.addOnCardPlayedHandler("Tune", new GameEventCardHandler() {
+                @Override public void handle(GameState state, int cardIdx, int lastIdx, int energyUsed, int starUsed, Class cloneSource, int cloneParentLocation) {
+                    if (state.getCounterForRead()[state.properties.tuneZeroCostCounterIdx] > 0) {
+                        state.getCounterForWrite()[state.properties.tuneZeroCostCounterIdx]--;
+                    }
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx]++;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Tune (Uncommon) - 2 energy, Power
     //   Effect: At the end of your turn, if you have a Ki Melody, the next card you play costs 0 energy.
     //   Upgraded Effect (1 energy): At the end of your turn, if you have a Ki Melody, the next card you play costs 0 energy.
+    public static class Tune extends _TuneT {
+        public Tune() { super("Tune", 2); }
+    }
 
-    // TODO: Uproot (Uncommon) - 1 energy, Skill
+    public static class TuneP extends _TuneT {
+        public TuneP() { super("Tune+", 1); }
+    }
+
+    private static abstract class _UprootT extends Card {
+        private final int vulnerable;
+
+        _UprootT(String name, int vulnerable) {
+            super(name, Card.SKILL, 1, Card.UNCOMMON);
+            this.vulnerable = vulnerable;
+            entityProperty.selectEnemy = true;
+            entityProperty.vulnEnemy = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            Enemy enemy = state.getEnemiesForWrite().getForWrite(idx);
+            if (enemy.getImpaled() > 0) {
+                state.dislodgeArrows(enemy);
+                enemy.applyDebuff(state, DebuffType.VULNERABLE, vulnerable);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Uproot (Uncommon) - 1 energy, Skill
     //   Effect: If the enemy is Impaled, Dislodge and apply 3 Vulnerable.
     //   Upgraded Effect: If the enemy is Impaled, Dislodge and apply 4 Vulnerable.
+    public static class Uproot extends _UprootT {
+        public Uproot() { super("Uproot", 3); }
+    }
 
-    // TODO: Violent Chord (Uncommon) - 1 energy, Power
+    public static class UprootP extends _UprootT {
+        public UprootP() { super("Uproot+", 4); }
+    }
+
+    private static abstract class _ViolentChordT extends Card {
+        private final int melodyDamage;
+
+        _ViolentChordT(String name, int melodyDamage) {
+            super(name, Card.POWER, 1, Card.UNCOMMON);
+            this.melodyDamage = melodyDamage;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("ViolentChord", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 12.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+            });
+            state.properties.addOnMelodyGainHandler("ViolentChord", new GameEventMelodyGainHandler() {
+                @Override public void handle(GameState state, PlayerBuff melody) {
+                    if (melody == PlayerBuff.WAH_MELODY) {
+                        for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                            state.playerDoDamageToEnemy(enemy, state.getCounterForRead()[counterIdx], _ViolentChordT.this);
+                        }
+                    }
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += melodyDamage;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Violent Chord (Uncommon) - 1 energy, Power
     //   Effect: Whenever you gain a Wah Melody, deal 9 damage to ALL enemies.
     //   Upgraded Effect: Whenever you gain a Wah Melody, deal 12 damage to ALL enemies.
+    public static class ViolentChord extends _ViolentChordT {
+        public ViolentChord() { super("Violent Chord", 9); }
+    }
 
-    // TODO: Vitriol (Uncommon) - 0 energy, Skill
+    public static class ViolentChordP extends _ViolentChordT {
+        public ViolentChordP() { super("Violent Chord+", 12); }
+    }
+
+    private static abstract class _VitriolT extends Card {
+        private final int weak;
+
+        _VitriolT(String name, int weak) {
+            super(name, Card.SKILL, 0, Card.UNCOMMON);
+            this.weak = weak;
+            entityProperty.selectEnemy = true;
+            entityProperty.weakEnemy = true;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther2.Sadness());
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getEnemiesForWrite().getForWrite(idx).applyDebuff(state, DebuffType.WEAK, weak);
+            state.addCardToHand(state.createCard(generatedCardIdx));
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Vitriol (Uncommon) - 0 energy, Skill
     //   Effect: Apply 2 Weak. Add a Sadness into your Hand.
     //   Upgraded Effect: Apply 3 Weak. Add a Sadness into your Hand.
+    public static class Vitriol extends _VitriolT {
+        public Vitriol() { super("Vitriol", 2); }
+    }
 
-    // TODO: Wah Blast (Uncommon) - 2 energy, Attack
+    public static class VitriolP extends _VitriolT {
+        public VitriolP() { super("Vitriol+", 3); }
+    }
+
+    private static abstract class _WahBlastT extends Card {
+        _WahBlastT(String name, int damage) {
+            super(name, Card.ATTACK, 2, Card.UNCOMMON);
+            this.damage = damage;
+            entityProperty.addPossibleBuff(PlayerBuff.WAH_MELODY);
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int hits = state.hasBuff(PlayerBuff.CHO_MELODY) || state.hasBuff(PlayerBuff.KI_MELODY) ? 2 : 1;
+            for (int i = 0; i < hits; i++) {
+                for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                    state.playerDoDamageToEnemy(enemy, damage, this);
+                }
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Wah Blast (Uncommon) - 2 energy, Attack
     //   Effect: Deal 14 damage to ALL enemies. If you have a Cho Melody or Ki Melody, hits twice.
     //   Upgraded Effect: Deal 18 damage to ALL enemies. If you have a Cho Melody or Ki Melody, hits twice.
+    public static class WahBlast extends _WahBlastT {
+        public WahBlast() { super("Wah Blast", 14); }
+    }
 
-    // TODO: Wah Cho (Uncommon) - 0 energy, Attack
+    public static class WahBlastP extends _WahBlastT {
+        public WahBlastP() { super("Wah Blast+", 18); }
+    }
+
+    private static abstract class _WahChoT extends Card {
+        private final int block;
+
+        _WahChoT(String name, int amount) {
+            super(name, Card.ATTACK, 0, Card.UNCOMMON);
+            this.damage = amount;
+            this.block = amount;
+            entityProperty.selectEnemy = true;
+            entityProperty.addPossibleBuff(PlayerBuff.WAH_MELODY);
+            entityProperty.addPossibleBuff(PlayerBuff.CHO_MELODY);
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainBlock(block);
+            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Wah Cho (Uncommon) - 0 energy, Attack
     //   Effect: Gain 3 Block. Deal 3 damage.
     //   Upgraded Effect: Gain 5 Block. Deal 5 damage.
+    public static class WahCho extends _WahChoT {
+        public WahCho() { super("Wah Cho", 3); }
+    }
 
-    // TODO: Wah Ki (Uncommon) - 1 energy, Attack
+    public static class WahChoP extends _WahChoT {
+        public WahChoP() { super("Wah Cho+", 5); }
+    }
+
+    private static abstract class _WahKiT extends Card {
+        private final GameProperties.LocalCounterRegistrant drawRegistrant = new GameProperties.LocalCounterRegistrant();
+
+        _WahKiT(String name, int damage) {
+            super(name, Card.ATTACK, 1, Card.UNCOMMON);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            entityProperty.addPossibleBuff(PlayerBuff.WAH_MELODY);
+            entityProperty.addPossibleBuff(PlayerBuff.KI_MELODY);
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerEnergyNextTurnCounter(state, this);
+            state.properties.registerDrawNextTurnCounter(drawRegistrant);
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            Enemy enemy = state.getEnemiesForWrite().getForWrite(idx);
+            for (int i = 0; i < 2 && enemy.isAlive(); i++) {
+                state.playerDoDamageToEnemy(enemy, damage, this);
+            }
+            state.getCounterForWrite()[counterIdx]++;
+            state.getCounterForWrite()[drawRegistrant.getCounterIdx(state.properties)]++;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Wah Ki (Uncommon) - 1 energy, Attack
     //   Effect: Deal 2 damage 2 times. Next turn, gain energy and draw 1 card.
     //   Upgraded Effect: Deal 4 damage 2 times. Next turn, gain energy and draw 1 card.
+    public static class WahKi extends _WahKiT {
+        public WahKi() { super("Wah Ki", 2); }
+    }
 
-    // TODO: Whistling Arrows (Uncommon) - 0 energy, Skill
+    public static class WahKiP extends _WahKiT {
+        public WahKiP() { super("Wah Ki+", 4); }
+    }
+
+    private static abstract class _WhistlingArrowsT extends Card {
+        private final int block;
+
+        _WhistlingArrowsT(String name, int block) {
+            super(name, Card.SKILL, 0, Card.UNCOMMON);
+            this.block = block;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addOnArrowShotHandler("WhistlingArrows", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    for (int i = 0; i < state.discardArrLen && state.handArrLen < GameState.HAND_LIMIT; i++) {
+                        int cardIdx = state.getDiscardArrForRead()[i];
+                        if (state.properties.cardDict[cardIdx].getBaseCard() instanceof _WhistlingArrowsT) {
+                            state.removeCardFromDiscardByPosition(i--);
+                            state.addCardToHand(cardIdx);
+                        }
+                    }
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainBlock(block);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Whistling Arrows (Uncommon) - 0 energy, Skill
     //   Effect: Gain 3 Block. Whenever you Shoot an Arrow, return this to your Hand from the Discard Pile.
     //   Upgraded Effect: Gain 4 Block. Whenever you Shoot an Arrow, return this to your Hand from the Discard Pile.
+    public static class WhistlingArrows extends _WhistlingArrowsT {
+        public WhistlingArrows() { super("Whistling Arrows", 3); }
+    }
 
-    // TODO: Wrest (Uncommon) - 0 energy, Skill
+    public static class WhistlingArrowsP extends _WhistlingArrowsT {
+        public WhistlingArrowsP() { super("Whistling Arrows+", 4); }
+    }
+
+    private static abstract class _WrestT extends Card {
+        private final int draw;
+
+        _WrestT(String name, int draw) {
+            super(name, Card.SKILL, 0, Card.UNCOMMON);
+            this.draw = draw;
+            entityProperty.selectEnemy = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            Enemy enemy = state.getEnemiesForWrite().getForWrite(idx);
+            if (enemy.getImpaled() > 0) {
+                state.dislodgeArrows(enemy);
+                state.draw(draw);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Wrest (Uncommon) - 0 energy, Skill
     //   Effect: If the enemy is Impaled, Dislodge and draw 2 cards.
     //   Upgraded Effect: If the enemy is Impaled, Dislodge and draw 3 cards.
+    public static class Wrest extends _WrestT {
+        public Wrest() { super("Wrest", 2); }
+    }
+
+    public static class WrestP extends _WrestT {
+        public WrestP() { super("Wrest+", 3); }
+    }
 
     // No need to implement Yoga: Multiplayer
 
@@ -1613,13 +2067,131 @@ public class CardFool {
     // ********************************************* Rare ***********************************************
     // **************************************************************************************************
 
-    // TODO: Bounce (Rare) - 1 energy, Skill
+    private static abstract class _BounceT extends Card {
+        private final int stretch;
+
+        _BounceT(String name, int stretch) {
+            super(name, Card.SKILL, 1, Card.RARE);
+            this.stretch = stretch;
+        }
+
+        protected abstract Card createUsed();
+
+        protected abstract Card createBase();
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[state.properties.stretchCounterIdx] += stretch;
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(createUsed());
+        }
+
+        @Override public int onPlayTransformCardIdx(GameState state, int cardIdx) {
+            return state.properties.findCardIndex(state.properties.cardDict[cardIdx].wrapAfterPlay(createUsed()));
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerStretchCounter(this);
+            Card base = createBase();
+            Card used = createUsed();
+            int[] returnTransform = new int[state.properties.cardDict.length];
+            Arrays.fill(returnTransform, -1);
+            for (int i = 0; i < state.properties.cardDict.length; i++) {
+                if (state.properties.cardDict[i].getBaseCard().equals(used)) {
+                    returnTransform[i] = state.properties.findCardIndex(state.properties.cardDict[i].wrap(base));
+                }
+            }
+            state.properties.addStartOfTurnHandler(used.cardName + "Return", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    for (int i = state.discardArrLen - 1; i >= 0; i--) {
+                        int baseIdx = returnTransform[state.getDiscardArrForRead()[i]];
+                        if (baseIdx >= 0) {
+                            state.removeCardFromDiscardByPosition(i);
+                            state.addCardToHand(baseIdx);
+                        }
+                    }
+                    for (int i = state.deckArrLen - 1; i >= 0; i--) {
+                        int baseIdx = returnTransform[state.getDeckArrForRead()[i]];
+                        if (baseIdx >= 0) {
+                            state.removeCardFromDeckByPosition(i);
+                            state.addCardToHand(baseIdx);
+                        }
+                    }
+                    for (int i = state.exhaustArrLen - 1; i >= 0; i--) {
+                        int baseIdx = returnTransform[state.getExhaustArrForRead()[i]];
+                        if (baseIdx >= 0) {
+                            state.removeCardFromExhaustByPosition(i);
+                            state.addCardToHand(baseIdx);
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Bounce (Rare) - 1 energy, Skill
     //   Effect: Gain 10 Stretch. At the start of your next turn, return this to your Hand.
     //   Upgraded Effect: Gain 13 Stretch. At the start of your next turn, return this to your Hand.
+    public static class Bounce extends _BounceT {
+        public Bounce() { super("Bounce", 10); }
 
-    // TODO: Brighten Up (Rare) - 1 energy, Skill
+        @Override protected Card createUsed() { return new BounceUsed(); }
+
+        @Override protected Card createBase() { return new Bounce(); }
+    }
+
+    public static class BounceP extends _BounceT {
+        public BounceP() { super("Bounce+", 13); }
+
+        @Override protected Card createUsed() { return new BounceUsedP(); }
+
+        @Override protected Card createBase() { return new BounceP(); }
+    }
+
+    public static class BounceUsed extends Card {
+        public BounceUsed() { super("Bounce (Used)", Card.SKILL, 1, Card.RARE); }
+    }
+
+    public static class BounceUsedP extends Card {
+        public BounceUsedP() { super("Bounce+ (Used)", Card.SKILL, 1, Card.RARE); }
+    }
+
+    private static abstract class _BrightenUpT extends Card {
+        private final int joy;
+
+        _BrightenUpT(String name, int joy) {
+            super(name, Card.SKILL, 1, Card.RARE);
+            this.joy = joy;
+            exhaustWhenPlayed = true;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther2.Sadness(), new CardColorless2.Joy());
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            for (int i = 0; i < 2; i++) {
+                state.addCardToHand(state.createCard(generatedCardIdxes[0]));
+            }
+            for (int i = 0; i < joy; i++) {
+                state.addCardToHand(state.createCard(generatedCardIdxes[1]));
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Brighten Up (Rare) - 1 energy, Skill
     //   Effect: Add 2 Sadness to your Hand. Add 2 Joy to your Hand. Exhaust.
     //   Upgraded Effect: Add 2 Sadness to your Hand. Add 3 Joy to your Hand. Exhaust.
+    public static class BrightenUp extends _BrightenUpT {
+        public BrightenUp() { super("Brighten Up", 2); }
+    }
+
+    public static class BrightenUpP extends _BrightenUpT {
+        public BrightenUpP() { super("Brighten Up+", 3); }
+    }
 
     // TODO: Cho Chorus (Rare) - 3 energy, Skill
     //   Effect: Gain 12 Block. Play ALL “Wah” and “Ki” cards in your Hand.

@@ -1281,7 +1281,23 @@ public class CardManager {
                 new CardFool.PunchOfJoy(),
                 new CardFool.RapidShot(),
                 new CardFool.RhythmStrike(),
-                new CardFool.Rummage()
+                new CardFool.Rummage(),
+                new CardFool.SerratedArrows(),
+                new CardFool.SongPath(),
+                new CardFool.SteadyCadence(),
+                new CardFool.Timber(),
+                new CardFool.TrickShot(),
+                new CardFool.Tune(),
+                new CardFool.Uproot(),
+                new CardFool.ViolentChord(),
+                new CardFool.Vitriol(),
+                new CardFool.WahBlast(),
+                new CardFool.WahCho(),
+                new CardFool.WahKi(),
+                new CardFool.WhistlingArrows(),
+                new CardFool.Wrest(),
+                new CardFool.Bounce(),
+                new CardFool.BrightenUp()
         ).stream().filter(card -> card.cardType == cardType).toList());
     }
 
