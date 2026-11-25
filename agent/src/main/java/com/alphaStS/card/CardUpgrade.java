@@ -1000,6 +1000,17 @@ public class CardUpgrade {
         map_sts2.put(new CardFool.MelodicShot(), new CardFool.MelodicShotP());
         map_sts2.put(new CardFool.MythicForm(), new CardFool.MythicFormP());
         map_sts2.put(new CardFool.Nail(), new CardFool.NailP());
+        map_sts2.put(new CardFool.Quietus(), new CardFool.QuietusP());
+        map_sts2.put(new CardFool.Quiver(), new CardFool.QuiverP());
+        map_sts2.put(new CardFool.RepeatShot(), new CardFool.RepeatShotP());
+        map_sts2.put(new CardFool.ShowOff(), new CardFool.ShowOffP());
+        map_sts2.put(new CardFool.Simpleton(), new CardFool.SimpletonP());
+        map_sts2.put(new CardFool.SkyShot(), new CardFool.SkyShotP());
+        map_sts2.put(new CardFool.WahChoKi(), new CardFool.WahChoKiP());
+        map_sts2.put(new CardFool.WahSymphony(), new CardFool.WahSymphonyP());
+        map_sts2.put(new CardFool.Yah(), new CardFool.YahP());
+        map_sts2.put(new CardFool.DivineShot(), new CardFool.DivineShotP());
+        map_sts2.put(new CardFool.LostLute(), new CardFool.LostLuteP());
         map_sts2.put(new CardColorless2.Strength(), new CardColorless2.StrengthP());
         map_sts2.put(new CardColorless2.TheShot(), new CardColorless2.TheShotP());
         map_sts2.put(new CardColorless2.TheStar(), new CardColorless2.TheStarP());

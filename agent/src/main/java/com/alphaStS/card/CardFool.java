@@ -3,11 +3,17 @@ package com.alphaStS.card;
 import com.alphaStS.GameProperties;
 import com.alphaStS.GameState;
 import com.alphaStS.PlayerBuff;
+import com.alphaStS.TrainingTarget;
+import com.alphaStS.VArray;
 import com.alphaStS.action.ChoChorusContinueAction;
+import com.alphaStS.action.PlayCardAction;
 import com.alphaStS.enemy.Enemy;
+import com.alphaStS.enemy.EnemyReadOnly;
 import com.alphaStS.enums.DebuffType;
-import com.alphaStS.eventHandler.GameEventHandler;
+import com.alphaStS.enums.EnemyDeathCause;
 import com.alphaStS.eventHandler.GameEventCardHandler;
+import com.alphaStS.eventHandler.GameEventEnemyHandler;
+import com.alphaStS.eventHandler.GameEventHandler;
 import com.alphaStS.eventHandler.GameEventMelodyGainHandler;
 import com.alphaStS.eventHandler.OnCardCreationHandler;
 import com.alphaStS.gameAction.GameActionCtx;
@@ -2809,53 +2815,481 @@ public class CardFool {
         public NailP() { super("Nail+", 25, 3); }
     }
 
-    // TODO: Quietus (Rare) - 1 energy, Skill
+    private static abstract class _QuietusT extends Card {
+        private final int multiplier;
+
+        _QuietusT(String name, int multiplier) {
+            super(name, Card.SKILL, 1, Card.RARE);
+            this.multiplier = multiplier;
+            exhaustWhenPlayed = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Quietus", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 3.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+
+                @Override public void onRegister(int idx) { state.properties.quietusCounterIdx = idx; }
+            });
+            state.properties.addEndOfTurnHandler("Quietus", new GameEventHandler() {
+                @Override public void handle(GameState s) { s.getCounterForWrite()[counterIdx] = 0; }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] = multiplier;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Quietus (Rare) - 1 energy, Skill
     //   Effect: This turn, your next Shot deals double damage but the Arrow is destroyed. Exhaust.
     //   Upgraded Effect: This turn, your next Shot deals triple damage but the Arrow is destroyed. Exhaust.
+    public static class Quietus extends _QuietusT {
+        public Quietus() { super("Quietus", 2); }
+    }
 
-    // TODO: Quiver (Rare) - 1 energy, Power
+    public static class QuietusP extends _QuietusT {
+        public QuietusP() { super("Quietus+", 3); }
+    }
+
+    private static abstract class _QuiverT extends Card {
+        private final int arrows;
+
+        _QuiverT(String name, int arrows) {
+            super(name, Card.POWER, 1, Card.RARE);
+            this.arrows = arrows;
+            entityProperty.canShootArrow = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[state.properties.arrowCounterIdx] += arrows;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Quiver (Rare) - 1 energy, Power
     //   Effect: Gain 1 additional Arrow.
     //   Upgraded Effect: Gain 2 additional Arrows.
+    public static class Quiver extends _QuiverT {
+        public Quiver() { super("Quiver", 1); }
+    }
 
-    // TODO: Repeat Shot (Rare) - X energy, Attack
+    public static class QuiverP extends _QuiverT {
+        public QuiverP() { super("Quiver+", 2); }
+    }
+
+    private static abstract class _RepeatShotT extends Card {
+        _RepeatShotT(String name, int damage) {
+            super(name, Card.ATTACK, -1, Card.RARE);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            entityProperty.canShootArrow = true;
+            isXCost = true;
+            delayUseEnergy = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            if (energyUsed > 0) {
+                state.shootArrowForDamage(state.getEnemiesForWrite().getForWrite(idx), damage, this, 1, energyUsed);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+
+        @Override public int energyCost(GameState state) { return state.energy; }
+    }
+
+    // Repeat Shot (Rare) - X energy, Attack
     //   Effect: Shoot an Arrow to deal 15 damage X times.
     //   Upgraded Effect: Shoot an Arrow to deal 20 damage X times.
+    public static class RepeatShot extends _RepeatShotT {
+        public RepeatShot() { super("Repeat Shot", 15); }
+    }
+
+    public static class RepeatShotP extends _RepeatShotT {
+        public RepeatShotP() { super("Repeat Shot+", 20); }
+    }
 
     // No need to implement Self Deprecate: Multiplayer
 
-    // TODO: Show Off (Rare) - 1 energy, Skill
+    private static abstract class _ShowOffT extends Card {
+        protected final int initialAim;
+        private final int reward;
+        protected final int healthRewardRatio;
+
+        _ShowOffT(String name, int initialAim, int reward, int healthRewardRatio) {
+            super(name, Card.SKILL, 1, Card.RARE);
+            this.initialAim = initialAim;
+            this.reward = reward;
+            this.healthRewardRatio = healthRewardRatio;
+            entityProperty.canModifyAim = true;
+            exhaustWhenPlayed = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("ShowOff", this, 2, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 10.0f;
+                    input[idx + 1] = state.getCounterForRead()[counterIdx + 1];
+                    return idx + 2;
+                }
+
+                @Override public int getInputLenDelta() { return 2; }
+            }, true);
+            state.properties.addOnEnemyDeathHandler("ShowOff", new GameEventEnemyHandler() {
+                @Override public void handle(GameState state, EnemyReadOnly enemy, EnemyDeathCause cause) {
+                    if (!enemy.properties.isMinion && state.getCounterForRead()[counterIdx + 1] > 0) {
+                        state.getCounterForWrite()[counterIdx] += state.getCounterForRead()[counterIdx + 1];
+                        state.getCounterForWrite()[counterIdx + 1] = 0;
+                    }
+                }
+            });
+            state.properties.addEndOfTurnHandler("ShowOff", new GameEventHandler() {
+                @Override public void handle(GameState s) { s.getCounterForWrite()[counterIdx + 1] = 0; }
+            });
+            if (healthRewardRatio > 0) {
+                state.properties.addExtraTrainingTarget("ShowOff", this, new TrainingTarget() {
+                    @Override public void fillVArray(GameState s, VArray v, int isTerminal) {
+                        int gained = s.getCounterForRead()[counterIdx];
+                        if (isTerminal > 0) {
+                            v.setVExtra(vExtraIdx, gained / 10.0);
+                        } else if (isTerminal == 0) {
+                            int remaining = Math.max(s.getCounterForRead()[counterIdx + 1],
+                                    s.getNonExhaustCount("Show Off") > 0 ? 3 : 0);
+                            double value = Math.max(gained / 10.0,
+                                    Math.min((gained + remaining) / 10.0, s.getVExtra(vExtraIdx)));
+                            v.setVExtra(vExtraIdx, value);
+                        }
+                    }
+
+                    @Override public void updateQValues(GameState s, VArray v) {
+                        int gained = s.getCounterForRead()[counterIdx];
+                        int remaining = Math.max(s.getCounterForRead()[counterIdx + 1],
+                                s.getNonExhaustCount("Show Off") > 0 ? 3 : 0);
+                        double value = Math.max(gained / 10.0,
+                                Math.min((gained + remaining) / 10.0, v.getVExtra(vExtraIdx)));
+                        v.add(GameState.V_HEALTH_IDX,
+                                10 * value * healthRewardRatio / s.getPlayerForRead().getMaxHealth());
+                    }
+                });
+            }
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[state.properties.aimCounterIdx] += initialAim + state.getCounterForRead()[counterIdx];
+            state.getCounterForWrite()[counterIdx + 1] += reward;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Show Off (Rare) - 1 energy, Skill
     //   Effect: Gain 5 Aim. If a non-minion enemy dies this turn, permanently increase this card's Aim by 2. Exhaust.
     //   Upgraded Effect: Gain 5 Aim. If a non-minion enemy dies this turn, permanently increase this card's Aim by 3. Exhaust.
+    public static class ShowOff extends _ShowOffT {
+        public ShowOff() { this(5, 2); }
 
-    // TODO: Simpleton (Rare) - 2 energy, Power
+        public ShowOff(int initialAim, int healthRewardRatio) {
+            super("Show Off", initialAim, 2, healthRewardRatio);
+        }
+
+        @Override public Card getUpgrade() { return new ShowOffP(initialAim, healthRewardRatio); }
+    }
+
+    public static class ShowOffP extends _ShowOffT {
+        public ShowOffP() { this(5, 2); }
+
+        public ShowOffP(int initialAim, int healthRewardRatio) {
+            super("Show Off+", initialAim, 3, healthRewardRatio);
+        }
+
+        @Override public Card getDowngrade() { return new ShowOff(initialAim, healthRewardRatio); }
+    }
+
+    private static abstract class _SimpletonT extends Card {
+        _SimpletonT(String name, int cost) { super(name, Card.POWER, cost, Card.RARE); }
+
+        private void playNext(GameState state) {
+            if (state.getCounterForRead()[counterIdx + 1] >= state.getCounterForRead()[counterIdx]
+                    || state.handArrLen == 0) return;
+            int lowest = Integer.MAX_VALUE;
+            int[] choices = new int[state.handArrLen];
+            int count = 0;
+            for (int i = 0; i < state.handArrLen; i++) {
+                int cardIdx = state.getHandArrForRead()[i];
+                int cost = state.properties.cardDict[cardIdx].energyCost(state);
+                if (cost < lowest) {
+                    lowest = cost;
+                    count = 0;
+                }
+                if (cost == lowest) choices[count++] = cardIdx;
+            }
+            if (count == 0) return;
+            int selected = 0;
+            if (count > 1) {
+                state.setIsStochastic();
+                selected = state.getSearchRandomGen().nextInt(count, RandomGenCtx.RandomCardGen,
+                        new Tuple<>(state, choices));
+            }
+            state.getCounterForWrite()[counterIdx + 1]++;
+            state.addGameActionToEndOfDeque(new PlayCardAction(choices[selected], state, null));
+            state.addGameActionToEndOfDeque(this::playNext);
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Simpleton", this, 2, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 3.0f;
+                    input[idx + 1] = state.getCounterForRead()[counterIdx + 1] / 3.0f;
+                    return idx + 2;
+                }
+
+                @Override public int getInputLenDelta() { return 2; }
+            });
+            state.properties.addPreEndOfTurnHandler("Simpleton", new GameEventHandler() {
+                @Override public void handle(GameState s) {
+                    s.getCounterForWrite()[counterIdx + 1] = 0;
+                    s.addGameActionToEndOfDeque(_SimpletonT.this::playNext);
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx]++;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Simpleton (Rare) - 2 energy, Power
     //   Effect: At the end of your turn, play the least expensive card in your Hand.
     //   Upgraded Effect (1 energy): At the end of your turn, play the least expensive card in your Hand.
+    public static class Simpleton extends _SimpletonT {
+        public Simpleton() { super("Simpleton", 2); }
+    }
 
-    // TODO: Sky Shot (Rare) - 1 energy, Attack
+    public static class SimpletonP extends _SimpletonT {
+        public SimpletonP() { super("Simpleton+", 1); }
+    }
+
+    private static abstract class _SkyShotT extends Card {
+        _SkyShotT(String name, int damage) {
+            super(name, Card.ATTACK, 1, Card.RARE);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            entityProperty.canShootArrow = true;
+            innate = true;
+            exhaustWhenPlayed = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.tryShootArrow(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Sky Shot (Rare) - 1 energy, Attack
     //   Effect: Innate. Shoot an Arrow to deal 30 damage. Exhaust.
     //   Upgraded Effect: Innate. Shoot an Arrow to deal 40 damage. Exhaust.
+    public static class SkyShot extends _SkyShotT {
+        public SkyShot() { super("Sky Shot", 30); }
+    }
 
-    // TODO: Wah Cho Ki (Rare) - 1 energy, Attack
+    public static class SkyShotP extends _SkyShotT {
+        public SkyShotP() { super("Sky Shot+", 40); }
+    }
+
+    private static abstract class _WahChoKiT extends Card {
+        private final int block;
+        private final int draw;
+
+        _WahChoKiT(String name, int amount, int draw) {
+            super(name, Card.ATTACK, 1, Card.RARE);
+            damage = amount;
+            block = amount;
+            this.draw = draw;
+            entityProperty.selectEnemy = true;
+            entityProperty.addPossibleBuff(PlayerBuff.WAH_MELODY);
+            entityProperty.addPossibleBuff(PlayerBuff.CHO_MELODY);
+            entityProperty.addPossibleBuff(PlayerBuff.KI_MELODY);
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.playerGainBlock(block);
+            state.playerDoDamageToEnemy(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            state.draw(draw);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Wah Cho Ki (Rare) - 1 energy, Attack
     //   Effect: Gain 9 Block. Deal 9 damage. Draw 1 card.
     //   Upgraded Effect: Gain 12 Block. Deal 12 damage. Draw 2 cards.
+    public static class WahChoKi extends _WahChoKiT {
+        public WahChoKi() { super("Wah Cho Ki", 9, 1); }
+    }
 
-    // TODO: Wah Symphony (Rare) - 2 energy, Attack
+    public static class WahChoKiP extends _WahChoKiT {
+        public WahChoKiP() { super("Wah Cho Ki+", 12, 2); }
+    }
+
+    private static abstract class _WahSymphonyT extends Card {
+        private final int bonus;
+
+        _WahSymphonyT(String name, int bonus) {
+            super(name, Card.ATTACK, 2, Card.RARE);
+            this.bonus = bonus;
+            entityProperty.addPossibleBuff(PlayerBuff.WAH_MELODY);
+        }
+
+        private int count(GameState state, short[] cards, int length) {
+            int total = 0;
+            for (int i = 0; i < length; i++) {
+                String name = state.properties.cardDict[cards[i]].cardName;
+                if (name.contains("Wah") || name.contains("Cho") || name.contains("Ki")) total++;
+            }
+            return total;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int matching = count(state, state.getDeckArrForRead(), state.deckArrLen)
+                    + count(state, state.getDiscardArrForRead(), state.discardArrLen)
+                    + count(state, state.getHandArrForRead(), state.handArrLen)
+                    + count(state, state.getExhaustArrForRead(), state.exhaustArrLen) + 1;
+            for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                state.playerDoDamageToEnemy(enemy, 6 + matching * bonus, this);
+            }
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Wah Symphony (Rare) - 2 energy, Attack
     //   Effect: Deal 6 damage to ALL enemies. Deals 4 additional damage for ALL your cards containing “Wah”, “Cho”, or “Ki”.
     //   Upgraded Effect: Deal 6 damage to ALL enemies. Deals 6 additional damage for ALL your cards containing “Wah”, “Cho”, or “Ki”.
+    public static class WahSymphony extends _WahSymphonyT {
+        public WahSymphony() { super("Wah Symphony", 4); }
+    }
 
-    // TODO: Yah! (Rare) - 1 energy, Power
+    public static class WahSymphonyP extends _WahSymphonyT {
+        public WahSymphonyP() { super("Wah Symphony+", 6); }
+    }
+
+    private static abstract class _YahT extends Card {
+        private final int energy;
+
+        _YahT(String name, int energy) {
+            super(name, Card.POWER, 1, Card.RARE);
+            this.energy = energy;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerCounter("Yah", this, 2, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 3.0f;
+                    input[idx + 1] = state.getCounterForRead()[counterIdx + 1];
+                    return idx + 2;
+                }
+
+                @Override public int getInputLenDelta() { return 2; }
+            });
+            state.properties.addOnArrowDislodgeHandler("Yah", new GameEventHandler() {
+                @Override public void handle(GameState s) {
+                    if (s.getCounterForRead()[counterIdx + 1] == 0) {
+                        if (s.getCounterForRead()[counterIdx] > 0) {
+                            s.gainEnergy(s.getCounterForRead()[counterIdx]);
+                        }
+                        s.getCounterForWrite()[counterIdx + 1] = 1;
+                    }
+                }
+            });
+            state.properties.addStartOfTurnHandler("Yah", new GameEventHandler() {
+                @Override public void handle(GameState s) { s.getCounterForWrite()[counterIdx + 1] = 0; }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx] += energy;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Yah! (Rare) - 1 energy, Power
     //   Effect: The first time you Dislodge an Arrow each turn, gain energy.
     //   Upgraded Effect: The first time you Dislodge an Arrow each turn, gain 2 energy.
+    public static class Yah extends _YahT {
+        public Yah() { super("Yah!", 1); }
+    }
+
+    public static class YahP extends _YahT {
+        public YahP() { super("Yah!+", 2); }
+    }
 
     // **************************************************************************************************
     // ********************************************* Ancient ********************************************
     // **************************************************************************************************
 
-    // TODO: Divine Shot (Ancient) - 0 energy, Attack
-    //   Effect: Retain. Shoot an Arrow to deal 40 damage..
-    //   Upgraded Effect: Retain. Shoot an Arrow to deal 50 damage..
+    private static abstract class _DivineShotT extends Card {
+        _DivineShotT(String name, int damage) {
+            super(name, Card.ATTACK, 0, Card.RARE);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            entityProperty.canShootArrow = true;
+            retain = true;
+        }
 
-    // TODO: Lost Lute (Ancient) - 3 energy, Power
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.tryShootArrow(state.getEnemiesForWrite().getForWrite(idx), damage, this);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Divine Shot (Ancient) - 0 energy, Attack
+    //   Effect: Retain. Shoot an Arrow to deal 40 damage.
+    //   Upgraded Effect: Retain. Shoot an Arrow to deal 50 damage.
+    public static class DivineShot extends _DivineShotT {
+        public DivineShot() { super("Divine Shot", 40); }
+    }
+
+    public static class DivineShotP extends _DivineShotT {
+        public DivineShotP() { super("Divine Shot+", 50); }
+    }
+
+    private static abstract class _LostLuteT extends Card {
+        _LostLuteT(String name, int cost) { super(name, Card.POWER, cost, Card.RARE); }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.registerPlayCardOnTopOfDeckCounter();
+            state.properties.registerCounter("LostLute", this, new GameProperties.NetworkInputHandler() {
+                @Override public int addToInput(GameState state, float[] input, int idx) {
+                    input[idx] = state.getCounterForRead()[counterIdx] / 3.0f;
+                    return idx + 1;
+                }
+
+                @Override public int getInputLenDelta() { return 1; }
+            });
+            state.properties.addOnMelodyGainHandler("LostLute", new GameEventMelodyGainHandler() {
+                @Override public void handle(GameState s, PlayerBuff melody) {
+                    s.getCounterForWrite()[s.properties.playCardOnTopOfDeckCounterIdx] += s.getCounterForRead()[counterIdx];
+                }
+            });
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.getCounterForWrite()[counterIdx]++;
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Lost Lute (Ancient) - 3 energy, Power
     //   Effect: Whenever you gain a Melody, play the top card of your Draw Pile.
     //   Upgraded Effect (2 energy): Whenever you gain a Melody, play the top card of your Draw Pile.
+    public static class LostLute extends _LostLuteT {
+        public LostLute() { super("Lost Lute", 3); }
+    }
+
+    public static class LostLuteP extends _LostLuteT {
+        public LostLuteP() { super("Lost Lute+", 2); }
+    }
 }

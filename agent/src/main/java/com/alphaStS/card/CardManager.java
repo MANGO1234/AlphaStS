@@ -1313,7 +1313,16 @@ public class CardManager {
                 new CardFool.Lullaby(),
                 new CardFool.MelodicShot(),
                 new CardFool.MythicForm(),
-                new CardFool.Nail()
+                new CardFool.Nail(),
+                new CardFool.Quietus(),
+                new CardFool.Quiver(),
+                new CardFool.RepeatShot(),
+                new CardFool.ShowOff(),
+                new CardFool.Simpleton(),
+                new CardFool.SkyShot(),
+                new CardFool.WahChoKi(),
+                new CardFool.WahSymphony(),
+                new CardFool.Yah()
         ).stream().filter(card -> card.cardType == cardType).toList());
     }
 

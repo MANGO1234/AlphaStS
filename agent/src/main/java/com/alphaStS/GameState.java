@@ -4615,9 +4615,15 @@ public final class GameState implements State {
         if (properties.arrowCounterIdx < 0 || getCounterForRead()[properties.arrowCounterIdx] <= 0 || !enemy.isAlive()) {
             return -1;
         }
+        int quietus = properties.quietusCounterIdx >= 0 ? getCounterForRead()[properties.quietusCounterIdx] : 0;
+        if (quietus > 0) {
+            getCounterForWrite()[properties.quietusCounterIdx] = 0;
+        }
         getCounterForWrite()[properties.arrowCounterIdx]--;
-        enemy.impale();
-        if (properties.explosiveArrowsCounterIdx >= 0 && counter[properties.explosiveArrowsCounterIdx] > 0) {
+        if (quietus == 0) {
+            enemy.impale();
+        }
+        if (quietus == 0 && properties.explosiveArrowsCounterIdx >= 0 && counter[properties.explosiveArrowsCounterIdx] > 0) {
             for (Enemy other : getEnemiesForWrite().iterateOverAlive()) {
                 playerDoDamageToEnemy(other, counter[properties.explosiveArrowsCounterIdx], new CardFool.ExplosiveArrows());
             }
@@ -4631,6 +4637,9 @@ public final class GameState implements State {
             int shotDamage = damage + aim * aimMultiplier;
             if (properties.honingCounterIdx >= 0) {
                 shotDamage = (int) (shotDamage * (1 + counter[properties.honingCounterIdx] / 100.0));
+            }
+            if (quietus > 0) {
+                shotDamage *= quietus;
             }
             damageDealt += playerDoDamageToEnemy(enemy, shotDamage, source);
         }

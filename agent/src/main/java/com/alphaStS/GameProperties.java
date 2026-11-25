@@ -66,6 +66,7 @@ public class GameProperties implements Cloneable {
     public int maxNumOfOrbs;
     public EntityProperty anyEntityProperty = new EntityProperty();
     public int arrowCounterIdx = -1;
+    public int quietusCounterIdx = -1;
     public int aimCounterIdx = -1;
     public int stretchCounterIdx = -1;
     public int sadnessCreatedCounterIdx = -1;
