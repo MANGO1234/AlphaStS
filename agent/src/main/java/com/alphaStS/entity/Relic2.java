@@ -5,6 +5,7 @@ import com.alphaStS.action.PlayCardAction;
 import com.alphaStS.card.CardColorless2;
 import com.alphaStS.enemy.Enemy;
 import com.alphaStS.enemy.EnemyReadOnly;
+import com.alphaStS.enemy.EnemyUnderdock;
 import com.alphaStS.enemy.PredefinedEncounter;
 import com.alphaStS.enums.DebuffType;
 import com.alphaStS.enums.EnemyDeathCause;
@@ -2766,6 +2767,132 @@ public class Relic2 {
     // **************************************************************************************************
 
     // No need to implement Circlet: It's a circlet.
+
+    // DreadTheKinDominionRelic (Special)
+    //   Effect: Start each combat with 2 Weak and 2 Frail.
+    public static class DreadTheKinDominionRelic extends Relic {
+        public DreadTheKinDominionRelic() {
+            entityProperty.changePlayerWeakened = true;
+            entityProperty.changePlayerFrailed = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("DreadTheKinDominionRelic", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.getPlayerForWrite().applyDebuff(state, DebuffType.WEAK, 2);
+                        state.getPlayerForWrite().applyDebuff(state, DebuffType.FRAIL, 2);
+                    }
+                }
+            });
+        }
+    }
+
+    // DreadCeremonialBeastDominionRelic (Special)
+    //   Effect: All enemies gain 1 Ritual.
+    public static class DreadCeremonialBeastDominionRelic extends Relic {
+        public DreadCeremonialBeastDominionRelic() {
+            entityProperty.affectEnemyStrength = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfTurnHandler("DreadCeremonialBeastDominionRelic", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                            enemy.gainStrength(1);
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // DreadVantomDominionRelic (Special)
+    //   Effect: Normal enemies gain 1 Slippery; elites gain 2 Slippery.
+    public static class DreadVantomDominionRelic extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            for (EnemyReadOnly enemy : state.getEnemiesForRead()) {
+                enemy.properties.entityProperty.enemySlipperyCanChange = true;
+            }
+            state.properties.addStartOfBattleHandler("DreadVantomDominionRelic", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
+                            enemy.gainSlippery(enemy.properties.isElite ? 2 : 1);
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // DreadWaterfallGiantDominionRelic (Special)
+    //   Effect: Underdocks enemies explode on death, dealing 3 to 7 direct damage by enemy type.
+    public static class DreadWaterfallGiantDominionRelic extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addOnEnemyDeathHandler("DreadWaterfallGiantDominionRelic", new GameEventEnemyHandler() {
+                @Override public void handle(GameState state, EnemyReadOnly enemy, EnemyDeathCause cause) {
+                    if (!isRelicEnabledInScenario(state)) return;
+                    int damage = explosionDamage(enemy);
+                    if (damage > 0) {
+                        state.doNonAttackDamageToPlayer(damage, false, DreadWaterfallGiantDominionRelic.this);
+                    }
+                }
+            });
+        }
+
+        private static int explosionDamage(EnemyReadOnly enemy) {
+            if (enemy instanceof EnemyUnderdock.Toadpole || enemy instanceof EnemyUnderdock.TwoTailedRat
+                    || enemy instanceof EnemyUnderdock.CalcifiedCultist || enemy instanceof EnemyUnderdock.DampCultist
+                    || enemy instanceof EnemyUnderdock.CorpseSlug || enemy instanceof EnemyUnderdock.PhantasmalGardener) return 3;
+            if (enemy instanceof EnemyUnderdock.Seapunk || enemy instanceof EnemyUnderdock.SludgeSpinner) return 4;
+            if (enemy instanceof EnemyUnderdock.PunchConstruct || enemy instanceof EnemyUnderdock.SewerClam
+                    || enemy instanceof EnemyUnderdock.GremlinMerc || enemy instanceof EnemyUnderdock.GremlinMercSneakyGremlin
+                    || enemy instanceof EnemyUnderdock.GremlinMercFatGremlin || enemy instanceof EnemyUnderdock.HauntedShip
+                    || enemy instanceof EnemyUnderdock.LivingFog) return 5;
+            if (enemy instanceof EnemyUnderdock.SkulkingColony || enemy instanceof EnemyUnderdock.TerrorEel) return 7;
+            return 0;
+        }
+    }
+
+    // DreadSoulFyshDominionRelic (Special)
+    //   Effect: At the start of each combat, shuffle a Beckon into your Draw Pile.
+    public static class DreadSoulFyshDominionRelic extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addStartOfBattleHandler("DreadSoulFyshDominionRelic", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state)) {
+                        state.addCardToDeckRandom(state.createCard(generatedCardIdx));
+                    }
+                }
+            });
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            return List.of(new CardOther2.Beckon());
+        }
+    }
+
+    // DreadLagavulinMatriarchDominionRelic (Special)
+    //   Effect: At the end of your first turn, lose 1 Strength and 1 Dexterity.
+    public static class DreadLagavulinMatriarchDominionRelic extends Relic {
+        public DreadLagavulinMatriarchDominionRelic() {
+            entityProperty.changePlayerStrength = true;
+            entityProperty.changePlayerDexterity = true;
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.addEndOfTurnHandler("DreadLagavulinMatriarchDominionRelic", new GameEventHandler() {
+                @Override public void handle(GameState state) {
+                    if (isRelicEnabledInScenario(state) && state.turnNum == 1) {
+                        state.getPlayerForWrite().applyDebuff(state, DebuffType.LOSE_STRENGTH, 1);
+                        state.getPlayerForWrite().applyDebuff(state, DebuffType.LOSE_DEXTERITY, 1);
+                    }
+                }
+            });
+        }
+    }
 
     // **************************************************************************************************
     // ********************************************* Ironclad *********************************************

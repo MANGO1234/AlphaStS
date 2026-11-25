@@ -683,7 +683,6 @@ public class EnemyOvergrowth {
         public static final int PIERCING_GAZE = 2;
 
         private final boolean middle;
-        private int slippery = 1;
 
         public Inklet() {
             this(18, false);
@@ -692,36 +691,17 @@ public class EnemyOvergrowth {
         public Inklet(int health, boolean middle) {
             super(health, 3, false);
             this.middle = middle;
+            slippery = 1;
+            properties.entityProperty.enemySlipperyCanChange = true;
         }
 
         public Inklet(Inklet other) {
             super(other);
-            this.slippery = other.slippery;
             this.middle = other.middle;
         }
 
         @Override public Enemy copy() {
             return new Inklet(this);
-        }
-
-        @Override public int damage(double n, GameState state) {
-            int previousHealth = health;
-            int damageDone = super.damage(n, state);
-            if (damageDone > 0 && slippery > 0) {
-                health = previousHealth - 1;
-                slippery--;
-                return 1;
-            }
-            return damageDone;
-        }
-
-        @Override public void nonAttackDamage(int n, boolean blockable, GameState state) {
-            int previousHealth = health;
-            super.nonAttackDamage(n, blockable, state);
-            if (health < previousHealth && slippery > 0) {
-                health = previousHealth - 1;
-                slippery--;
-            }
         }
 
         @Override public void doMove(GameState state, EnemyReadOnly self) {
@@ -772,26 +752,8 @@ public class EnemyOvergrowth {
             return "Inklet";
         }
 
-        @Override public String toString(GameState state) {
-            String s = super.toString(state);
-            return s.subSequence(0, s.length() - 1) + ", slippery=" + slippery + "}";
-        }
-
         @Override public boolean equals(Object o) {
-            return super.equals(o) && slippery == ((Inklet) o).slippery && middle == ((Inklet) o).middle;
-        }
-
-        @Override public int getNNInputLen(GameProperties prop) {
-            return 1;
-        }
-
-        @Override public String getNNInputDesc(GameProperties prop) {
-            return "1 input to keep track of Slippery";
-        }
-
-        @Override public int writeNNInput(GameProperties prop, float[] input, int idx) {
-            input[idx] = ((float) slippery) / 9.0f;
-            return 1;
+            return super.equals(o) && middle == ((Inklet) o).middle;
         }
 
         @Override public void interactiveModePrint(GameState state, PrintStream out) {
@@ -1946,21 +1908,20 @@ public class EnemyOvergrowth {
         public static final int DISMEMBER = 2;
         public static final int PREPARE = 3;
 
-        private int slippery = 9;
-
         public Vantom() {
             this(183);
         }
 
         public Vantom(int health) {
             super(health, 4, false);
+            slippery = 9;
+            properties.entityProperty.enemySlipperyCanChange = true;
             properties.canGainStrength = true;
             properties.isBoss = true;
         }
 
         public Vantom(Vantom other) {
             super(other);
-            this.slippery = other.slippery;
         }
 
         @Override public Enemy copy() {
@@ -1969,26 +1930,6 @@ public class EnemyOvergrowth {
 
         @Override public void interactiveModePrint(GameState state, PrintStream out) {
             out.println("  Slippery: " + slippery);
-        }
-
-        @Override public int damage(double n, GameState state) {
-            int previousHealth = health;
-            int damageDone = super.damage(n, state);
-            if (damageDone > 0 && slippery > 0) {
-                health = previousHealth - 1;
-                slippery--;
-                return 1;
-            }
-            return damageDone;
-        }
-
-        @Override public void nonAttackDamage(int n, boolean blockable, GameState state) {
-            int previousHealth = health;
-            super.nonAttackDamage(n, blockable, state);
-            if (health < previousHealth && slippery > 0) {
-                health = previousHealth - 1;
-                slippery--;
-            }
         }
 
         @Override public void doMove(GameState state, EnemyReadOnly self) {
@@ -2032,30 +1973,8 @@ public class EnemyOvergrowth {
             return "Vantom";
         }
 
-        @Override public String toString(GameState state) {
-            String s = super.toString(state);
-            return s.subSequence(0, s.length() - 1) + ", slippery=" + slippery + "}";
-        }
-
-        @Override public boolean equals(Object o) {
-            return super.equals(o) && slippery == ((Vantom) o).slippery;
-        }
-
         @Override public List<Card> getPossibleGeneratedCards(GameProperties prop, List<Card> cards) {
             return List.of(new CardOther2.Wound());
-        }
-
-        @Override public int getNNInputLen(GameProperties prop) {
-            return 1;
-        }
-
-        @Override public String getNNInputDesc(GameProperties prop) {
-            return "1 input to keep track of Slippery";
-        }
-
-        @Override public int writeNNInput(GameProperties prop, float[] input, int idx) {
-            input[idx] = ((float) slippery) / 9.0f;
-            return 1;
         }
     }
 

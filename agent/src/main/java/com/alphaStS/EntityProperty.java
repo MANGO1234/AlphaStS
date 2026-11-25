@@ -32,6 +32,7 @@ public class EntityProperty {
     public boolean beetleJuiceEnemy;
     public boolean conquerorEnemy;
     public boolean dislikeYouEnemy;
+    public boolean enemySlipperyCanChange;
     public boolean affectEnemyStrength;
     public boolean affectEnemyStrengthEot;
     public boolean changeEnergyRefill;
@@ -90,6 +91,7 @@ public class EntityProperty {
         beetleJuiceEnemy |= other.beetleJuiceEnemy;
         conquerorEnemy |= other.conquerorEnemy;
         dislikeYouEnemy |= other.dislikeYouEnemy;
+        enemySlipperyCanChange |= other.enemySlipperyCanChange;
         affectEnemyStrength |= other.affectEnemyStrength;
         affectEnemyStrengthEot |= other.affectEnemyStrengthEot;
         changeEnergyRefill |= other.changeEnergyRefill;

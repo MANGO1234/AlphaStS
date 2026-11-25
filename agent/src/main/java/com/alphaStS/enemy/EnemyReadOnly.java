@@ -97,6 +97,7 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
     protected int hitByAttack;
     protected int impaled;
     protected int impaledProgress;
+    protected int slippery;
     protected int move = -1;
     protected int lastMove = -1;
     int vExtraIdx = -1;
@@ -171,6 +172,7 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         poison = other.poison;
         impaled = other.impaled;
         impaledProgress = other.impaledProgress;
+        slippery = other.slippery;
         loseStrengthEot = other.loseStrengthEot;
         regeneration = other.regeneration;
         metallicize = other.metallicize;
@@ -209,6 +211,10 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
 
     public int getStrength() {
         return strength;
+    }
+
+    public int getSlippery() {
+        return slippery;
     }
 
     public int getLoseStrengthEot() {
@@ -440,6 +446,9 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         if (dislikeYou > 0) {
             str += ", dislikeYou=" + dislikeYou;
         }
+        if (slippery > 0) {
+            str += ", slippery=" + slippery;
+        }
         return str + '}';
     }
 
@@ -534,12 +543,12 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         }
         return health == enemy.health && maxHealthInBattle == enemy.maxHealthInBattle && move == enemy.move && lastMove == enemy.lastMove && block == enemy.block &&
                 strength == enemy.strength && vulnerable == enemy.vulnerable && weak == enemy.weak && artifact == enemy.artifact &&
-                poison == enemy.poison && impaled == enemy.impaled && impaledProgress == enemy.impaledProgress && loseStrengthEot == enemy.loseStrengthEot && corpseExplosion == enemy.corpseExplosion &&
+                poison == enemy.poison && impaled == enemy.impaled && impaledProgress == enemy.impaledProgress && slippery == enemy.slippery && loseStrengthEot == enemy.loseStrengthEot && corpseExplosion == enemy.corpseExplosion &&
                 choke == enemy.choke && lockOn == enemy.lockOn && talkToTheHand == enemy.talkToTheHand && mark == enemy.mark && doom == enemy.doom &&
                 debilitate == enemy.debilitate && sicEm == enemy.sicEm && plating == enemy.plating && conqueror == enemy.conqueror && dislikeYou == enemy.dislikeYou;
     }
 
     @Override public int hashCode() {
-        return Objects.hash(health, block, strength, vulnerable, weak, artifact, poison, impaled, impaledProgress, doom, debilitate, plating, conqueror, dislikeYou, move, lastMove);
+        return Objects.hash(health, block, strength, vulnerable, weak, artifact, poison, impaled, impaledProgress, slippery, doom, debilitate, plating, conqueror, dislikeYou, move, lastMove);
     }
 }

@@ -30,6 +30,7 @@ public abstract class Enemy extends EnemyReadOnly {
         if (health <= 0) {
             return 0;
         }
+        int previousHealth = health;
         int dmg = ((int) n) - block;
         if (state.properties.boot != null && dmg > 0 && dmg < 5 && state.properties.boot.isRelicEnabledInScenario(state)) {
             dmg = 5;
@@ -43,6 +44,11 @@ public abstract class Enemy extends EnemyReadOnly {
         if (health <= 0) {
             health = 0;
         }
+        if (dmgDone > 0 && slippery > 0) {
+            health = previousHealth - 1;
+            slippery--;
+            return 1;
+        }
         return dmgDone;
     }
 
@@ -50,6 +56,7 @@ public abstract class Enemy extends EnemyReadOnly {
         if (health <= 0) {
             return;
         }
+        int previousHealth = health;
         if (blockable) {
             health -= Math.max(0, n - block);
             block = Math.max(0, block - n);
@@ -58,6 +65,10 @@ public abstract class Enemy extends EnemyReadOnly {
         }
         if (health <= 0) {
             health = 0;
+        }
+        if (health < previousHealth && slippery > 0) {
+            health = previousHealth - 1;
+            slippery--;
         }
     }
 
@@ -70,6 +81,10 @@ public abstract class Enemy extends EnemyReadOnly {
 
     public void gainStrength(int n) {
         strength += n;
+    }
+
+    public void gainSlippery(int n) {
+        slippery += n;
     }
 
     public void setHealth(int hp) {
