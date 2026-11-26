@@ -33,7 +33,7 @@ public class CardColorless2GoldTest {
         assertTrue(card.entityProperty.possibleCombatRewards.isEmpty());
         assertEquals(-1, state.properties.goldRewardVExtraIdx);
         card.play(state, 0, 0, 0);
-        assertEquals(95, state.getEnemiesForRead().get(0).getHealth());
+        assertEquals(90, state.getEnemiesForRead().get(0).getHealth());
     }
 
     @Test public void generatedMyShiniesCanStartWithoutGoldConfiguration() {
@@ -43,10 +43,10 @@ public class CardColorless2GoldTest {
                 .contains(new CardColorless2.MyShinies()));
         assertEquals(0, state.getCounterForRead()[state.properties.currentGoldCounterIdx]);
         card.play(state, 0, 0, 0);
-        assertEquals(100, state.getEnemiesForRead().get(0).getHealth());
+        assertEquals(97, state.getEnemiesForRead().get(0).getHealth());
 
         state = stateWithGold(100, card);
         card.play(state, 0, 0, 0);
-        assertEquals(90, state.getEnemiesForRead().get(0).getHealth());
+        assertEquals(85, state.getEnemiesForRead().get(0).getHealth());
     }
 }

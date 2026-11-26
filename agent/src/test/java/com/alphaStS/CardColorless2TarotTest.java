@@ -75,7 +75,7 @@ public class CardColorless2TarotTest {
         int floorIdx = state.properties.currentFloorCounterIdx;
         assertEquals(12, state.getCounterForRead()[floorIdx]);
         new CardColorless2.TheTowerP().play(state, 0, 0, 0);
-        assertEquals(64, state.getEnemiesForRead().get(0).getHealth());
+        assertEquals(76, state.getEnemiesForRead().get(0).getHealth());
         state.getCounterForWrite()[floorIdx] = 0;
         for (var handler : state.properties.startOfBattleHandlers) {
             handler.handle(state);
@@ -89,5 +89,19 @@ public class CardColorless2TarotTest {
         assertTrue(lovers.getPossibleGeneratedCards(state.properties, java.util.List.of()).isEmpty());
         lovers.play(state, -1, 0, 0);
         assertEquals(0, state.handArrLen);
+    }
+
+    @Test public void sunAddsTwoSootToDrawPile() {
+        var state = stateWith(new CardColorless2.TheSun(), null);
+        int sunIdx = state.properties.findCardIndex(new CardColorless2.TheSun());
+        int sootIdx = state.properties.findCardIndex(new CardOther2.Soot());
+        state.deckArrLen = 0;
+
+        state.properties.cardDict[sunIdx].play(state, -1, 0, 0);
+
+        assertEquals(2, state.deckArrLen);
+        assertEquals(0, state.discardArrLen);
+        assertEquals(sootIdx, state.getDeckArrForRead()[0]);
+        assertEquals(sootIdx, state.getDeckArrForRead()[1]);
     }
 }
