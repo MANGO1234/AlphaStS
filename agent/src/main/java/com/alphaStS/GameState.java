@@ -1529,9 +1529,6 @@ public final class GameState implements State {
             cost -= counter[properties.madScienceCuriousCounterIdx];
             cost = Math.max(0, cost);
         }
-        if (properties.tuneZeroCostCounterIdx >= 0 && counter[properties.tuneZeroCostCounterIdx] > 0 && cost > 0) {
-            cost = 0;
-        }
         return cost;
     }
 
@@ -4620,10 +4617,8 @@ public final class GameState implements State {
             getCounterForWrite()[properties.quietusCounterIdx] = 0;
         }
         getCounterForWrite()[properties.arrowCounterIdx]--;
-        if (quietus == 0) {
-            enemy.impale();
-        }
-        if (quietus == 0 && properties.explosiveArrowsCounterIdx >= 0 && counter[properties.explosiveArrowsCounterIdx] > 0) {
+        enemy.impale();
+        if (properties.explosiveArrowsCounterIdx >= 0 && counter[properties.explosiveArrowsCounterIdx] > 0) {
             for (Enemy other : getEnemiesForWrite().iterateOverAlive()) {
                 playerDoDamageToEnemy(other, counter[properties.explosiveArrowsCounterIdx], new CardFool.ExplosiveArrows());
             }

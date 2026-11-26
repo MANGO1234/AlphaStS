@@ -3,10 +3,12 @@ package com.alphaStS;
 import com.alphaStS.card.Card;
 import com.alphaStS.card.CardColorless2;
 import com.alphaStS.card.CardFool;
+import com.alphaStS.card.CardOther2;
 import com.alphaStS.enemy.EnemyExordium;
 import com.alphaStS.entity.Relic2;
 import com.alphaStS.enums.CharacterEnum;
 import com.alphaStS.eventHandler.GameEventMelodyGainHandler;
+import com.alphaStS.gameAction.GameActionCtx;
 import com.alphaStS.player.Player;
 import org.junit.Test;
 
@@ -202,15 +204,60 @@ public class FoolCardTest {
 
         state.properties.cardDict[rainIdx].play(state, 0, 1, 0);
 
-        assertEquals(18, 100 - state.getEnemiesForRead().get(0).getHealth());
-        assertEquals(18, 100 - state.getEnemiesForRead().get(1).getHealth());
+        assertEquals(24, 100 - state.getEnemiesForRead().get(0).getHealth());
+        assertEquals(24, 100 - state.getEnemiesForRead().get(1).getHealth());
     }
 
     @Test
-    public void mythicFormRegistersBothTarotPools() {
+    public void mythicFormRegistersBaseTarotPool() {
         var state = state(new CardFool.MythicForm());
         int cardIdx = state.properties.findCardIndex(new CardFool.MythicForm());
-        assertEquals(44, state.properties.cardDict[cardIdx].generatedCardIdxes.length);
+        assertEquals(22, state.properties.cardDict[cardIdx].generatedCardIdxes.length);
+    }
+
+    @Test
+    public void upgradedFlorescenceTransformsSelectedCardIntoUpgradedShot() {
+        var state = state(new CardFool.FlorescenceP(), new CardFool.ChoFirm());
+        int florescenceIdx = state.properties.findCardIndex(new CardFool.FlorescenceP());
+        int selectedIdx = state.properties.findCardIndex(new CardFool.ChoFirm());
+        int shotIdx = state.properties.findCardIndex(new CardColorless2.TheShotP());
+        state.addCardToHand(selectedIdx);
+        state.setActionCtx(GameActionCtx.PLAY_CARD, null, null);
+
+        assertEquals(GameActionCtx.SELECT_CARD_HAND, state.properties.cardDict[florescenceIdx].play(state, -1, 1, 0));
+        state.setActionCtx(GameActionCtx.SELECT_CARD_HAND, null, null);
+        state.properties.cardDict[florescenceIdx].play(state, selectedIdx, 1, 0);
+
+        assertEquals(shotIdx, state.getHandArrForRead()[0]);
+    }
+
+    @Test
+    public void growthCopiesItselfIntoSadness() {
+        var state = state(new CardFool.Growth(), new CardOther2.Sadness());
+        int growthIdx = state.properties.findCardIndex(new CardFool.Growth());
+        int sadnessIdx = state.properties.findCardIndex(new CardOther2.Sadness());
+        state.addCardToHand(sadnessIdx);
+
+        state.properties.cardDict[growthIdx].play(state, -1, 1, 0);
+
+        assertEquals(8, state.getPlayerForRead().getBlock());
+        assertEquals(growthIdx, state.getHandArrForRead()[0]);
+    }
+
+    @Test
+    public void upgradedTuneUpgradesTwoCardsOnKiMelodyGain() {
+        var state = state(new CardFool.TuneP(), new Card.Strike());
+        int tuneIdx = state.properties.findCardIndex(new CardFool.TuneP());
+        int strikeIdx = state.properties.findCardIndex(new Card.Strike());
+        int upgradedIdx = state.properties.upgradeIdxes[strikeIdx];
+        state.addCardToHand(strikeIdx);
+        state.addCardToHand(strikeIdx);
+        state.properties.cardDict[tuneIdx].play(state, -1, 1, 0);
+
+        state.addBuff(PlayerBuff.KI_MELODY);
+
+        assertEquals(upgradedIdx, state.getHandArrForRead()[0]);
+        assertEquals(upgradedIdx, state.getHandArrForRead()[1]);
     }
 
     private void finishCard(GameState state, int cardIdx) {

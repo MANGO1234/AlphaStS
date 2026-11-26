@@ -3958,32 +3958,28 @@ public class CardColorless2 {
 
     private static abstract class _TheShotT extends Card {
         _TheShotT(String name, int damage) {
-            super(name, Card.ATTACK, 1, Card.COMMON);
+            super(name, Card.ATTACK, 0, Card.COMMON);
             this.damage = damage;
             entityProperty.selectEnemy = true;
             entityProperty.canShootArrow = true;
+            exhaustWhenPlayed = true;
         }
 
         @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            int exhausted = state.properties.florescenceCounterIdx >= 0
-                    ? state.getCounterForRead()[state.properties.florescenceCounterIdx] : 0;
-            state.tryShootArrow(state.getEnemiesForWrite().getForWrite(idx), damage * exhausted, this);
+            state.tryShootArrow(state.getEnemiesForWrite().getForWrite(idx), damage, this);
             return GameActionCtx.PLAY_CARD;
         }
     }
 
-    // The Shot (Token) - 1 energy, Attack
-    //   Effect: Shoot an Arrow to deal 10 damage for each card Exhausted by Florescence.
-    //   Upgraded Effect: Shoot an Arrow to deal 13 damage for each card Exhausted by Florescence.
-    // TODO CHANGED: The Shot (Token) - 0 energy, Attack
+    // The Shot (Token) - 0 energy, Attack
     //   Effect: Shoot an Arrow to deal 20 damage. Exhaust.
     //   Upgraded Effect: Shoot an Arrow to deal 25 damage. Exhaust.
     public static class TheShot extends _TheShotT {
-        public TheShot() { super("The Shot", 10); }
+        public TheShot() { super("The Shot", 20); }
     }
 
     public static class TheShotP extends _TheShotT {
-        public TheShotP() { super("The Shot+", 13); }
+        public TheShotP() { super("The Shot+", 25); }
     }
 
     private static abstract class _TheStarT extends Card {
