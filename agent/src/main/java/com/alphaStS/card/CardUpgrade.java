@@ -947,6 +947,7 @@ public class CardUpgrade {
         map_sts2.put(new CardFool.RainShot(), new CardFool.RainShotP());
         map_sts2.put(new CardFool.Recall(), new CardFool.RecallP());
         map_sts2.put(new CardFool.SorrowfulStrike(), new CardFool.SorrowfulStrikeP());
+        map_sts2.put(new CardFool.TwinShot(), new CardFool.TwinShotP());
         map_sts2.put(new CardFool.WahHammer(), new CardFool.WahHammerP());
         map_sts2.put(new CardFool.WahSweep(), new CardFool.WahSweepP());
         map_sts2.put(new CardFool.WahTouch(), new CardFool.WahTouchP());
@@ -1000,6 +1001,7 @@ public class CardUpgrade {
         map_sts2.put(new CardFool.MelodicShot(), new CardFool.MelodicShotP());
         map_sts2.put(new CardFool.MythicForm(), new CardFool.MythicFormP());
         map_sts2.put(new CardFool.Nail(), new CardFool.NailP());
+        map_sts2.put(new CardFool.Optimism(), new CardFool.OptimismP());
         map_sts2.put(new CardFool.Quietus(), new CardFool.QuietusP());
         map_sts2.put(new CardFool.Quiver(), new CardFool.QuiverP());
         map_sts2.put(new CardFool.RepeatShot(), new CardFool.RepeatShotP());

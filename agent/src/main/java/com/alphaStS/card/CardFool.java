@@ -603,6 +603,31 @@ public class CardFool {
         }
     }
 
+    private static abstract class _TwinShotT extends Card {
+        _TwinShotT(String name, int damage) {
+            super(name, Card.ATTACK, 1, Card.COMMON);
+            this.damage = damage;
+            entityProperty.selectEnemy = true;
+            entityProperty.canShootArrow = true;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            state.shootArrowForDamage(state.getEnemiesForWrite().getForWrite(idx), damage, this, 1, 2);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Twin Shot (Common) - 1 energy, Attack
+    //   Effect: Shoot an Arrow to deal 7 damage twice.
+    //   Upgraded Effect: Shoot an Arrow to deal 10 damage twice.
+    public static class TwinShot extends _TwinShotT {
+        public TwinShot() { super("Twin Shot", 7); }
+    }
+
+    public static class TwinShotP extends _TwinShotT {
+        public TwinShotP() { super("Twin Shot+", 10); }
+    }
+
     private static abstract class _WahHammerT extends Card {
         _WahHammerT(String name, int damage) {
             super(name, Card.ATTACK, 1, Card.COMMON);
@@ -618,10 +643,6 @@ public class CardFool {
             return GameActionCtx.PLAY_CARD;
         }
     }
-
-    // TODO: Twin Shot (Common) - 1 energy, Attack
-    //   Effect: Shoot an Arrow to deal 7 damage twice.
-    //   Upgraded Effect: Shoot an Arrow to deal 10 damage twice.
 
     // Wah Hammer (Common) - 1 energy, Attack
     //   Effect: Deal 9 damage. Deals double damage to Impaled enemies.
@@ -2784,6 +2805,38 @@ public class CardFool {
         public NailP() { super("Nail+", 25, 3); }
     }
 
+    private static abstract class _OptimismT extends Card {
+        _OptimismT(String name, boolean exhaust) {
+            super(name, Card.SKILL, 1, Card.RARE);
+            exhaustWhenPlayed = exhaust;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int exhausted = 0;
+            for (int i = state.handArrLen - 1; i >= 0; i--) {
+                int cardIdx = state.getHandArrForRead()[i];
+                if (state.properties.cardDict[cardIdx].getBaseCard() instanceof CardOther2.Sadness) {
+                    state.exhaustCardFromHandByPosition(i, false);
+                    exhausted++;
+                }
+            }
+            state.updateHandArr();
+            state.draw(exhausted);
+            return GameActionCtx.PLAY_CARD;
+        }
+    }
+
+    // Optimism (Rare) - 1 energy, Skill
+    //   Effect: Exhaust ALL Sadness in your Hand. Draw 1 card for each card Exhausted. Exhaust.
+    //   Upgraded Effect: Exhaust ALL Sadness in your Hand. Draw 1 card for each card Exhausted.
+    public static class Optimism extends _OptimismT {
+        public Optimism() { super("Optimism", true); }
+    }
+
+    public static class OptimismP extends _OptimismT {
+        public OptimismP() { super("Optimism+", false); }
+    }
+
     private static abstract class _QuietusT extends Card {
         private final int multiplier;
 
@@ -2814,10 +2867,6 @@ public class CardFool {
             return GameActionCtx.PLAY_CARD;
         }
     }
-
-    // TODO: Optimism (Rare) - 1 energy, Skill
-    //   Effect: Exhaust ALL Sadness in your Hand. Draw 1 card for each card Exhausted. Exhaust.
-    //   Upgraded Effect: Exhaust ALL Sadness in your Hand. Draw 1 card for each card Exhausted.
 
     // Quietus (Rare) - 1 energy, Skill
     //   Effect: This turn, your next Shot deals double damage. Exhaust.
