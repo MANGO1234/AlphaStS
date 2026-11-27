@@ -41,13 +41,14 @@ public final class GameState implements State {
     private static final int BEGIN_TURN_STAGE_HEFTY_TABLET_DONE = 2;
     private static final int BEGIN_TURN_STAGE_KNOWLEDGE_DEMON_DOMINION_DONE = 3;
     private static final int BEGIN_TURN_STAGE_TOOLBOX_DONE = 4;
-    private static final int BEGIN_TURN_STAGE_FOREGONE_CONCLUSION_DONE = 5;
-    private static final int BEGIN_TURN_STAGE_GAMBLING_CHIPS_DONE = 6;
-    private static final int BEGIN_TURN_STAGE_TOOLS_OF_THE_TRADE_DONE = 7;
-    private static final int BEGIN_TURN_STAGE_FORESIGHT_DONE = 8;
-    private static final int BEGIN_TURN_STAGE_TYRANNY_DONE = 9;
-    private static final int BEGIN_TURN_STAGE_ENTROPY_DONE = 10;
-    private static final int BEGIN_TURN_STAGE_TOASTY_MITTENS_DONE = 11;
+    private static final int BEGIN_TURN_STAGE_CHOICES_PARADOX_DONE = 5;
+    private static final int BEGIN_TURN_STAGE_FOREGONE_CONCLUSION_DONE = 6;
+    private static final int BEGIN_TURN_STAGE_GAMBLING_CHIPS_DONE = 7;
+    private static final int BEGIN_TURN_STAGE_TOOLS_OF_THE_TRADE_DONE = 8;
+    private static final int BEGIN_TURN_STAGE_FORESIGHT_DONE = 9;
+    private static final int BEGIN_TURN_STAGE_TYRANNY_DONE = 10;
+    private static final int BEGIN_TURN_STAGE_ENTROPY_DONE = 11;
+    private static final int BEGIN_TURN_STAGE_TOASTY_MITTENS_DONE = 12;
 
     private static final int END_TURN_STAGE_WELL_LAID_PLANS_DONE = 1;
     private static final int END_TURN_STAGE_DISCARD_DONE = 2;
@@ -2188,6 +2189,11 @@ public final class GameState implements State {
             Relic.Toolbox.changeToSelectionCtx(this);
             return;
         }
+        if (stage < BEGIN_TURN_STAGE_CHOICES_PARADOX_DONE && properties.choicesParadox != null && turnNum == 0 && properties.choicesParadox.isRelicEnabledInScenario(this)) {
+            if (properties.choicesParadox.changeToSelectionCtx(this)) {
+                return;
+            }
+        }
         if (stage < BEGIN_TURN_STAGE_FOREGONE_CONCLUSION_DONE && properties.foregoneConclusionCounterIdx >= 0 && getCounterForRead()[properties.foregoneConclusionCounterIdx] > 0) {
             if (getNumCardsInDeck() > 0) {
                 var action = properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][properties.foregoneConclusionCardIdx];
@@ -2322,6 +2328,9 @@ public final class GameState implements State {
         int cardIdx = action.idx();
         if (cardIdx == properties.foregoneConclusionCardIdx) {
             return BEGIN_TURN_STAGE_FOREGONE_CONCLUSION_DONE;
+        }
+        if (properties.choicesParadox != null && cardIdx == properties.choicesParadox.selectionCardIdx) {
+            return BEGIN_TURN_STAGE_CHOICES_PARADOX_DONE;
         }
         if (cardIdx == properties.toolsOfTheTradeCardIdx) {
             return BEGIN_TURN_STAGE_TOOLS_OF_THE_TRADE_DONE;
@@ -2765,7 +2774,12 @@ public final class GameState implements State {
                 }
             }
         } else if (action.type() == GameActionType.SELECT_CARD_1_OUT_OF_MANY) {
-            if (currentAction != null && properties.heftyTablet != null && currentAction.idx() == properties.heftyTablet.selectionCardIdx) {
+            if (currentAction != null && properties.choicesParadox != null && currentAction.idx() == properties.choicesParadox.selectionCardIdx) {
+                var previousAction = currentAction;
+                int retainedIdx = properties.findCardIndex(properties.cardDict[action.idx()].getPermRetain());
+                addCardToHand(createCard(retainedIdx));
+                beginTurn(previousAction);
+            } else if (currentAction != null && properties.heftyTablet != null && currentAction.idx() == properties.heftyTablet.selectionCardIdx) {
                 var previousAction = currentAction;
                 addCardToDeckNonRandom(action.idx());
                 addCardToDeckNonRandom(properties.heftyTablet.injuryCardIdx);
@@ -2966,6 +2980,7 @@ public final class GameState implements State {
             if (a[action].type() != GameActionType.SELECT_CARD_1_OUT_OF_MANY) {
                 if (currentAction != null && (currentAction.idx() == properties.knowledgeDemonChoiceCardIdx ||
                         currentAction.idx() == properties.knowledgeDemonDominionChoiceCardIdx ||
+                        properties.choicesParadox != null && currentAction.idx() == properties.choicesParadox.selectionCardIdx ||
                         properties.heftyTablet != null && currentAction.idx() == properties.heftyTablet.selectionCardIdx ||
                         properties.cardDict[currentAction.idx()].getBaseCard() instanceof CardFool.KiChant)) {
                     return false;

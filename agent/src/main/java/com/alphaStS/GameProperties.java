@@ -385,6 +385,7 @@ public class GameProperties implements Cloneable {
     public Relic calipers = null;
     public Relic championBelt = null;
     public Relic chemicalX = null;
+    public Relic2.ChoicesParadox choicesParadox = null;
     public Relic2.ConductorsBaton conductorsBaton = null;
     public Relic deadBranch = null;
     public Relic diamondDiadem = null;

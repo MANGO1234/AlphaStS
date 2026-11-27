@@ -2,15 +2,22 @@ package com.alphaStS;
 
 import com.alphaStS.card.Card;
 import com.alphaStS.card.CardColorless2;
+import com.alphaStS.card.CardManager;
 import com.alphaStS.card.CardNecrobinder2;
+import com.alphaStS.card.CardOther2;
 import com.alphaStS.enemy.EnemyExordium;
 import com.alphaStS.entity.Potion2;
+import com.alphaStS.entity.Relic;
 import com.alphaStS.entity.Relic2;
+import com.alphaStS.enums.CharacterEnum;
 import com.alphaStS.gameAction.GameActionCtx;
 import com.alphaStS.player.Player;
 import org.junit.Test;
 
+import java.util.HashSet;
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 public class Relic2ChangedEffectsTest {
@@ -98,6 +105,64 @@ public class Relic2ChangedEffectsTest {
         int injuryIdx = state.properties.findCardIndex(new com.alphaStS.card.CardOther2.Injury());
         assertEquals(1, GameStateUtils.getCardCount(state.getDeckArrForRead(), state.deckArrLen, injuryIdx)
                 + GameStateUtils.getCardCount(state.getHandArrForRead(), state.handArrLen, injuryIdx));
+    }
+
+    @Test public void choicesParadoxOffersFiveUniqueCharacterCardsWithRetain() {
+        var builder = new GameStateBuilder();
+        builder.setCharacter(CharacterEnum.SILENT);
+        builder.setPlayer(new Player(40, 60));
+        builder.addCard(new Card.Strike(), 1);
+        builder.addCard(new Card.Defend(), 1);
+        builder.addRelic(new Relic2.ChoicesParadox());
+        builder.addEnemyEncounter(new EnemyExordium.Cultist(100));
+        var state = new GameState(builder);
+        state.beginTurn();
+
+        assertEquals(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, state.getActionCtx());
+        short[] choices = state.getSelectedCardsForRead();
+        assertEquals(5, choices.length);
+        var uniqueChoices = new HashSet<Short>();
+        for (short cardIdx : choices) {
+            uniqueChoices.add(cardIdx);
+            assertTrue(CardManager.getCharacterCards(CharacterEnum.SILENT, false)
+                    .contains(state.properties.cardDict[cardIdx]));
+        }
+        assertEquals(5, uniqueChoices.size());
+        int chosenIdx = state.getAction(0).idx();
+        Card chosenCard = state.properties.cardDict[chosenIdx];
+        state.doAction(0);
+
+        assertEquals(GameActionCtx.PLAY_CARD, state.getActionCtx());
+        int retainedCount = 0;
+        for (int i = 0; i < state.handArrLen; i++) {
+            Card handCard = state.properties.cardDict[state.getHandArrForRead()[i]];
+            if (handCard.getBaseCard().equals(chosenCard) && handCard.retain(state)) {
+                retainedCount++;
+            }
+        }
+        assertEquals(1, retainedCount);
+    }
+
+    @Test public void choicesParadoxFollowsToolboxAtCombatStart() {
+        var builder = new GameStateBuilder();
+        builder.setPlayer(new Player(40, 60));
+        builder.addCard(new Card.Strike(), 1);
+        builder.addRelic(new Relic.Toolbox(new Card.Strike(), new Card.Defend(), new CardOther2.Wound()));
+        builder.addRelic(new Relic2.ChoicesParadox());
+        builder.addEnemyEncounter(new EnemyExordium.Cultist(100));
+        var state = new GameState(builder);
+        state.beginTurn();
+
+        assertEquals(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, state.getActionCtx());
+        assertEquals(3, state.getSelectedCardsForRead().length);
+        state.doAction(0);
+
+        assertEquals(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, state.getActionCtx());
+        assertNotNull(state.currentAction);
+        assertEquals(state.properties.choicesParadox.selectionCardIdx, state.currentAction.idx());
+        assertEquals(5, state.getSelectedCardsForRead().length);
+        state.doAction(0);
+        assertEquals(GameActionCtx.PLAY_CARD, state.getActionCtx());
     }
 
     @Test public void toastyMittensExhaustsChosenHandCardAndGrantsStrength() {

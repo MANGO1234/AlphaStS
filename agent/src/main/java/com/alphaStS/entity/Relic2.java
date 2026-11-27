@@ -1944,8 +1944,54 @@ public class Relic2 {
 
     // No need to implement Calling Bell: Upon pickup, obtain a unique Curse and 3 Relics.
 
-    // TODO: Choices Paradox (Ancient)
-    //   Effect: At the start of each combat, add 1 of 5 random cards into your Hand. Add Retain to the chosen card.
+    public static class ChoicesParadox extends Relic {
+        public int selectionCardIdx;
+        private int[] optionCardIdxes;
+
+        public static class Choice extends Card {
+            public Choice() {
+                super("Choices Paradox Choice", Card.STATUS, -1, Card.COMMON);
+            }
+        }
+
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.choicesParadox = this;
+            selectionCardIdx = state.properties.findCardIndex(new Choice());
+            optionCardIdxes = getPossibleSelect1OutOf3Cards(state.properties).stream()
+                    .mapToInt(state.properties::findCardIndex).toArray();
+        }
+
+        public boolean changeToSelectionCtx(GameState state) {
+            int[] pool = Arrays.copyOf(optionCardIdxes, optionCardIdxes.length);
+            int[] options = new int[Math.min(5, pool.length)];
+            if (options.length == 0) {
+                return false;
+            }
+            for (int i = 0; i < options.length; i++) {
+                int remaining = pool.length - i;
+                int selected = state.getSearchRandomGen().nextInt(remaining, RandomGenCtx.RandomCardGen,
+                        new Tuple<>(state, Arrays.copyOf(pool, remaining)));
+                options[i] = pool[selected];
+                pool[selected] = pool[remaining - 1];
+            }
+            state.setIsStochastic();
+            state.setSelect1OutOfManyIdxes(options);
+            var action = state.properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][selectionCardIdx];
+            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, action, null);
+            return true;
+        }
+
+        @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {
+            List<Card> result = new ArrayList<>(getPossibleSelect1OutOf3Cards(properties));
+            result.addAll(result.stream().map(Card::getPermRetain).toList());
+            result.add(new Choice());
+            return result;
+        }
+
+        @Override public List<Card> getPossibleSelect1OutOf3Cards(GameProperties properties) {
+            return CardManager.getCharacterCards(properties.character, false).stream().distinct().toList();
+        }
+    }
 
     // No need to implement Claws: Upon pickup, Transform up to 6 cards into Maul.
 
