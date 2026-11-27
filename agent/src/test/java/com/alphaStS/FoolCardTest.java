@@ -8,13 +8,16 @@ import com.alphaStS.enemy.EnemyExordium;
 import com.alphaStS.entity.Relic2;
 import com.alphaStS.enums.CharacterEnum;
 import com.alphaStS.eventHandler.GameEventMelodyGainHandler;
+import com.alphaStS.gameAction.GameAction;
 import com.alphaStS.gameAction.GameActionCtx;
+import com.alphaStS.gameAction.GameActionType;
 import com.alphaStS.player.Player;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
 public class FoolCardTest {
@@ -27,6 +30,58 @@ public class FoolCardTest {
         }
         builder.addEnemyEncounter(new EnemyExordium.Cultist(100));
         return new GameState(builder);
+    }
+
+    @Test
+    public void kiChantDoesNotReshuffleWhenDrawPileRunsOut() {
+        for (int count = 0; count <= 4; count++) {
+            var state = state(new CardFool.KiChantP(), new Card.Strike(), new Card.Defend());
+            int chantIdx = state.properties.findCardIndex(new CardFool.KiChantP());
+            int strikeIdx = state.properties.findCardIndex(new Card.Strike());
+            int defendIdx = state.properties.findCardIndex(new Card.Defend());
+            state.deckArrLen = 0;
+            state.addCardToDiscard(chantIdx);
+            for (int i = 0; i < count; i++) {
+                state.addCardToDeckNonRandom(i % 2 == 0 ? strikeIdx : defendIdx);
+            }
+
+            assertEquals(count == 0 ? GameActionCtx.PLAY_CARD : GameActionCtx.SELECT_CARD_1_OUT_OF_MANY,
+                    state.properties.cardDict[chantIdx].play(state, -1, 1, 0));
+            assertEquals(0, state.deckArrLen);
+            assertEquals(1, state.discardArrLen);
+            if (count > 0) {
+                assertEquals(count, state.select1OutOf3CardsIdxes.length);
+                assertEquals(count, state.getSelectedCardsForRead().length);
+                state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY,
+                        new GameAction(GameActionType.PLAY_CARD, chantIdx), null);
+                assertEquals(state.properties.inputLen, state.getNNInput().length);
+            }
+        }
+    }
+
+    @Test
+    public void kiChantChoiceKeepsOneCopyAndDiscardsTheRest() {
+        var state = state(new CardFool.KiChant(), new Card.Strike());
+        int chantIdx = state.properties.findCardIndex(new CardFool.KiChant());
+        int strikeIdx = state.properties.findCardIndex(new Card.Strike());
+        state.deckArrLen = 0;
+        for (int i = 0; i < 3; i++) {
+            state.addCardToDeckNonRandom(strikeIdx);
+        }
+        state.turnNum = 1;
+        assertEquals(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY,
+                state.properties.cardDict[chantIdx].play(state, -1, 1, 0));
+        state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY,
+                new GameAction(GameActionType.PLAY_CARD, chantIdx), null);
+
+        assertArrayEquals(new short[] {(short) strikeIdx, (short) strikeIdx, (short) strikeIdx},
+                state.getSelectedCardsForRead());
+        assertEquals(1, state.getLegalActions().length);
+        state.doAction(0);
+
+        assertEquals(GameActionCtx.PLAY_CARD, state.getActionCtx());
+        assertEquals(1, GameStateUtils.getCardCount(state.getHandArrForRead(), state.handArrLen, strikeIdx));
+        assertEquals(2, GameStateUtils.getCardCount(state.getDiscardArrForRead(), state.discardArrLen, strikeIdx));
     }
 
     @Test

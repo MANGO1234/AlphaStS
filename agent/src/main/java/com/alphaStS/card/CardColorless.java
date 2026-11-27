@@ -149,7 +149,7 @@ public class CardColorless {
                 return GameActionCtx.PLAY_CARD;
             }
             state.setSelect1OutOf3Idxes(generatedCardIdxes);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {

@@ -1067,7 +1067,7 @@ public class CardWatcher {
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
             state.setSelect1OutOf3Idxes(generatedCardIdxes);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {
@@ -3157,7 +3157,7 @@ public class CardWatcher {
             int strengthIdx = generatedCardIdxes[1];
             int goldIdx = generatedCardIdxes[2];
             state.setSelect1OutOf3Idxes(armorIdx, strengthIdx, goldIdx);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {

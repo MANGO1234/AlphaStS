@@ -92,7 +92,7 @@ public final class GameState implements State {
     private DrawOrder drawOrder;
     private boolean counterCloned;
     private int[] counter;
-    public int select1OutOf3CardsIdxes; // 3 bytes inside an int
+    public short[] select1OutOf3CardsIdxes;
     boolean potionsStateCloned;
     short[] potionsState;
     public boolean searchRandomGenCloned;
@@ -307,7 +307,7 @@ public final class GameState implements State {
         if (enemiesAlive != gameState.enemiesAlive) return false;
         if (currentAction != gameState.currentAction) return false;
         if (buffs != gameState.buffs) return false;
-        if (select1OutOf3CardsIdxes != gameState.select1OutOf3CardsIdxes) return false;
+        if (!Arrays.equals(select1OutOf3CardsIdxes, gameState.select1OutOf3CardsIdxes)) return false;
         if (!Arrays.equals(counter, gameState.counter)) return false;
         if (actionCtx != gameState.actionCtx) return false;
         if (actionCardCloneSource != gameState.actionCardCloneSource) return false;
@@ -392,8 +392,8 @@ public final class GameState implements State {
             }
             result = 31 * result + Arrays.hashCode(tmp);
         }
-        if (actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_3) {
-            result = 31 * result + select1OutOf3CardsIdxes;
+        if (actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_MANY) {
+            result = 31 * result + Arrays.hashCode(select1OutOf3CardsIdxes);
         }
         result = 31 * result + player.getHealth();
         result = 31 * result + Arrays.hashCode(GameStateUtils.getCardArrCounts(handArr, handArrLen, properties.cardDict.length));
@@ -584,16 +584,16 @@ public final class GameState implements State {
             properties.actionsByCtx[GameActionCtx.SCRYING.ordinal()][l - 1] = new GameAction(GameActionType.SCRY_KEEP_CARD, properties.realCardsLen);
         }
 
-        // select from select 1 out of 3 cards action
+        // Select from offered cards
         if (cards.stream().anyMatch((x) -> !x.getPossibleSelect1OutOf3Cards(properties).isEmpty()) || relics.stream().anyMatch((x) -> !x.getPossibleSelect1OutOf3Cards(properties).isEmpty()) || potions.stream().anyMatch((x) -> !x.getPossibleSelect1OutOf3Cards(properties).isEmpty())) {
-            properties.actionsByCtx[GameActionCtx.SELECT_CARD_1_OUT_OF_3.ordinal()] = new GameAction[l];
+            properties.actionsByCtx[GameActionCtx.SELECT_CARD_1_OUT_OF_MANY.ordinal()] = new GameAction[l];
             for (int i = 0; i < cards.size(); i++) {
-                properties.actionsByCtx[GameActionCtx.SELECT_CARD_1_OUT_OF_3.ordinal()][i] = new GameAction(GameActionType.SELECT_CARD_1_OUT_OF_3, i);
+                properties.actionsByCtx[GameActionCtx.SELECT_CARD_1_OUT_OF_MANY.ordinal()][i] = new GameAction(GameActionType.SELECT_CARD_1_OUT_OF_MANY, i);
             }
             for (int i = 0; i < potions.size(); i++) {
-                properties.actionsByCtx[GameActionCtx.SELECT_CARD_1_OUT_OF_3.ordinal()][cards.size() + i] = new GameAction(GameActionType.USE_POTION, i);
+                properties.actionsByCtx[GameActionCtx.SELECT_CARD_1_OUT_OF_MANY.ordinal()][cards.size() + i] = new GameAction(GameActionType.USE_POTION, i);
             }
-            properties.actionsByCtx[GameActionCtx.SELECT_CARD_1_OUT_OF_3.ordinal()][l - 1] = new GameAction(GameActionType.END_SELECT_CARD_1_OUT_OF_3, 0);
+            properties.actionsByCtx[GameActionCtx.SELECT_CARD_1_OUT_OF_MANY.ordinal()][l - 1] = new GameAction(GameActionType.END_SELECT_CARD_1_OUT_OF_MANY, 0);
         }
 
         // select pre battle scenario actions
@@ -1536,11 +1536,11 @@ public final class GameState implements State {
         switch (ctx) {
         case PLAY_CARD -> {
             currentAction = null;
-            select1OutOf3CardsIdxes = 0;
+            select1OutOf3CardsIdxes = null;
             actionCtx = ctx;
             this.actionCardCloneSource = null;
         }
-        case SELECT_ENEMY, SELECT_CARD_HAND, SELECT_CARD_DISCARD, SELECT_CARD_EXHAUST, SELECT_CARD_DECK, SCRYING, SELECT_CARD_1_OUT_OF_3 -> {
+        case SELECT_ENEMY, SELECT_CARD_HAND, SELECT_CARD_DISCARD, SELECT_CARD_EXHAUST, SELECT_CARD_DECK, SCRYING, SELECT_CARD_1_OUT_OF_MANY -> {
             currentAction = action;
             actionCtx = ctx;
             this.actionCardCloneSource = cloneSource;
@@ -1777,7 +1777,7 @@ public final class GameState implements State {
                     setActionCtx(properties.cardDict[cardIdx].play(this, -1, energyCost, starUsed), action, cloneSource);
                 }
                 break;
-            } else if (actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_3) {
+            } else if (actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_MANY) {
                 break;
             } else if (actionCtx == GameActionCtx.PLAY_CARD) {
                 setActionCtx(properties.cardDict[cardIdx].play(this, -1, energyCost, starUsed), action, cloneSource);
@@ -2072,7 +2072,7 @@ public final class GameState implements State {
                 } else {
                     break;
                 }
-            } else if (actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_3) {
+            } else if (actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_MANY) {
                 break;
             } else if (actionCtx == GameActionCtx.PLAY_CARD) {
                 setActionCtx(properties.potions.get(potionIdx).use(this, -1), action, null);
@@ -2312,7 +2312,7 @@ public final class GameState implements State {
     }
 
     private int getBeginTurnStage(GameAction previousAction) {
-        if (turnNum == 0 && actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_3 && previousAction == null && currentAction == null) {
+        if (turnNum == 0 && actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_MANY && previousAction == null && currentAction == null) {
             return BEGIN_TURN_STAGE_TOOLBOX_DONE;
         }
         GameAction action = previousAction != null ? previousAction : currentAction;
@@ -2576,7 +2576,7 @@ public final class GameState implements State {
                 var options = knowledgeDemon.getCurseOfKnowledgeOptions(properties);
                 setSelect1OutOf3Idxes(options[0], options[1], -1);
                 var action = properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][properties.knowledgeDemonChoiceCardIdx];
-                setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_3, action, EnemyHive.KnowledgeDemon.class);
+                setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, action, EnemyHive.KnowledgeDemon.class);
                 return;
             }
         }
@@ -2764,7 +2764,7 @@ public final class GameState implements State {
                     beginTurn(previousAction);
                 }
             }
-        } else if (action.type() == GameActionType.SELECT_CARD_1_OUT_OF_3) {
+        } else if (action.type() == GameActionType.SELECT_CARD_1_OUT_OF_MANY) {
             if (currentAction != null && properties.heftyTablet != null && currentAction.idx() == properties.heftyTablet.selectionCardIdx) {
                 var previousAction = currentAction;
                 addCardToDeckNonRandom(action.idx());
@@ -2790,6 +2790,18 @@ public final class GameState implements State {
                 properties.cardDict[action.idx()].play(this, 0, 0, 0);
                 setActionCtx(GameActionCtx.BEGIN_TURN, null, null);
                 endTurn(previousAction);
+            } else if (currentAction != null && properties.cardDict[currentAction.idx()].getBaseCard() instanceof CardFool.KiChant) {
+                boolean selected = false;
+                for (short selectedIdx : select1OutOf3CardsIdxes) {
+                    int cardIdx = properties.select1OutOf3CardsIdxes[selectedIdx];
+                    if (!selected && cardIdx == action.idx()) {
+                        addCardToHand(cardIdx);
+                        selected = true;
+                    } else {
+                        addCardToDiscard(cardIdx);
+                    }
+                }
+                setActionCtx(GameActionCtx.PLAY_CARD, null, null);
             } else if (turnNum == 0) {
                 if (Configuration.HEART_GAUNTLET_CARD_REWARD) { // todo
                     addCardToDeckNonRandom(action.idx());
@@ -2859,7 +2871,7 @@ public final class GameState implements State {
                     beginTurn(previousAction);
                 }
             }
-        } else if (action.type() == GameActionType.END_SELECT_CARD_1_OUT_OF_3) {
+        } else if (action.type() == GameActionType.END_SELECT_CARD_1_OUT_OF_MANY) {
             if (currentAction != null && properties.nilroysCodexHelperCardIdx >= 0 && currentAction.idx() == properties.nilroysCodexHelperCardIdx) {
                 var previousAction = currentAction;
                 setActionCtx(GameActionCtx.BEGIN_TURN, null, null);
@@ -2946,24 +2958,32 @@ public final class GameState implements State {
                 return false;
             }
             return enemies.get(a[action].idx()).isTargetable();
-        } else if (actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_3) {
-            GameAction[] a = properties.actionsByCtx[GameActionCtx.SELECT_CARD_1_OUT_OF_3.ordinal()];
+        } else if (actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_MANY) {
+            GameAction[] a = properties.actionsByCtx[GameActionCtx.SELECT_CARD_1_OUT_OF_MANY.ordinal()];
             if (action < 0 || action >= a.length) {
                 return false;
             }
-            if (a[action].type() != GameActionType.SELECT_CARD_1_OUT_OF_3) {
+            if (a[action].type() != GameActionType.SELECT_CARD_1_OUT_OF_MANY) {
                 if (currentAction != null && (currentAction.idx() == properties.knowledgeDemonChoiceCardIdx ||
                         currentAction.idx() == properties.knowledgeDemonDominionChoiceCardIdx ||
-                        properties.heftyTablet != null && currentAction.idx() == properties.heftyTablet.selectionCardIdx)) {
+                        properties.heftyTablet != null && currentAction.idx() == properties.heftyTablet.selectionCardIdx ||
+                        properties.cardDict[currentAction.idx()].getBaseCard() instanceof CardFool.KiChant)) {
                     return false;
                 }
 //                if (currentAction != null && properties.cardDict[currentAction.idx()] instanceof CardOther.Choose1OutOf3BeforeBattleStarts) {
 //                    return false;
 //                }
-                return a[action].type() == GameActionType.END_SELECT_CARD_1_OUT_OF_3;
+                return a[action].type() == GameActionType.END_SELECT_CARD_1_OUT_OF_MANY;
             }
             int idx = properties.select1OutOf3CardsReverseIdxes[a[action].idx()];
-            return (select1OutOf3CardsIdxes & 255) == idx || ((select1OutOf3CardsIdxes >> 8) & 255) == idx || ((select1OutOf3CardsIdxes >> 16) & 255) == idx;
+            if (select1OutOf3CardsIdxes != null) {
+                for (short selectedIdx : select1OutOf3CardsIdxes) {
+                    if (selectedIdx == idx) {
+                        return true;
+                    }
+                }
+            }
+            return false;
         } else if (actionCtx == GameActionCtx.SELECT_SCENARIO) {
             GameAction[] a = properties.actionsByCtx[GameActionCtx.SELECT_SCENARIO.ordinal()];
             return action >= 0 && action < a.length;
@@ -4121,8 +4141,8 @@ public final class GameState implements State {
             } else {
                 return "Scry Keep " + properties.cardDict[action.idx()].cardName;
             }
-        } else if (action.type() == GameActionType.SELECT_CARD_1_OUT_OF_3) {
-            return "Select " + properties.cardDict[action.idx()].cardName + " Out Of 3";
+        } else if (action.type() == GameActionType.SELECT_CARD_1_OUT_OF_MANY) {
+            return "Select " + properties.cardDict[action.idx()].cardName + " Out Of Many";
         } else if (action.type() == GameActionType.USE_POTION) {
             return properties.potions.get(action.idx()).toString();
         } else if (action.type() == GameActionType.SELECT_SCENARIO) {
@@ -4133,8 +4153,8 @@ public final class GameState implements State {
             return "Begin Turn";
         } else if (action.type() == GameActionType.END_SELECT_CARD_HAND) {
             return "End Selecting Card From Hand";
-        } else if (action.type() == GameActionType.END_SELECT_CARD_1_OUT_OF_3) {
-            return "End Selecting 1 Out Of 3";
+        } else if (action.type() == GameActionType.END_SELECT_CARD_1_OUT_OF_MANY) {
+            return "End Selecting 1 Out Of Many";
         }
         return "Unknown";
     }
@@ -5372,21 +5392,27 @@ public final class GameState implements State {
     }
 
     public void setSelect1OutOf3Idxes(int idx1, int idx2, int idx3) {
-        idx1 = idx1 >= 0 && idx1 < properties.cardDict.length ? properties.select1OutOf3CardsReverseIdxes[idx1] : 255;
-        idx2 = idx2 >= 0 && idx2 < properties.cardDict.length ? properties.select1OutOf3CardsReverseIdxes[idx2] : 255;
-        idx3 = idx3 >= 0 && idx3 < properties.cardDict.length ? properties.select1OutOf3CardsReverseIdxes[idx3] : 255;
-        if (idx2 > idx3) {
-            int tmp = idx2;
-            idx2 = idx3;
-            idx3 = tmp;
+        setSelect1OutOfManyIdxes(new int[] {idx1, idx2, idx3});
+    }
+
+    public void setSelect1OutOfManyIdxes(int[] cardIdxes) {
+        short[] idxes = new short[cardIdxes.length];
+        int len = 0;
+        for (int cardIdx : cardIdxes) {
+            if (cardIdx >= 0 && cardIdx < properties.cardDict.length) {
+                idxes[len++] = (short) properties.select1OutOf3CardsReverseIdxes[cardIdx];
+            }
         }
-        if (idx1 > idx3) {
-            select1OutOf3CardsIdxes = (idx2 << 16) + (idx3 << 8) + idx1;
-        } else if (idx1 > idx2) {
-            select1OutOf3CardsIdxes = (idx2 << 16) + (idx1 << 8) + idx3;
-        } else {
-            select1OutOf3CardsIdxes = (idx1 << 16) + (idx2 << 8) + idx3;
+        select1OutOf3CardsIdxes = Arrays.copyOf(idxes, len);
+        Arrays.sort(select1OutOf3CardsIdxes);
+    }
+
+    public short[] getSelectedCardsForRead() {
+        short[] cards = new short[select1OutOf3CardsIdxes.length];
+        for (int i = 0; i < cards.length; i++) {
+            cards[i] = (short) properties.select1OutOf3CardsIdxes[select1OutOf3CardsIdxes[i]];
         }
+        return cards;
     }
 
     public void setSelect1OutOf3Idxes(int[] possibleCardIdxes) {

@@ -352,9 +352,45 @@ public class CardFool {
         }
     }
 
-    // TODO: Ki Chant (Common) - 1 energy, Skill
-    //   Effect: Look at the top 3 cards of your Draw Pile. Choose 1 to add to your Hand and discard the rest.
-    //   Upgraded Effect: Look at the top 4 cards of your Draw Pile. Choose 1 to add to your Hand and discard the rest.
+    public static class KiChant extends Card {
+        private final int cardsToLookAt;
+
+        public KiChant() {
+            this("Ki Chant", 3);
+        }
+
+        protected KiChant(String name, int cardsToLookAt) {
+            super(name, Card.SKILL, 1, Card.COMMON);
+            this.cardsToLookAt = cardsToLookAt;
+        }
+
+        @Override public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
+            int[] cards = new int[Math.min(cardsToLookAt, state.deckArrLen)];
+            int len = 0;
+            while (len < cards.length && state.deckArrLen > 0) {
+                int cardIdx = state.drawOneCardSpecial();
+                if (cardIdx < 0) {
+                    break;
+                }
+                cards[len++] = cardIdx;
+            }
+            if (len == 0) {
+                return GameActionCtx.PLAY_CARD;
+            }
+            state.setSelect1OutOfManyIdxes(Arrays.copyOf(cards, len));
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
+        }
+
+        @Override public List<Card> getPossibleSelect1OutOf3Cards(GameProperties gameProperties) {
+            return List.of(gameProperties.cardDict);
+        }
+    }
+
+    public static class KiChantP extends KiChant {
+        public KiChantP() {
+            super("Ki Chant+", 4);
+        }
+    }
 
     // Ki Hop (Common) - 1 energy, Attack
     //   Effect: Deal 7 damage. If the enemy is Impaled, draw 2 cards.

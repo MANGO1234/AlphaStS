@@ -304,7 +304,7 @@ public class EnemyEncounter {
 
     private static void goToCardRewardCtx(GameState state) {
         state.setSelect1OutOf3Idxes(state.properties.cardRewardIdxes);
-        state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_3, null, null);
+        state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, null, null);
     }
 
     private static boolean usedSmokeBomb(GameState state) {

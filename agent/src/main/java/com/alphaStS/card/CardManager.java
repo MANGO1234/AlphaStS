@@ -1253,6 +1253,7 @@ public class CardManager {
                 new CardFool.DeepStretch(),
                 new CardFool.HeavyShot(),
                 new CardFool.Jest(),
+                new CardFool.KiChant(),
                 new CardFool.KiHop(),
                 new CardFool.KiWhip(),
                 new CardFool.MourningBlow(),

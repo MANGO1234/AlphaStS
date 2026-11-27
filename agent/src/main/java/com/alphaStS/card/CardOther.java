@@ -574,7 +574,7 @@ public class CardOther {
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
             state.setSelect1OutOf3Idxes(generatedCardIdxes);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {
@@ -695,7 +695,7 @@ public class CardOther {
             List<Card> cards = new ArrayList<>(getPossibleSelect1OutOf3Cards(state.properties));
             int[] idxes = GameStateUtils.getStS2RandomCardRewardsWithBaseOdd(state, cards, 3).stream().mapToInt((card) -> state.properties.findCardIndex(card)).toArray();
             state.setSelect1OutOf3Idxes(idxes[0], idxes[1], idxes[2]);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         @Override public List<Card> getPossibleSelect1OutOf3Cards(GameProperties gameProperties) {

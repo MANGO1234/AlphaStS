@@ -8,6 +8,7 @@ import com.alphaStS.gameAction.GameActionCtx;
 import com.alphaStS.gameAction.GameActionType;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class NNInputSchema {
@@ -39,9 +40,6 @@ public class NNInputSchema {
     List<List<EnemyInputModule>> perEnemyModules = new ArrayList<>();
 
     private static void fillSelect1OutOf3CardInput(GameState state, float[] x, int idx, int len, int cardIdx) {
-        if (cardIdx == 255) {
-            return;
-        }
         if (cardIdx < 0 || cardIdx >= len) {
             throw new IllegalStateException(select1OutOf3CardInputError(state, len, cardIdx));
         }
@@ -58,11 +56,8 @@ public class NNInputSchema {
                 currentCard = state.properties.cardDict[state.currentAction.idx()].cardName;
             }
         }
-        int idx1 = state.select1OutOf3CardsIdxes & 255;
-        int idx2 = (state.select1OutOf3CardsIdxes >> 8) & 255;
-        int idx3 = (state.select1OutOf3CardsIdxes >> 16) & 255;
-        return "Invalid select 1 out of 3 card NN input index " + cardIdx + " for length " + len +
-                ", encodedIdxes=[" + idx1 + ", " + idx2 + ", " + idx3 + "]" +
+        return "Invalid select card NN input index " + cardIdx + " for length " + len +
+                ", selectedIdxes=" + Arrays.toString(state.select1OutOf3CardsIdxes) +
                 ", actionCtx=" + state.actionCtx +
                 ", currentAction=" + currentAction +
                 ", currentActionDesc=" + currentActionDesc +
@@ -1132,26 +1127,26 @@ public class NNInputSchema {
             }
         }
 
-        // Select 1 out of 3 cards
+        // Selected cards
         {
             int len = props.select1OutOf3CardsIdxes.length;
             inputLen += len;
             if (len > 0) {
-                descBody.append("    ").append(len).append(" inputs to keep track of selecting cards from 1 out of 3 cards\n");
+                descBody.append("    ").append(len).append(" inputs to keep track of selecting cards\n");
             }
             inputModules.add((s, x, idx) -> {
                 int l = s.properties.select1OutOf3CardsIdxes.length;
-                if (s.actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_3) {
-                    fillSelect1OutOf3CardInput(s, x, idx, l, s.select1OutOf3CardsIdxes & 255);
-                    fillSelect1OutOf3CardInput(s, x, idx, l, (s.select1OutOf3CardsIdxes >> 8) & 255);
-                    fillSelect1OutOf3CardInput(s, x, idx, l, (s.select1OutOf3CardsIdxes >> 16) & 255);
+                if (s.actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_MANY) {
+                    for (short cardIdx : s.select1OutOf3CardsIdxes) {
+                        fillSelect1OutOf3CardInput(s, x, idx, l, cardIdx);
+                    }
                 }
                 return l;
             });
             if (len > 0) {
                 inputPrinters.add((s, input, idx) -> {
                     int l = s.properties.select1OutOf3CardsIdxes.length;
-                    System.out.print("Select 1 out of 3 Cards: [");
+                    System.out.print("Selected Cards: [");
                     for (int i = 0; i < l; i++) {
                         if (i > 0) System.out.print(", ");
                         System.out.print(input[idx + i]);

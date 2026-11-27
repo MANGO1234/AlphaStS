@@ -89,7 +89,7 @@ public class Relic2ChangedEffectsTest {
         var state = stateWithRelic(new Relic2.HeftyTablet(), new Card.Strike());
         state.beginTurn();
 
-        assertEquals(GameActionCtx.SELECT_CARD_1_OUT_OF_3, state.getActionCtx());
+        assertEquals(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, state.getActionCtx());
         int chosenCardIdx = state.getAction(0).idx();
         state.doAction(0);
 

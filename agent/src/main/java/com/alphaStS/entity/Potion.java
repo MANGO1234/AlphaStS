@@ -542,7 +542,7 @@ public abstract class Potion implements GameProperties.CounterRegistrant {
     public static class AttackPotion extends Potion {
         @Override public GameActionCtx use(GameState state, int idx) {
             state.setSelect1OutOf3Idxes(generatedCardIdxes);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {
@@ -559,7 +559,7 @@ public abstract class Potion implements GameProperties.CounterRegistrant {
     public static class SkillPotion extends Potion {
         @Override public GameActionCtx use(GameState state, int idx) {
             state.setSelect1OutOf3Idxes(generatedCardIdxes);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {
@@ -576,7 +576,7 @@ public abstract class Potion implements GameProperties.CounterRegistrant {
     public static class PowerPotion extends Potion {
         @Override public GameActionCtx use(GameState state, int idx) {
             state.setSelect1OutOf3Idxes(generatedCardIdxes);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {
@@ -593,7 +593,7 @@ public abstract class Potion implements GameProperties.CounterRegistrant {
     public static class ColorlessPotion extends Potion {
         @Override public GameActionCtx use(GameState state, int idx) {
             state.setSelect1OutOf3Idxes(generatedCardIdxes);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {
@@ -1198,7 +1198,7 @@ public abstract class Potion implements GameProperties.CounterRegistrant {
                 generatedCardIdxes[1],
                 -1
             );
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {

@@ -1826,7 +1826,7 @@ public abstract class Relic implements GameProperties.CounterRegistrant, GamePro
 
         public static void changeToSelectionCtx(GameState state) {
             state.setSelect1OutOf3Idxes(state.properties.toolbox.generatedCardIdxes);
-            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_3, null, null);
+            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, null, null);
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {
@@ -2310,7 +2310,7 @@ public abstract class Relic implements GameProperties.CounterRegistrant, GamePro
             }
             state.setSelect1OutOf3Idxes(state.properties.nilroysCodexIdxes);
             var action = state.properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][state.properties.nilroysCodexHelperCardIdx];
-            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_3, action, NilrysCodex.class);
+            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, action, NilrysCodex.class);
             return true;
         }
 

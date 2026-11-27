@@ -241,7 +241,7 @@ public class ScenarioStats {
         for (int i = 0; i < steps.size() - 1; i++) {
             if (steps.get(i).state().getAction(steps.get(i).action()).type() == GameActionType.PLAY_CARD) {
                 cardsUsedCount[steps.get(i).state().getAction(steps.get(i).action()).idx()] += 1;
-            } else if (steps.get(i).state().getAction(steps.get(i).action()).type() == GameActionType.SELECT_CARD_1_OUT_OF_3) {
+            } else if (steps.get(i).state().getAction(steps.get(i).action()).type() == GameActionType.SELECT_CARD_1_OUT_OF_MANY) {
                 select1OutOf3Count[steps.get(i).state().getAction(steps.get(i).action()).idx()] += 1;
             }
         }

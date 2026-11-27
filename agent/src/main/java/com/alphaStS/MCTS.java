@@ -357,7 +357,7 @@ public class MCTS {
                     finalState.getActionCtx() == GameActionCtx.SELECT_CARD_EXHAUST ||
                     finalState.getActionCtx() == GameActionCtx.SELECT_CARD_DECK ||
                     finalState.getActionCtx() == GameActionCtx.SELECT_CARD_DISCARD ||
-                    finalState.getActionCtx() == GameActionCtx.SELECT_CARD_1_OUT_OF_3) {
+                    finalState.getActionCtx() == GameActionCtx.SELECT_CARD_1_OUT_OF_MANY) {
                 int tmp = rand.nextInt(finalState.getLegalActions().length, RandomGenCtx.Other);
                 stochasticFollowUpAction = finalState.getAction(tmp);
                 finalState = finalState.doAction(tmp);
@@ -369,7 +369,7 @@ public class MCTS {
                     state.getAction(action).type() == GameActionType.SELECT_CARD_EXHAUST ||
                     state.getAction(action).type() == GameActionType.SELECT_CARD_DECK ||
                     state.getAction(action).type() == GameActionType.SELECT_CARD_DISCARD ||
-                    state.getAction(action).type() == GameActionType.SELECT_CARD_1_OUT_OF_3) {
+                    state.getAction(action).type() == GameActionType.SELECT_CARD_1_OUT_OF_MANY) {
                 for (int dIdx = deterministicPath.size() - 1; dIdx >= 0; dIdx--) {
                     var actionOb = deterministicPath.get(dIdx).v1().getAction(deterministicPath.get(dIdx).v2());
                     if (actionOb.type() == GameActionType.PLAY_CARD || actionOb.type() == GameActionType.USE_POTION){
@@ -718,7 +718,7 @@ public class MCTS {
                         }
                     }
                 } else if (s instanceof GameState ns) {
-                    if (Configuration.isBanTranspositionInTreeOn(state) && numberOfActions > 1 && !isRoot && !(state.actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_3)) {
+                    if (Configuration.isBanTranspositionInTreeOn(state) && numberOfActions > 1 && !isRoot && !(state.actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_MANY)) {
                         addBannedAction(state, action);
                         state.transpositionsLock.unlock();
                         state.writeUnlock();

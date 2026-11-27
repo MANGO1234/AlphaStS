@@ -667,7 +667,7 @@ public class CardColorless2 {
         }
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
-            if (state.actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_3) {
+            if (state.actionCtx == GameActionCtx.SELECT_CARD_1_OUT_OF_MANY) {
                 state.removeCardFromDeck(idx, false);
                 state.addCardToHand(idx);
                 return GameActionCtx.PLAY_CARD;
@@ -688,7 +688,7 @@ public class CardColorless2 {
                 }
             }
             setSelectUpTo3Idxes(state, Arrays.copyOf(possibleCardIdxes, len));
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         @Override public List<Card> getPossibleSelect1OutOf3Cards(GameProperties gameProperties) {
@@ -1793,7 +1793,7 @@ public class CardColorless2 {
                 return GameActionCtx.PLAY_CARD;
             }
             state.setSelect1OutOf3Idxes(generatedCardIdxes);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties gameProperties, List<Card> cards) {
@@ -2593,7 +2593,7 @@ public class CardColorless2 {
 
         public GameActionCtx play(GameState state, int idx, int energyUsed, int starUsed) {
             state.setSelect1OutOf3Idxes(generatedCardIdxes);
-            return GameActionCtx.SELECT_CARD_1_OUT_OF_3;
+            return GameActionCtx.SELECT_CARD_1_OUT_OF_MANY;
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties properties, List<Card> cards) {

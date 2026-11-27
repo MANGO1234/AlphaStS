@@ -2727,7 +2727,7 @@ public class Relic2 {
         public void changeToSelectionCtx(GameState state) {
             state.setSelect1OutOf3Idxes(rareCardIdxes);
             var action = state.properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][selectionCardIdx];
-            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_3, action, null);
+            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, action, null);
         }
 
         @Override public void gamePropertiesSetup(GameState state) {
@@ -2902,7 +2902,7 @@ public class Relic2 {
             int amnesiaIdx = state.properties.findCardIndex(new CardOther2.Amnesia());
             state.setSelect1OutOf3Idxes(slothIdx, amnesiaIdx, -1);
             var action = state.properties.actionsByCtx[GameActionCtx.PLAY_CARD.ordinal()][state.properties.knowledgeDemonDominionChoiceCardIdx];
-            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_3, action, null);
+            state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, action, null);
         }
 
         @Override public void gamePropertiesSetup(GameState state) {

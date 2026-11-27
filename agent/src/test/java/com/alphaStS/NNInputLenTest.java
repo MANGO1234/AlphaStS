@@ -301,7 +301,7 @@ public class NNInputLenTest {
         var state = new GameState(builder);
         int cardIdx = state.properties.findCardIndex(new CardOther.Regret());
         state.setSelect1OutOf3Idxes(cardIdx, -1, -1);
-        state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_3, null, null);
+        state.setActionCtx(GameActionCtx.SELECT_CARD_1_OUT_OF_MANY, null, null);
 
         assertEquals(state.properties.inputLen, state.getNNInput().length);
     }

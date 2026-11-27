@@ -939,6 +939,7 @@ public class CardUpgrade {
         map_sts2.put(new CardFool.DeepStretch(), new CardFool.DeepStretchP());
         map_sts2.put(new CardFool.HeavyShot(), new CardFool.HeavyShotP());
         map_sts2.put(new CardFool.Jest(), new CardFool.JestP());
+        map_sts2.put(new CardFool.KiChant(), new CardFool.KiChantP());
         map_sts2.put(new CardFool.KiHop(), new CardFool.KiHopP());
         map_sts2.put(new CardFool.KiWhip(), new CardFool.KiWhipP());
         map_sts2.put(new CardFool.MourningBlow(), new CardFool.MourningBlowP());
