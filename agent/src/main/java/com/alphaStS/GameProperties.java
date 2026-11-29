@@ -389,6 +389,7 @@ public class GameProperties implements Cloneable {
     public Relic2.ConductorsBaton conductorsBaton = null;
     public Relic deadBranch = null;
     public Relic diamondDiadem = null;
+    public Relic dreadMode = null;
     public Relic mightyWings = null;
     public Relic enableSL = null;
     public Relic fiddle = null;
@@ -444,6 +445,10 @@ public class GameProperties implements Cloneable {
 
     public boolean isRunicDomeEnabled(GameState state) {
         return runicDome != null && runicDome.isRelicEnabledInScenario(state);
+    }
+
+    public boolean isDreadModeEnabled(GameState state) {
+        return dreadMode != null && dreadMode.isRelicEnabledInScenario(state);
     }
 
     // cached V Extra indices for training targets

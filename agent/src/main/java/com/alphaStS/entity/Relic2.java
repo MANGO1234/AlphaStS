@@ -2814,6 +2814,13 @@ public class Relic2 {
 
     // No need to implement Circlet: It's a circlet.
 
+    // Dread Mode (Special)
+    public static class DreadMode extends Relic {
+        @Override public void gamePropertiesSetup(GameState state) {
+            state.properties.dreadMode = this;
+        }
+    }
+
     // DreadTheKinDominionRelic (Special)
     //   Effect: Start each combat with 2 Weak and 2 Frail.
     public static class DreadTheKinDominionRelic extends Relic {

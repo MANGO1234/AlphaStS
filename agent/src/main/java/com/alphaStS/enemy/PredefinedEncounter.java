@@ -107,6 +107,7 @@ public enum PredefinedEncounter {
             new EnemyOvergrowth.Wriggler(4, false))),
     THE_KIN("The Kin", 1, () -> List.of(new EnemyOvergrowth.KinFollower(63, EnemyOvergrowth.KinFollower.QUICK_SLASH),
             new EnemyOvergrowth.KinFollower(63, EnemyOvergrowth.KinFollower.POWER_DANCE),
+            new EnemyOvergrowth.KinFollower(63, EnemyOvergrowth.KinFollower.BOOMERANG, true),
             new EnemyOvergrowth.KinPriest())),
 
     // Slay the Spire 2: Hive

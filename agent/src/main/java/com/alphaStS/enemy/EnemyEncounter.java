@@ -40,7 +40,7 @@ public class EnemyEncounter {
         }
         for (var t : idxes) {
             var enemy = enemies.getForWrite(t.index());
-            if (!enemy.startDead) {
+            if (!enemy.isStartDead(state)) {
                 if (t.isMergedEnemy()) {
                     var e = (Enemy.MergedEnemy) enemy;
                     e.setEnemy(0);
@@ -49,6 +49,7 @@ public class EnemyEncounter {
                     enemy.setHealth(enemy.properties.maxHealth);
                 }
                 enemy.setAlive();
+                enemy.startOfCombatSetup(state);
             }
         }
         state.currentEncounter = this;

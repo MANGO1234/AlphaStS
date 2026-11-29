@@ -108,6 +108,10 @@ public abstract class EnemyReadOnly implements GameProperties.TrainingTargetRegi
         return this;
     }
 
+    public boolean isStartDead(GameState state) {
+        return startDead;
+    }
+
     public boolean canSelfRevive(GameState state) {
         return false;
     }

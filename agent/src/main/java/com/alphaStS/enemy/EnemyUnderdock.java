@@ -745,7 +745,7 @@ public class EnemyUnderdock {
         public static final int SOUL_SIPHON = 6;
 
         public LagavulinMatriarch() {
-            this(233);
+            this(255);
         }
 
         public LagavulinMatriarch(int health) {
@@ -798,11 +798,13 @@ public class EnemyUnderdock {
             } else if (move == DISEMBOWEL) {
                 state.enemyDoDamageToPlayer(this, 10, 2);
             } else if (move == SLASH_2) {
-                state.enemyDoDamageToPlayer(this, 14, 1);
-                gainBlock(14);
+                int amount = state.properties.isDreadModeEnabled(state) ? 16 : 14;
+                state.enemyDoDamageToPlayer(this, amount, 1);
+                gainBlock(amount);
             } else if (move == SOUL_SIPHON) {
-                state.getPlayerForWrite().applyDebuff(state, DebuffType.LOSE_STRENGTH, 2);
-                state.getPlayerForWrite().applyDebuff(state, DebuffType.LOSE_DEXTERITY, 2);
+                int amount = state.properties.isDreadModeEnabled(state) ? 3 : 2;
+                state.getPlayerForWrite().applyDebuff(state, DebuffType.LOSE_STRENGTH, amount);
+                state.getPlayerForWrite().applyDebuff(state, DebuffType.LOSE_DEXTERITY, amount);
                 gainStrength(2);
             }
         }
@@ -832,15 +834,18 @@ public class EnemyUnderdock {
             } else if (move == DISEMBOWEL) {
                 return "Attack " + state.enemyCalcDamageToPlayer(this, 10) + "x2";
             } else if (move == SLASH_2) {
-                return "Attack " + state.enemyCalcDamageToPlayer(this, 14) + "+Block 14";
+                int amount = state.properties.isDreadModeEnabled(state) ? 16 : 14;
+                return "Attack " + state.enemyCalcDamageToPlayer(this, amount) + "+Block " + amount;
             } else if (move == SOUL_SIPHON) {
-                return "-2 Strength+-2 Dexterity+Strength 2";
+                int amount = state.properties.isDreadModeEnabled(state) ? 3 : 2;
+                return "-" + amount + " Strength+-" + amount + " Dexterity+Strength 2";
             }
             return "Unknown";
         }
 
         @Override public void randomize(GameState state, boolean training, int difficulty) {
-            randomizeHealth(this, state, training, 233, 233);
+            int health = state.properties.isDreadModeEnabled(state) ? 255 : 233;
+            randomizeHealth(this, state, training, health, health);
         }
 
         @Override public String getName() {
@@ -1351,6 +1356,9 @@ public class EnemyUnderdock {
             if (move == BECKON) {
                 state.addCardToDeckRandom(properties.generatedCardIdx);
                 state.addCardToDiscard(properties.generatedCardIdx);
+                if (state.properties.isDreadModeEnabled(state)) {
+                    state.addCardToHand(properties.generatedCardIdx);
+                }
             } else if (move == DE_GAS) {
                 state.enemyDoDamageToPlayer(this, 17, 1);
             } else if (move == GAZE) {
@@ -1371,7 +1379,7 @@ public class EnemyUnderdock {
 
         @Override public String getMoveString(GameState state, int move) {
             if (move == BECKON) {
-                return "Beckon 2";
+                return "Beckon " + (state.properties.isDreadModeEnabled(state) ? 3 : 2);
             } else if (move == DE_GAS) {
                 return "Attack " + state.enemyCalcDamageToPlayer(this, 17);
             } else if (move == GAZE) {
@@ -1749,20 +1757,20 @@ public class EnemyUnderdock {
             } else if (move == STOMP) {
                 state.enemyDoDamageToPlayer(this, 16, 1);
                 state.getPlayerForWrite().applyDebuff(state, DebuffType.WEAK, 1);
-                steamEruption += 3;
+                steamEruption += state.properties.isDreadModeEnabled(state) ? 4 : 3;
             } else if (move == RAM) {
                 state.enemyDoDamageToPlayer(this, 11, 1);
-                steamEruption += 3;
+                steamEruption += state.properties.isDreadModeEnabled(state) ? 4 : 3;
             } else if (move == SIPHON) {
                 heal(15);
-                steamEruption += 3;
+                steamEruption += state.properties.isDreadModeEnabled(state) ? 4 : 3;
             } else if (move == PRESSURE_GUN) {
                 state.enemyDoDamageToPlayer(this, getPressureGunDamage(), 1);
                 pressureGunCount++;
-                steamEruption += 3;
+                steamEruption += state.properties.isDreadModeEnabled(state) ? 4 : 3;
             } else if (move == PRESSURE_UP) {
                 state.enemyDoDamageToPlayer(this, 14, 1);
-                steamEruption += 3;
+                steamEruption += state.properties.isDreadModeEnabled(state) ? 4 : 3;
             } else if (move == ABOUT_TO_BLOW) {
                 move = EXPLODE;
             } else if (move == EXPLODE) {

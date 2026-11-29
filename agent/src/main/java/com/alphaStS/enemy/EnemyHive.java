@@ -923,7 +923,7 @@ public class EnemyHive {
         public static int getCurseOfKnowledgeDamage(GameState state) {
             for (EnemyReadOnly enemy : state.getEnemiesForRead()) {
                 if (enemy instanceof KnowledgeDemon knowledgeDemon) {
-                    return knowledgeDemon.getCurseOfKnowledgeDamage();
+                    return knowledgeDemon.getCurseOfKnowledgeDamage() + (state.properties.isDreadModeEnabled(state) ? 2 : 0);
                 }
             }
             return 6;
@@ -1576,7 +1576,7 @@ public class EnemyHive {
         public static final int THRASH_2 = 4;
 
         public TheInsatiable() {
-            this(341);
+            this(361);
         }
 
         public TheInsatiable(int health) {
@@ -1595,7 +1595,7 @@ public class EnemyHive {
 
         @Override public void doMove(GameState state, EnemyReadOnly self) {
             if (move == LIQUIFY_GROUND) {
-                state.getCounterForWrite()[state.properties.sandpitCounterIdx] += 5;
+                state.getCounterForWrite()[state.properties.sandpitCounterIdx] += state.properties.isDreadModeEnabled(state) ? 4 : 5;
                 for (int i = 0; i < 3; i++) {
                     state.addCardToDeckRandom(properties.generatedCardIdx);
                     state.addCardToDiscard(properties.generatedCardIdx);
@@ -1628,7 +1628,7 @@ public class EnemyHive {
 
         @Override public String getMoveString(GameState state, int move) {
             if (move == LIQUIFY_GROUND) {
-                return "Sandpit 4+Frantic Escape 6";
+                return "Sandpit " + (state.properties.isDreadModeEnabled(state) ? 3 : 4) + "+Frantic Escape 6";
             } else if (move == THRASH_1 || move == THRASH_2) {
                 return "Attack " + state.enemyCalcDamageToPlayer(this, 9) + "x2";
             } else if (move == LUNGING_BITE) {
@@ -1640,7 +1640,8 @@ public class EnemyHive {
         }
 
         @Override public void randomize(GameState state, boolean training, int difficulty) {
-            randomizeHealth(this, state, training, 341, 341);
+            int health = state.properties.isDreadModeEnabled(state) ? 361 : 341;
+            randomizeHealth(this, state, training, health, health);
         }
 
         @Override public String getName() {
@@ -2113,6 +2114,13 @@ public class EnemyHive {
             super(other);
         }
 
+        @Override public void startOfCombatSetup(GameState state) {
+            if (state.properties.isDreadModeEnabled(state)) {
+                gainPlating(14);
+                gainBlock(14);
+            }
+        }
+
         @Override public Enemy copy() {
             return new Crusher(this);
         }
@@ -2189,6 +2197,13 @@ public class EnemyHive {
             super(other);
         }
 
+        @Override public void startOfCombatSetup(GameState state) {
+            if (state.properties.isDreadModeEnabled(state)) {
+                gainPlating(14);
+                gainBlock(14);
+            }
+        }
+
         @Override public Enemy copy() {
             return new Rocket(this);
         }
@@ -2201,7 +2216,7 @@ public class EnemyHive {
             } else if (move == CHARGE_UP) {
                 gainStrength(3);
             } else if (move == LASER) {
-                state.enemyDoDamageToPlayer(this, 35, 1);
+                state.enemyDoDamageToPlayer(this, state.properties.isDreadModeEnabled(state) ? 40 : 35, 1);
             }
         }
 
@@ -2218,7 +2233,7 @@ public class EnemyHive {
             } else if (move == CHARGE_UP) {
                 return "Gain 3 Strength";
             } else if (move == LASER) {
-                return "Attack " + state.enemyCalcDamageToPlayer(this, 35);
+                return "Attack " + state.enemyCalcDamageToPlayer(this, state.properties.isDreadModeEnabled(state) ? 40 : 35);
             } else if (move == RECHARGE) {
                 return "Recharge";
             }

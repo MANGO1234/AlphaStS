@@ -202,7 +202,7 @@ public class EnemyOvergrowth {
         private boolean plowTriggered;
 
         public CeremonialBeast() {
-            this(262);
+            this(292);
         }
 
         public CeremonialBeast(int health) {
@@ -244,12 +244,19 @@ public class EnemyOvergrowth {
             }
         }
 
+        @Override public void startTurn(GameState state) {
+            super.startTurn(state);
+            if (this.plowTriggered) {
+                gainStrength(2);
+            }
+        }
+
         @Override public void doMove(GameState state, EnemyReadOnly self) {
             if (move == STAMP) {
                 plowTriggered = false;
             } else if (move == PLOW) {
                 state.enemyDoDamageToPlayer(this, 20, 1);
-                gainStrength(2);
+                gainStrength(state.properties.isDreadModeEnabled(state) ? 3 : 2);
             } else if (move == BEAST_CRY) {
                 // TODO: Ringing is not modeled by the shared debuff engine yet.
             } else if (move == STOMP) {
@@ -277,7 +284,8 @@ public class EnemyOvergrowth {
             if (move == STAMP) {
                 return "Gain Plow 160";
             } else if (move == PLOW) {
-                return "Attack " + state.enemyCalcDamageToPlayer(this, 20) + "+Gain 2 Strength";
+                return "Attack " + state.enemyCalcDamageToPlayer(this, 20) + "+Gain "
+                        + (state.properties.isDreadModeEnabled(state) ? 3 : 2) + " Strength";
             } else if (move == STUN) {
                 return "Stunned";
             } else if (move == BEAST_CRY) {
@@ -291,7 +299,8 @@ public class EnemyOvergrowth {
         }
 
         @Override public void randomize(GameState state, boolean training, int difficulty) {
-            randomizeHealth(this, state, training, 262, 262);
+            int health = state.properties.isDreadModeEnabled(state) ? 292 : 262;
+            randomizeHealth(this, state, training, health, health);
         }
 
         @Override public String getName() {
@@ -1841,22 +1850,33 @@ public class EnemyOvergrowth {
         public static final int POWER_DANCE = 2;
 
         private final int openingMove;
+        private final boolean dreadOnly;
 
         public KinFollower() {
             this(63, QUICK_SLASH);
         }
 
         public KinFollower(int health, int openingMove) {
+            this(health, openingMove, false);
+        }
+
+        public KinFollower(int health, int openingMove, boolean dreadOnly) {
             super(health, 3, false);
             properties.canGainStrength = true;
             properties.isBoss = true;
             properties.isMinion = true;
             this.openingMove = openingMove;
+            this.dreadOnly = dreadOnly;
         }
 
         public KinFollower(KinFollower other) {
             super(other);
             this.openingMove = other.openingMove;
+            this.dreadOnly = other.dreadOnly;
+        }
+
+        @Override public boolean isStartDead(GameState state) {
+            return !dreadOnly || !state.properties.isDreadModeEnabled(state);
         }
 
         @Override public Enemy copy() {
@@ -1914,7 +1934,6 @@ public class EnemyOvergrowth {
 
         public Vantom(int health) {
             super(health, 4, false);
-            slippery = 9;
             properties.entityProperty.enemySlipperyCanChange = true;
             properties.canGainStrength = true;
             properties.isBoss = true;
@@ -1922,6 +1941,10 @@ public class EnemyOvergrowth {
 
         public Vantom(Vantom other) {
             super(other);
+        }
+
+        @Override public void startOfCombatSetup(GameState state) {
+            slippery = state.properties.isDreadModeEnabled(state) ? 11 : 9;
         }
 
         @Override public Enemy copy() {
@@ -1943,7 +1966,7 @@ public class EnemyOvergrowth {
                 state.addCardToDiscard(properties.generatedCardIdx);
                 state.addCardToDiscard(properties.generatedCardIdx);
             } else if (move == PREPARE) {
-                gainStrength(2);
+                gainStrength(state.properties.isDreadModeEnabled(state) ? 3 : 2);
             }
         }
 
@@ -1960,7 +1983,7 @@ public class EnemyOvergrowth {
             } else if (move == DISMEMBER) {
                 return "Attack " + state.enemyCalcDamageToPlayer(this, 30) + "+Wound 3";
             } else if (move == PREPARE) {
-                return "Gain 2 Strength";
+                return "Gain " + (state.properties.isDreadModeEnabled(state) ? 3 : 2) + " Strength";
             }
             return "Unknown";
         }

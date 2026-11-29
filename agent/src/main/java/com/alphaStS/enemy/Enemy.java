@@ -368,6 +368,7 @@ public abstract class Enemy extends EnemyReadOnly {
 
     public void setDead() {}
     public void setAlive() {}
+    public void startOfCombatSetup(GameState state) {}
 
     public Enemy asElite() {
         properties.isElite = true;

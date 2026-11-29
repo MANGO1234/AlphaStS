@@ -55,8 +55,14 @@ public class EnemyGlory {
             } else if (move == EYE_LASERS) {
                 state.enemyDoDamageToPlayer(this, 12, 2);
             } else if (move == INCREASING_INTENSITY) {
-                state.addCardToDiscard(properties.generatedCardIdx);
-                state.addCardToDiscard(properties.generatedCardIdx);
+                if (state.properties.isDreadModeEnabled(state)) {
+                    for (int i = 0; i < 3; i++) {
+                        state.addCardToDeckRandom(properties.generatedCardIdx);
+                    }
+                } else {
+                    state.addCardToDiscard(properties.generatedCardIdx);
+                    state.addCardToDiscard(properties.generatedCardIdx);
+                }
                 gainStrength(4);
                 state.getCounterForWrite()[state.properties.aeonglassWitherCounterIdx]++;
             }
@@ -73,7 +79,9 @@ public class EnemyGlory {
             } else if (move == EYE_LASERS) {
                 return "Attack " + state.enemyCalcDamageToPlayer(this, 12) + "x2";
             } else if (move == INCREASING_INTENSITY) {
-                return "Wither Upgrade+Gain 3 Strength";
+                return state.properties.isDreadModeEnabled(state)
+                        ? "Wither 3 to Draw+Wither Upgrade+Gain 4 Strength"
+                        : "Wither Upgrade+Gain 3 Strength";
             }
             return "Unknown";
         }
@@ -1263,15 +1271,16 @@ public class EnemyGlory {
         @Override public void doMove(GameState state, EnemyReadOnly self) {
             if (move == PUPPET_STRINGS) {
                 state.getCounterForWrite()[state.properties.chainsOfBindingCounterIdx] = CHAINS_OF_BINDING_ACTIVE;
+                if (state.properties.isDreadModeEnabled(state)) {
+                    applyYoureMine(state);
+                }
             } else if (move == YOURE_MINE) {
-                state.getPlayerForWrite().applyDebuff(state, DebuffType.FRAIL, 99);
-                state.getPlayerForWrite().applyDebuff(state, DebuffType.WEAK, 99);
-                state.getPlayerForWrite().applyDebuff(state, DebuffType.VULNERABLE, 99);
+                applyYoureMine(state);
             } else if (move == BURN_BRIGHT_FOR_ME) {
                 boolean alive = false;
                 for (Enemy enemy : state.getEnemiesForWrite().iterateOverAlive()) {
                     if (enemy instanceof TorchHeadAmalgam) {
-                        enemy.gainStrength(1);
+                        enemy.gainStrength(state.properties.isDreadModeEnabled(state) ? 2 : 1);
                         alive = true;
                     }
                 }
@@ -1285,6 +1294,12 @@ public class EnemyGlory {
             } else if (move == ENRAGE) {
                 gainStrength(2);
             }
+        }
+
+        private void applyYoureMine(GameState state) {
+            state.getPlayerForWrite().applyDebuff(state, DebuffType.FRAIL, 99);
+            state.getPlayerForWrite().applyDebuff(state, DebuffType.WEAK, 99);
+            state.getPlayerForWrite().applyDebuff(state, DebuffType.VULNERABLE, 99);
         }
 
         @Override public List<Card> getPossibleGeneratedCards(GameProperties prop, List<Card> cards) {
@@ -1332,7 +1347,9 @@ public class EnemyGlory {
             if (move < 0) {
                 move = PUPPET_STRINGS;
             } else if (move == PUPPET_STRINGS) {
-                move = YOURE_MINE;
+                move = state.properties.isDreadModeEnabled(state)
+                        ? (torchHeadAmalgamAlive(state) ? BURN_BRIGHT_FOR_ME : OFF_WITH_YOUR_HEAD)
+                        : YOURE_MINE;
             } else if (torchHeadAmalgamAlive(state)) {
                 move = BURN_BRIGHT_FOR_ME;
             } else if (move == OFF_WITH_YOUR_HEAD || move == EXECUTION || move == ENRAGE) {
@@ -1354,11 +1371,12 @@ public class EnemyGlory {
 
         @Override public String getMoveString(GameState state, int move) {
             if (move == PUPPET_STRINGS) {
-                return "Chains of Binding 3";
+                return state.properties.isDreadModeEnabled(state)
+                        ? "Chains of Binding 3+Frail 99+Weak 99+Vulnerable 99" : "Chains of Binding 3";
             } else if (move == YOURE_MINE) {
                 return "Frail 99+Weak 99+Vulnerable 99";
             } else if (move == BURN_BRIGHT_FOR_ME) {
-                return "Torch Head Amalgam gains 1 Strength+20 Block";
+                return "Torch Head Amalgam gains " + (state.properties.isDreadModeEnabled(state) ? 2 : 1) + " Strength+20 Block";
             } else if (move == OFF_WITH_YOUR_HEAD) {
                 return "Attack " + state.enemyCalcDamageToPlayer(this, 4) + "x5";
             } else if (move == EXECUTION) {
@@ -1410,7 +1428,7 @@ public class EnemyGlory {
 
         @Override public void doMove(GameState state, EnemyReadOnly self) {
             if (move == TACKLE_1 || move == TACKLE_2) {
-                state.enemyDoDamageToPlayer(this, 19, 1);
+                state.enemyDoDamageToPlayer(this, state.properties.isDreadModeEnabled(state) ? 37 : 32, 1);
             } else if (move == BEAM) {
                 state.enemyDoDamageToPlayer(this, 8, 3);
             } else if (move == WEAK_TACKLE_1 || move == WEAK_TACKLE_2) {
@@ -1435,7 +1453,7 @@ public class EnemyGlory {
 
         @Override public String getMoveString(GameState state, int move) {
             if (move == TACKLE_1 || move == TACKLE_2) {
-                return "Attack " + state.enemyCalcDamageToPlayer(this, 19);
+                return "Attack " + state.enemyCalcDamageToPlayer(this, state.properties.isDreadModeEnabled(state) ? 37 : 32);
             } else if (move == BEAM) {
                 return "Attack " + state.enemyCalcDamageToPlayer(this, 8) + "x3";
             } else if (move == WEAK_TACKLE_1 || move == WEAK_TACKLE_2) {
@@ -1818,7 +1836,7 @@ public class EnemyGlory {
                 phase++;
                 if (phase == 2) {
                     setupPhase(2, 212);
-                    multiClawHits = 3;
+                    multiClawHits = state.properties.isDreadModeEnabled(state) ? 4 : 3;
                 } else {
                     setupPhase(3, 313);
                 }
@@ -1833,7 +1851,7 @@ public class EnemyGlory {
                 for (int i = 0; i < 5; i++) {
                     state.addCardToDiscard(properties.generatedCardIdxes[1]);
                 }
-                gainStrength(3);
+                gainStrength(state.properties.isDreadModeEnabled(state) ? 6 : 3);
             }
         }
 
@@ -1870,7 +1888,7 @@ public class EnemyGlory {
                     EnemyReadOnly enemy = state.getEnemiesForRead().get(idx);
                     if (enemy instanceof TestSubject testSubject && testSubject.phase == 1 && enemy.isAlive()
                             && enemy.getMove() != ADAPTABLE && state.properties.cardDict[cardIdx].cardType == Card.SKILL) {
-                        state.getEnemiesForWrite().getForWrite(idx).gainStrength(3);
+                        state.getEnemiesForWrite().getForWrite(idx).gainStrength(state.properties.isDreadModeEnabled(state) ? 4 : 3);
                     }
                 }
             });
@@ -1897,7 +1915,7 @@ public class EnemyGlory {
             } else if (move == BIG_POUNCE) {
                 return "Attack " + state.enemyCalcDamageToPlayer(this, 45);
             } else if (move == BURNING_GROWL) {
-                return "Burn 5+Gain 3 Strength";
+                return "Burn 5+Gain " + (state.properties.isDreadModeEnabled(state) ? 6 : 3) + " Strength";
             }
             return "Unknown";
         }
